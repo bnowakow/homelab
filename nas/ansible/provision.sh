@@ -2,15 +2,59 @@
 set -euo pipefail
 export LC_ALL=C.utf8
 
-if [[ $# -ne 0 ]]; then
-  echo "Usage: $0" >&2
-  exit 2
+usage() {
+  printf 'Usage: %s [--limit aeonus.localdomain.bnowakowski.pl | --inventory inventory/aeonus.yml]\n' "$0" >&2
+}
+
+aeonus_host=aeonus.localdomain.bnowakowski.pl
+aeonus_inventory=inventory/aeonus.yml
+aeonus_only=false
+if [[ $# -gt 0 ]]; then
+  if [[ $# -ne 2 ]]; then
+    usage
+    exit 2
+  fi
+  case $1 in
+    --limit)
+      [[ $2 == "$aeonus_host" ]] || { usage; exit 2; }
+      ;;
+    --inventory)
+      [[ $2 == "$aeonus_inventory" ]] || { usage; exit 2; }
+      ;;
+    *) usage; exit 2 ;;
+  esac
+  aeonus_only=true
 fi
 
 script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 cd "$script_dir"
 
 inventory=inventory/proxmox-vms.yml
+host_group='VM and Proxmox hosts'
+if [[ $aeonus_only == true ]]; then
+  inventory=$aeonus_inventory
+  host_group=Aeonus
+
+  # A newly installed Aeonus may allow password SSH but not yet have the NAS key.
+  if ! ssh -o BatchMode=yes -o ConnectTimeout=10 "sup@$aeonus_host" true; then
+    public_key=/mnt/MargokPool/home/sup/.ssh/id_ecdsa.pub
+    if [[ ! -r $public_key ]]; then
+      printf 'SSH public key is missing or unreadable: %s\n' "$public_key" >&2
+      exit 1
+    fi
+    if [[ ! -t 0 || ! -t 1 ]]; then
+      printf 'Aeonus needs SSH key setup. Run ssh-copy-id -i %s sup@%s from a terminal.\n' \
+        "$public_key" "$aeonus_host" >&2
+      exit 1
+    fi
+    printf 'Installing the NAS SSH key on %s; enter the SSH password when prompted.\n' "$aeonus_host"
+    ssh-copy-id -i "$public_key" "sup@$aeonus_host"
+    if ! ssh -o BatchMode=yes -o ConnectTimeout=10 "sup@$aeonus_host" true; then
+      printf 'Key-based SSH to Aeonus still failed; provisioning was not started.\n' >&2
+      exit 1
+    fi
+  fi
+fi
 bold_blue=
 normal=
 if [[ -t 1 ]]; then
@@ -55,7 +99,7 @@ select_become_password_file() {
   unset become_password
 }
 
-select_become_password_file 'VM and Proxmox hosts' "${ANSIBLE_BECOME_PASSWORD_FILE:-}"
+select_become_password_file "$host_group" "${ANSIBLE_BECOME_PASSWORD_FILE:-}"
 proxmox_become_password_file=$selected_become_password_file
 export ANSIBLE_BECOME_PASSWORD_FILE=$proxmox_become_password_file
 
@@ -71,6 +115,10 @@ ansible-playbook -i "$inventory" codex-sudo_playbook.yml
 ansible-playbook -i "$inventory" codex-config_playbook.yml
 ansible-playbook -i "$inventory" claude-install_playbook.yml
 ansible-playbook -i "$inventory" claude-upgrade_playbook.yml
+
+if [[ $aeonus_only == true ]]; then
+  exit 0
+fi
 
 # NAS and OVH are outside the VM inventory and can have different sudo passwords.
 select_become_password_file NAS "${NAS_ANSIBLE_BECOME_PASSWORD_FILE:-}"

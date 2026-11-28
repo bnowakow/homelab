@@ -1,0 +1,6 @@
+all:
+  hosts:
+    aeonus.localdomain.bnowakowski.pl:
+      ansible_user: sup
+      # Ubuntu 26.04's sudo-rs prompt is not recognized by this Ansible version.
+      ansible_become_exe: /usr/bin/sudo.ws
