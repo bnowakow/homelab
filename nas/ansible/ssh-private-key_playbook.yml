@@ -73,12 +73,26 @@
         root_private_key_path: "{{ root_ssh_dir }}/id_ecdsa"
         root_public_key_path: "{{ root_ssh_dir }}/id_ecdsa.pub"
       block:
+        - name: Verify sudo access before checking root's SSH keys
+          ansible.builtin.command: id -u
+          register: root_access
+          changed_when: false
+          failed_when: root_access.stdout != '0'
+
         - name: Check root's existing private key
           ansible.builtin.stat:
             path: "{{ root_private_key_path }}"
             checksum_algorithm: sha256
           register: root_private_key
           no_log: true
+          ignore_errors: true
+
+        - name: Report why root's private key could not be checked
+          ansible.builtin.fail:
+            msg: >-
+              Could not inspect {{ root_private_key_path }}:
+              {{ root_private_key.msg | default('unknown stat error') }}
+          when: root_private_key is failed
 
         - name: Check root's existing public key
           ansible.builtin.stat:
