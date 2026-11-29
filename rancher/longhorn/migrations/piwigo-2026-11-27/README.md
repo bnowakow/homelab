@@ -28,10 +28,15 @@ HTTPS ingress both returned HTTP 200. The current run's private plan and action
 log are under
 `/tmp/piwigo-recovery-uEl689wx/maintenance-baseline-20261129-current`.
 
-At this update, unrelated applications and schedules remain stopped pending
-gradual restoration with `maintenance.py restore-apps`, followed by the
-documented final verification. Keep the GitRepo paused while its published
-source still selects chart 23.0.0. Do not unpause it until the corrected
+Application replica restoration completed after the cutover. The fresh
+maintenance plan had recorded YouTubeDL Material's MongoDB StatefulSet at zero,
+so its target was reconciled to the one replica in the earlier saved Fleet
+baseline before `maintenance.py restore-apps` resumed. YouTubeDL Material and
+the Zabbix server, web and webservice rollouts all completed successfully.
+The remaining step is `finish-restoration.py`, which restores saved controller
+replicas and schedules and resumes non-Piwigo Fleet objects after its checks.
+Keep the GitRepo and Piwigo Bundle/BundleDeployment paused while the published
+source still selects chart 23.0.0. Do not unpause them until the corrected
 recovery source is published and verified. No data copy or transfer-cap change
 occurred during this repeat cutover.
 
