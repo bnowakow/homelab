@@ -24,7 +24,7 @@ record the time, previous/new limits, reason, observed I/O pressure and outcome
 in the migration's cap-change record and action log. Verify the live worker
 applied the limit; distinguish a requested limit from a confirmed change.
 
-# Proxmox2-old NVMe replacement
+# TODO: Proxmox2-old NVMe replacement
 
 `proxmox2-old` is intentionally cordoned while its faulty NVMe disk awaits
 replacement. Keep it cordoned and retain the temporary scheduling taint
@@ -36,3 +36,6 @@ after they confirm, remove the taint and uncordon the node:
 sudo k3s kubectl taint node proxmox2-old nvme-replacement:NoSchedule-
 sudo k3s kubectl uncordon proxmox2-old
 ```
+
+After the replacement is confirmed and node recovery is complete, remove this
+TODO section from `AGENTS.md`.

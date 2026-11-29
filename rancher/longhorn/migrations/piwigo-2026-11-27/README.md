@@ -4,8 +4,11 @@
 
 ### Published recovery sync — 29 November 2026
 
-Commit `1007dee0aaadc3b7364aebc397edafa0cead628b` is published to
-`origin/master` with the validated Piwigo chart 22.3.2 and recovered claim.
+Commit `60cfa83f58b18f979aa9e6f3c5352d569b6263c3` is now published to
+`origin/master`; the live GitRepo reports this commit and is unpaused. It adds
+recovery documentation/helper changes on top of verified commit
+`1007dee0aaadc3b7364aebc397edafa0cead628b`; no Fleet application source files
+changed, including Piwigo's chart 22.3.2 and recovered claim.
 The first `resume-gitops.py` attempt timed out because it reapplied the saved
 `GitRepo.spec.paused=true` maintenance hold. The helper was corrected to
 unpause only after publication preflight, and its next run completed at
@@ -25,15 +28,20 @@ Final read-only verification passed at 15:02 UTC. Piwigo returned local and
 HTTPS HTTP 200 with 44 images, 2 categories, 2 users, and guest access
 disabled. Application replica counts, saved zero counts, controls, schedules
 and Fleet pause states matched; `fleetNotReady` was empty. The published source
-proof is commit `1007dee0aaadc3b7364aebc397edafa0cead628b`, chart 22.3.2, using
-`piwigo-original-copy-longhorn-crypto`. Ubooquity remains at the approved zero
-replicas. `proxmox2-old` remains excluded from recovery storage.
+proof was originally recorded against commit
+`1007dee0aaadc3b7364aebc397edafa0cead628b`, chart 22.3.2, using
+`piwigo-original-copy-longhorn-crypto`. A later verifier rerun stopped before
+checking readiness because its exact-commit guard does not accept the newer
+documentation/helper-only commit `60cfa83`; it did not report an app failure.
+A separate live scan found no `apps-*` Deployment or StatefulSet with nonzero
+desired replicas and fewer ready replicas. Ubooquity remains at the approved
+zero replicas. `proxmox2-old` remains excluded from recovery storage.
 
 Remaining follow-up: the recovered encrypted database is selected for the NAS
 backup group, but the finalizer reports `newBackupVerified=false`. A manual
 Longhorn backup CR completed on 27 November, but it has not been restore-tested.
 Before testing a PVC restore, follow
-[`longhorn/README-5-pvc-migration-maintenance.md`](../../../README-5-pvc-migration-maintenance.md):
+[`longhorn/README-5-pvc-migration-maintenance.md`](../../README-5-pvc-migration-maintenance.md):
 save replica/schedule state, hold reconciliation, scale application workloads
 cluster-wide to zero, and verify they stopped before restoring to an isolated
 test claim. Do not overwrite production or remove retained source claims.
