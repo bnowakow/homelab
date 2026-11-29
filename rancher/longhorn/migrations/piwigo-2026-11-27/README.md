@@ -33,10 +33,34 @@ maintenance plan had recorded YouTubeDL Material's MongoDB StatefulSet at zero,
 so its target was reconciled to the one replica in the earlier saved Fleet
 baseline before `maintenance.py restore-apps` resumed. YouTubeDL Material and
 the Zabbix server, web and webservice rollouts all completed successfully.
-The remaining step is `finish-restoration.py`, which restores saved controller
-replicas and schedules and resumes non-Piwigo Fleet objects after its checks.
-Keep the GitRepo and Piwigo Bundle/BundleDeployment paused while the published
-source still selects chart 23.0.0. Do not unpause them until the corrected
+The finalizer restored the saved controller replicas and schedules. Rancher
+needed its webhook endpoint restored before its three-replica rollout became
+Ready. Fleet Agent was recreated during restoration; the live object was
+verified Ready at its saved replica count before its replacement UID was
+accepted in the private execution plan. The finalizer then restored other
+Fleet pause fields but verification found all Bundles paused while the GitRepo
+remained paused. Fleet propagates a paused GitRepo hold to its Bundles and
+BundleDeployments. `finish-restoration.py` now retains this parent hold,
+skips per-object pause changes while it is active, and records the propagated
+holds. The stale Piwigo Bundle remains chart 23.0.0 and paused; its
+BundleDeployment is chart 22.3.2, paused, applied and Ready. Verification now
+accepts that split only under the held GitRepo, and still requires the
+downstream BundleDeployment to remain on chart 22.3.2. Read-only final
+verification completed at 2026-11-29 11:57:51 UTC. It confirmed all saved
+application replica counts, controls and schedules, Piwigo's 44 images, 2
+categories, 2 users, disabled guest access, local login and HTTPS 200, and
+stable k3s state during finalization. Fleet reports the
+`calibre-cover-maintenance` and `homer-without-auth-config-copy` CronJobs as
+modified at `spec.suspend=false`, and `cloudcasa-kubeagent-manager` as modified
+at `spec.replicas=1`; these are the restored saved schedule/replica values
+verified by the finalizer, while the stale GitRepo remains paused. The
+`homer-without-auth` Bundle reports its dependency on the modified config-copy
+Bundle as not ready; its application Deployment passed the saved replica and
+readiness check, but its HTTP behavior was not separately tested. Do not claim
+all Fleet bundles are Ready until the corrected source is published and
+reconciled. The recovered PVC is selected for the NAS backup group, but no new
+backup was verified. Keep the GitRepo paused while the published
+source still selects chart 23.0.0; do not resume it until the corrected
 recovery source is published and verified. No data copy or transfer-cap change
 occurred during this repeat cutover.
 

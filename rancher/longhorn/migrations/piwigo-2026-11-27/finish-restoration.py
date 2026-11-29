@@ -73,6 +73,22 @@ def restore_pause(directory, original):
     m.log(directory, "CONFIRMED original pause-field absence restored " + item["namespace"] + "/" + item["name"] + "; other fields/ownership untouched")
 
 
+def gitrepo_state(directory, plan):
+    publication = directory / "gitops-source-verified.json"
+    source_proof = json.loads(publication.read_text()) if publication.exists() else None
+    held = []
+    for item in plan["gitrepos"]:
+        obj = m.api("-n", item["namespace"], "get", "gitrepo", item["name"], "-o", "json")
+        if obj["metadata"]["uid"] != item["uid"]:
+            raise RuntimeError("GitRepo identity changed: " + item["name"])
+        if obj["spec"].get("paused", False):
+            held.append({"namespace": item["namespace"], "name": item["name"]})
+        elif not (source_proof and obj["metadata"]["uid"] == source_proof["gitRepoUID"] and
+                  obj.get("status", {}).get("commit") == source_proof["commit"]):
+            raise RuntimeError("GitRepo resumed before recovery source publication; inspect immediately")
+    return bool(held), held, source_proof
+
+
 def rollout(item):
     if item["replicas"]:
         subprocess.run(m.K + ["-n", item["namespace"], "rollout", "status", item["kind"] + "/" + item["name"], "--timeout=180s"],
@@ -127,13 +143,15 @@ def restore_backup_labels(directory):
 
 def complete_verification(directory, plan, pauses, k3s_before, allow_paused_piwigo=False):
     verify_app_counts(plan, include_controls=True, directory=directory)
+    gitrepo_held, held_gitrepos, source_proof = gitrepo_state(directory, plan)
     cronjobs = {x["metadata"]["uid"]: x for x in a.stage.get_all("cronjobs")}
     for item in plan["cronjobs"]:
         current = cronjobs.get(item["uid"])
         if current is None or current["spec"].get("suspend", False) != item["suspend"]:
             raise RuntimeError("CronJob suspension state not restored: " + item["name"])
     fleet_not_ready = []
-    intentional_holds = []
+    intentional_piwigo_holds = []
+    propagated_gitrepo_holds = []
     for group, resource in (("bundles", "bundles.fleet.cattle.io"), ("bundledeployments", "bundledeployments.fleet.cattle.io")):
         objects = {x["metadata"]["uid"]: x for x in a.stage.get_all(resource)}
         for original in pauses[group]:
@@ -142,12 +160,24 @@ def complete_verification(directory, plan, pauses, k3s_before, allow_paused_piwi
                 raise RuntimeError("Fleet object identity changed: " + original["metadata"]["name"])
             if allow_paused_piwigo and current["metadata"]["name"] == "piwigo":
                 helm = current["spec"].get("helm", current["spec"].get("options", {}).get("helm", {}))
-                if helm.get("version") != "22.3.2":
-                    raise RuntimeError("Piwigo hold cannot accept a stale/unsafe desired chart")
+                version = helm.get("version")
+                if group == "bundledeployments" and version != "22.3.2":
+                    raise RuntimeError("Piwigo BundleDeployment must retain the validated chart 22.3.2")
+                if group == "bundles" and version != "22.3.2" and not (
+                        gitrepo_held and current["spec"].get("paused") is True):
+                    raise RuntimeError("Stale Piwigo Bundle is allowed only while its GitRepo remains paused")
             if current["spec"].get("paused", False) != original["spec"].get("paused", False):
                 if allow_paused_piwigo and current["metadata"]["name"] == "piwigo" and current["spec"].get("paused") is True:
-                    intentional_holds.append({"kind": current["kind"], "namespace": current["metadata"]["namespace"],
-                                              "name": "piwigo", "chart": "22.3.2", "reason": "User chose local application without publishing; prevent old remote source from undoing recovery"})
+                    version = helm.get("version") if group == "bundles" or group == "bundledeployments" else None
+                    reason = ("Stale desired Bundle chart is retained under the paused GitRepo; applied BundleDeployment is validated on chart 22.3.2"
+                              if group == "bundles" and version != "22.3.2" else
+                              "User chose the local recovered application without publishing; hold Piwigo reconciliation")
+                    intentional_piwigo_holds.append({"kind": current["kind"], "namespace": current["metadata"]["namespace"],
+                                                       "name": "piwigo", "chart": version, "reason": reason})
+                elif gitrepo_held and current["spec"].get("paused") is True:
+                    propagated_gitrepo_holds.append({"kind": current["kind"], "namespace": current["metadata"]["namespace"],
+                                                     "name": current["metadata"]["name"], "gitrepos": held_gitrepos,
+                                                     "reason": "Fleet propagates the paused GitRepo hold to its bundles and BundleDeployments"})
                 else:
                     raise RuntimeError("Fleet pause state not restored: " + original["metadata"]["name"])
             if group == "bundledeployments":
@@ -171,18 +201,13 @@ def complete_verification(directory, plan, pauses, k3s_before, allow_paused_piwi
         claim = m.api("-n", "apps-piwigo", "get", "pvc", name, "-o", "json")
         retained[name] = {"uid": claim["metadata"]["uid"], "volume": claim["spec"].get("volumeName"), "phase": claim["status"].get("phase")}
     # Never let the old remote chart/claim settings overwrite the validated recovery.
-    gitrepo_held = False
-    publication = directory / "gitops-source-verified.json"
-    source_proof = json.loads(publication.read_text()) if publication.exists() else None
-    for item in plan["gitrepos"]:
-        obj = m.api("-n", item["namespace"], "get", "gitrepo", item["name"], "-o", "json")
-        gitrepo_held = gitrepo_held or obj["spec"].get("paused", False)
-        if not obj["spec"].get("paused") and not (source_proof and obj["metadata"]["uid"] == source_proof["gitRepoUID"] and obj.get("status", {}).get("commit") == source_proof["commit"]):
-            raise RuntimeError("GitRepo resumed before recovery source publication; inspect immediately")
     report = {"completedUTC": m.stamp(), "applicationReplicasRestored": True,
               "savedZeroCountsPreserved": True, "controlsRestored": True,
-              "scheduleStatesRestored": True, "bundlePauseStatesRestored": not intentional_holds,
-              "otherBundlePauseStatesRestored": True, "intentionalPiwigoHolds": intentional_holds,
+              "scheduleStatesRestored": True,
+              "bundlePauseStatesRestored": not (intentional_piwigo_holds or propagated_gitrepo_holds),
+              "otherBundlePauseStatesRestored": not propagated_gitrepo_holds,
+              "intentionalPiwigoHolds": intentional_piwigo_holds,
+              "propagatedGitRepoHolds": propagated_gitrepo_holds,
               "gitRepoHeldPaused": gitrepo_held, "reason": "Recovery source publication pending" if gitrepo_held else "Published recovery source verified and reconciliation resumed",
               "proxmox2OldExcludedFromRecoveryStorage": True, "temporaryDatabaseReplicas": 1,
               "newDatabaseBackupGroupSelected": True, "newBackupVerified": False}
@@ -208,6 +233,7 @@ def main():
     pauses = json.loads((args.directory / "fleet-pause-baseline.json").read_text())
     if not args.verify_only:
         verify_app_counts(plan, directory=args.directory)
+    gitrepo_held, held_gitrepos, _ = gitrepo_state(args.directory, plan)
     s.ready()
     k3s_before = s.k3s()
     a.validate_application(args.directory)
@@ -262,6 +288,9 @@ def main():
     if desired != 0:
         raise RuntimeError("Filebot desired Fleet replica count is not zero; keep its bundle held")
     for group in ("bundles", "bundledeployments"):
+        if gitrepo_held:
+            m.log(args.directory, "SKIPPED per-object pause restoration for " + group + "; held GitRepo propagates pause to its Fleet resources: " + json.dumps(held_gitrepos))
+            continue
         for obj in pauses[group]:
             if obj["metadata"]["name"] == "piwigo":
                 continue
