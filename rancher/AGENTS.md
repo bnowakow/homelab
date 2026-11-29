@@ -23,3 +23,16 @@ Document every transfer-cap change, including automatic safety reductions:
 record the time, previous/new limits, reason, observed I/O pressure and outcome
 in the migration's cap-change record and action log. Verify the live worker
 applied the limit; distinguish a requested limit from a confirmed change.
+
+# Proxmox2-old NVMe replacement
+
+`proxmox2-old` is intentionally cordoned while its faulty NVMe disk awaits
+replacement. Keep it cordoned and retain the temporary scheduling taint
+`nvme-replacement=true:NoSchedule` during this maintenance. After the disk
+replacement, explicitly ask the user whether the disk has been replaced. Only
+after they confirm, remove the taint and uncordon the node:
+
+```bash
+sudo k3s kubectl taint node proxmox2-old nvme-replacement:NoSchedule-
+sudo k3s kubectl uncordon proxmox2-old
+```

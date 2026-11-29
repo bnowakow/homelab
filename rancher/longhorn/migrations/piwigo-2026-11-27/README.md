@@ -1,6 +1,62 @@
 # Piwigo recovery, 27 November 2026
 
-## Current state — 27 November 2026, 16:26 UTC
+## Current status — 29 November 2026
+
+Piwigo was recovered again after the 28 November application restoration
+reconciled the installed Helm release instead of the staged recovery config.
+The installed release remained chart 23.0.0, exposing Service
+`piwigo-mariadb-main`; Piwigo's saved `database.inc.php` pointed to
+`piwigo-mariadb`. The app therefore returned HTTP 500 and failed its startup
+probe. The correct recovery target remains chart 22.3.2 with encrypted PVC
+`piwigo-original-copy-longhorn-crypto`. Do not fix this by pointing the saved
+database config at the 23.0.0 replacement database or by running a direct Helm
+upgrade.
+
+The cutover was repeated through the maintenance and Fleet staging helpers.
+The Fleet controller staged chart 22.3.2 while other BundleDeployments remained
+paused. Fleet initially retained the old applied deployment ID because the
+maintenance patch manager owned Piwigo's replica field. The scoped
+`release-replica-ownership.py` handoff removed only that field ownership without
+changing the Deployment spec; `activate-piwigo.py --resume` then applied and
+validated the intended recovery.
+
+Validation completed at 2026-11-29 06:21:34 UTC: MariaDB uses
+`piwigo-original-copy-longhorn-crypto` on `proxmox3`; the volume is encrypted
+and healthy with the authorized temporary single replica; the database has 44
+images, 2 categories and 2 users; guest access is disabled; local login and
+HTTPS ingress both returned HTTP 200. The current run's private plan and action
+log are under
+`/tmp/piwigo-recovery-uEl689wx/maintenance-baseline-20261129-current`.
+
+At this update, unrelated applications and schedules remain stopped pending
+gradual restoration with `maintenance.py restore-apps`, followed by the
+documented final verification. Keep the GitRepo paused while its published
+source still selects chart 23.0.0. Do not unpause it until the corrected
+recovery source is published and verified. No data copy or transfer-cap change
+occurred during this repeat cutover.
+
+### Recovery notes for future incidents
+
+- Start from a fresh private maintenance baseline. Never reuse one after a
+  workload object UID changes; the UID-guarded helper deliberately stops
+  before mutation when it detects a mismatch.
+- Scale cluster application workloads down and verify shutdown before a
+  PVC-backed database cutover. Keep AdGuard and essential Kubernetes,
+  networking, admission and Longhorn services running.
+- Restore the chart and claim from the validated Fleet source with
+  `stage-cutover.py`; do not use the installed Helm manifest as the desired
+  Fleet replica/chart source.
+- Keep the GitRepo paused while the published branch still has the wrong
+  Piwigo chart. Stage the corrected BundleDeployment with Fleet, then run
+  `activate-piwigo.py`. If Fleet retains the old deployment ID, inspect the
+  BundleDeployment and use `release-replica-ownership.py` before
+  `activate-piwigo.py --resume`; do not repeat the database handoff.
+- Validate data counts, login restriction, the mounted PVC, ready Service
+  endpoint and HTTPS ingress before gradually restoring saved workloads.
+  Preserve intentional zero replicas and restore controls/schedules only in
+  the finalization step.
+
+## Verified state at initial recovery — 27 November 2026, 16:26 UTC
 
 Piwigo recovery and cluster restoration are complete. Published commit
 `a2f97a2a86c5711175a9ce0cb0327d098a05b67d` was verified against the live
