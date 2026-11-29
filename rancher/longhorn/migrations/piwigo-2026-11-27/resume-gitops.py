@@ -64,7 +64,11 @@ def main():
             raise RuntimeError("Agent did not stop; GitRepo remains protected")
         time.sleep(3)
     m.log(args.directory, "CONFIRMED Fleet agent stopped before source sync; published commit=" + commit + "; application replicas unchanged")
-    m.patch(args.directory, repo_row, "paused", repo_row["paused"])
+    # This helper is explicitly invoked only after publication has been
+    # verified. The saved GitRepo pause value is true because maintenance held
+    # it; restore the intended reconciled state, not that temporary hold.
+    m.patch(args.directory, repo_row, "paused", False)
+    m.log(args.directory, "REQUESTED GitRepo resume after published source preflight; commit=" + commit)
     m.patch(args.directory, repo_row, "forceSyncGeneration", repo["spec"].get("forceSyncGeneration", 0) + 1)
     staged = json.loads((args.directory / "staged-piwigo-bundledeployment.json").read_text())
     namespace = staged["metadata"]["namespace"]
@@ -98,7 +102,7 @@ def main():
     m.release_field(args.directory, agent, "replicas")
     expected = {"metadata": bd["metadata"], "spec": {"deploymentID": bd["spec"]["deploymentID"]}}
     a.wait_and_validate(args.directory, expected)
-    print("Published recovery is reconciled. GitRepo and Piwigo pauses are restored; run final read-only verification.")
+    print("Published recovery is reconciled. GitRepo and Piwigo reconciliation resumed; run final read-only verification.")
 
 
 if __name__ == "__main__":

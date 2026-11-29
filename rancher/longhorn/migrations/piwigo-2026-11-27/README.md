@@ -2,6 +2,49 @@
 
 ## Current status — 29 November 2026
 
+### Published recovery sync — 29 November 2026
+
+Commit `1007dee0aaadc3b7364aebc397edafa0cead628b` is published to
+`origin/master` with the validated Piwigo chart 22.3.2 and recovered claim.
+The first `resume-gitops.py` attempt timed out because it reapplied the saved
+`GitRepo.spec.paused=true` maintenance hold. The helper was corrected to
+unpause only after publication preflight, and its next run completed at
+13:30 UTC: the Fleet Agent returned to its saved replica count, GitRepo and
+Piwigo reconciliation resumed, and the applied downstream chart/claim were
+verified. Piwigo passed its data, login and HTTPS checks again at 14:20 UTC.
+
+The 14:20 final verification caught stale targets in the newer maintenance
+plan: CloudCasa's manager had been captured at zero and six CronJobs as
+suspended, while the earlier pre-shutdown baseline records manager=1 and those
+schedules active. The private plan was corrected from that earlier baseline,
+retaining current object UIDs. The full finalizer restored controller
+replicas and schedules; after Fleet reconciled the published source, Zabbix's
+`zabbix-nodesclean` CronJob matched its manifest (`suspend=false`).
+
+Final read-only verification passed at 15:02 UTC. Piwigo returned local and
+HTTPS HTTP 200 with 44 images, 2 categories, 2 users, and guest access
+disabled. Application replica counts, saved zero counts, controls, schedules
+and Fleet pause states matched; `fleetNotReady` was empty. The published source
+proof is commit `1007dee0aaadc3b7364aebc397edafa0cead628b`, chart 22.3.2, using
+`piwigo-original-copy-longhorn-crypto`. Ubooquity remains at the approved zero
+replicas. `proxmox2-old` remains excluded from recovery storage.
+
+Remaining follow-up: the recovered encrypted database is selected for the NAS
+backup group, but the finalizer reports `newBackupVerified=false`. A manual
+Longhorn backup CR completed on 27 November, but it has not been restore-tested.
+Before testing a PVC restore, follow
+[`longhorn/README-5-pvc-migration-maintenance.md`](../../../README-5-pvc-migration-maintenance.md):
+save replica/schedule state, hold reconciliation, scale application workloads
+cluster-wide to zero, and verify they stopped before restoring to an isolated
+test claim. Do not overwrite production or remove retained source claims.
+
+The database remains at the authorized temporary single replica. Do not remove
+its single-replica exception or uncordon `proxmox2-old` until the NVMe is
+replaced and Longhorn health/replica placement are checked. Source publication
+and Fleet reconciliation are complete; do not manually pause the GitRepo or
+scale the Fleet Agent. No data copy or transfer-cap change occurred during
+this final restoration.
+
 Piwigo was recovered again after the 28 November application restoration
 reconciled the installed Helm release instead of the staged recovery config.
 The installed release remained chart 23.0.0, exposing Service
@@ -37,32 +80,16 @@ The finalizer restored the saved controller replicas and schedules. Rancher
 needed its webhook endpoint restored before its three-replica rollout became
 Ready. Fleet Agent was recreated during restoration; the live object was
 verified Ready at its saved replica count before its replacement UID was
-accepted in the private execution plan. The finalizer then restored other
-Fleet pause fields but verification found all Bundles paused while the GitRepo
-remained paused. Fleet propagates a paused GitRepo hold to its Bundles and
-BundleDeployments. `finish-restoration.py` now retains this parent hold,
-skips per-object pause changes while it is active, and records the propagated
-holds. The stale Piwigo Bundle remains chart 23.0.0 and paused; its
-BundleDeployment is chart 22.3.2, paused, applied and Ready. Verification now
-accepts that split only under the held GitRepo, and still requires the
-downstream BundleDeployment to remain on chart 22.3.2. Read-only final
-verification completed at 2026-11-29 11:57:51 UTC. It confirmed all saved
-application replica counts, controls and schedules, Piwigo's 44 images, 2
-categories, 2 users, disabled guest access, local login and HTTPS 200, and
-stable k3s state during finalization. Fleet reports the
-`calibre-cover-maintenance` and `homer-without-auth-config-copy` CronJobs as
-modified at `spec.suspend=false`, and `cloudcasa-kubeagent-manager` as modified
-at `spec.replicas=1`; these are the restored saved schedule/replica values
-verified by the finalizer, while the stale GitRepo remains paused. The
-`homer-without-auth` Bundle reports its dependency on the modified config-copy
-Bundle as not ready; its application Deployment passed the saved replica and
-readiness check, but its HTTP behavior was not separately tested. Do not claim
-all Fleet bundles are Ready until the corrected source is published and
-reconciled. The recovered PVC is selected for the NAS backup group, but no new
-backup was verified. Keep the GitRepo paused while the published
-source still selects chart 23.0.0; do not resume it until the corrected
-recovery source is published and verified. No data copy or transfer-cap change
-occurred during this repeat cutover.
+accepted in the private execution plan. While the GitRepo was held, Fleet
+propagated its pause to Bundles and BundleDeployments; the verifier now records
+those propagated holds. After publication, the corrected Bundle and
+BundleDeployment reconciled at chart 22.3.2. The final verifier reported no
+Fleet BundleDeployments as not ready. The `homer-without-auth` application
+passed its saved replica/readiness check, though its HTTP behavior was not
+separately tested. The recovered PVC is selected for the NAS backup group, but
+no restore-tested backup is confirmed. The GitRepo is resumed against the
+corrected source; if the published source ever reverts to chart 23.0.0, pause
+reconciliation before it can apply that chart.
 
 ### Recovery notes for future incidents
 

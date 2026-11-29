@@ -167,13 +167,11 @@ def complete_verification(directory, plan, pauses, k3s_before, allow_paused_piwi
                         gitrepo_held and current["spec"].get("paused") is True):
                     raise RuntimeError("Stale Piwigo Bundle is allowed only while its GitRepo remains paused")
             if current["spec"].get("paused", False) != original["spec"].get("paused", False):
-                if allow_paused_piwigo and current["metadata"]["name"] == "piwigo" and current["spec"].get("paused") is True:
-                    version = helm.get("version") if group == "bundles" or group == "bundledeployments" else None
-                    reason = ("Stale desired Bundle chart is retained under the paused GitRepo; applied BundleDeployment is validated on chart 22.3.2"
-                              if group == "bundles" and version != "22.3.2" else
-                              "User chose the local recovered application without publishing; hold Piwigo reconciliation")
-                    intentional_piwigo_holds.append({"kind": current["kind"], "namespace": current["metadata"]["namespace"],
-                                                       "name": "piwigo", "chart": version, "reason": reason})
+                if allow_paused_piwigo and current["metadata"]["name"] == "piwigo" and helm.get("version") == "22.3.2":
+                    if current["spec"].get("paused") is True:
+                        intentional_piwigo_holds.append({"kind": current["kind"], "namespace": current["metadata"]["namespace"],
+                                                           "name": "piwigo", "chart": helm.get("version"),
+                                                           "reason": "Validated recovery chart retained under an intentional Piwigo reconciliation hold"})
                 elif gitrepo_held and current["spec"].get("paused") is True:
                     propagated_gitrepo_holds.append({"kind": current["kind"], "namespace": current["metadata"]["namespace"],
                                                      "name": current["metadata"]["name"], "gitrepos": held_gitrepos,
