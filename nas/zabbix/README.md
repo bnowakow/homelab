@@ -6,6 +6,19 @@ are defined in the repository's `*/zabbix/zabbix*.conf` files, including
 `nas/zabbix/zabbix-nas.conf`. The agent loads installed copies from
 `/etc/zabbix/zabbix_agent2.d/*.conf`.
 
+## TrueNAS update check
+
+`is-truenas-up-to-date.sh` compares `/etc/version` with the current stable
+release on the same TrueNAS update train, using the official JSON update feed.
+It returns `true` when they match, `false,<installed>,<latest>` when a newer
+release is listed, or `error,<reason>` when the feed cannot be checked. The
+error is returned as a supported text item so the existing `<>"true"` trigger
+continues to alert. An empty latest version must not be treated as an update.
+
+On 2026-11-30, the old download-page scraper returned `false,25.10.8,` even
+though 25.10.8 was the latest release on the Goldeye train. The page scrape
+yielded no version, producing a false alert.
+
 ## Repair configuration drift
 
 On 2026-11-05, the Zabbix server pod's request to NAS `10.0.0.20:10050` failed
