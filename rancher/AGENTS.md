@@ -50,3 +50,8 @@ for evidence, current observations and completion criteria. Earlier retry
 history is recorded there. Remove this temporary section after recovery and
 validation are complete. Follow the PVC migration maintenance procedure for
 any PVC migration.
+
+# Proxmox reminder
+
+After replacing the disk on `proxmox2-old` and copying the old disk to the new
+one with `dd`, remember to try to repair Secure Boot.
