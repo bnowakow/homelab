@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Set a Codex account's approval policy without replacing other settings."""
+"""Set Codex permissions while preserving unrelated configuration."""
 
 import argparse
+import json
 import os
 from pathlib import Path
 import re
@@ -42,41 +43,73 @@ def updated_approval_config(original: str) -> str:
     return updated
 
 
-def updated_config(original: str) -> str:
-    updated = updated_approval_config(original)
-    parsed = tomllib.loads(updated)
-    if parsed.get("sandbox_mode") == "danger-full-access":
-        return updated
+def updated_config(original: str, writable_roots: list[Path]) -> str:
+    original = updated_approval_config(original)
+    expected = tomllib.loads(original)
+    lines = original.splitlines(keepends=True)
 
-    lines = updated.splitlines(keepends=True)
-    top_level_end = next(
-        (index for index, line in enumerate(lines) if TABLE_HEADER.match(line)),
-        len(lines),
-    )
-    sandbox_key = re.compile(r"^\s*(?:sandbox_mode|\"sandbox_mode\"|'sandbox_mode')\s*=")
-    matches = [index for index in range(top_level_end) if sandbox_key.match(lines[index])]
-    if "sandbox_mode" in parsed and len(matches) != 1:
-        raise ValueError("Could not safely locate the existing top-level sandbox_mode")
-    sandbox_line = 'sandbox_mode = "danger-full-access"\n'
-    if matches:
-        lines[matches[0]] = sandbox_line
-    else:
-        lines.insert(0, sandbox_line)
-    result = "".join(lines)
-    if tomllib.loads(result).get("sandbox_mode") != "danger-full-access":
-        raise ValueError("The updated Codex config did not set sandbox_mode")
-    return result
+    if expected.get("sandbox_mode") != "workspace-write":
+        mode = 'sandbox_mode = "workspace-write"\n'
+        if "sandbox_mode" not in expected:
+            lines.insert(0, mode)
+        else:
+            matches = []
+            for index, line in enumerate(lines):
+                if TABLE_HEADER.match(line):
+                    break
+                if re.match(r"""^\s*(?:sandbox_mode|"sandbox_mode"|'sandbox_mode')\s*=""", line):
+                    matches.append(index)
+            if len(matches) != 1:
+                raise ValueError("Could not safely locate the top-level sandbox_mode")
+            lines[matches[0]] = mode
+        expected["sandbox_mode"] = "workspace-write"
+
+    settings = expected.setdefault("sandbox_workspace_write", {})
+    roots = settings.setdefault("writable_roots", [])
+    missing_roots = [str(root) for root in writable_roots if str(root) not in roots]
+    if missing_roots:
+        roots.extend(missing_roots)
+        assignment = f"writable_roots = {json.dumps(roots, ensure_ascii=False)}\n"
+        header = re.compile(r"""^\s*\[\s*(?:sandbox_workspace_write|"sandbox_workspace_write"|'sandbox_workspace_write')\s*\]\s*(?:#.*)?$""")
+        start = next((i for i, line in enumerate(lines) if header.match(line)), None)
+        if start is None:
+            lines.extend(["\n\n[sandbox_workspace_write]\n", assignment])
+        else:
+            key = re.compile(r"""^\s*(?:writable_roots|"writable_roots"|'writable_roots')\s*=""")
+            for i in range(start + 1, len(lines)):
+                if key.match(lines[i]):
+                    for end in range(i + 1, len(lines) + 1):
+                        try:
+                            tomllib.loads("".join(lines[i:end]))
+                        except tomllib.TOMLDecodeError:
+                            continue
+                        lines[i:end] = [assignment]
+                        break
+                    else:
+                        raise ValueError("Could not safely locate the writable_roots array")
+                    break
+                if TABLE_HEADER.match(lines[i]):
+                    lines.insert(i, assignment)
+                    break
+            else:
+                lines.extend(["\n", assignment])
+
+    updated = "".join(lines)
+    if tomllib.loads(updated) != expected:
+        raise ValueError("Could not update Codex permissions without changing unrelated settings")
+    return updated
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("home", type=Path)
+    parser.add_argument("--writable-root", type=Path, action="append", required=True)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
 
     config_path = (args.home / ".codex" / "config.toml").resolve()
     original = config_path.read_text(encoding="utf-8") if config_path.exists() else ""
-    updated = updated_config(original)
+    updated = updated_config(original, args.writable_root)
     if updated == original:
         print("unchanged")
         return

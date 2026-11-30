@@ -1,4 +1,4 @@
-- name: Configure Codex command approvals for sup and sudo
+- name: Configure Codex permissions for sup and sudo
   hosts: all
   remote_user: sup
   gather_facts: false
@@ -24,11 +24,13 @@
         state: directory
         mode: '0700'
 
-    - name: Disable Codex command approval prompts for sup
+    - name: Configure Codex workspace access for sup
       ansible.builtin.script:
         cmd: >-
           files/set_codex_approval_policy.py
           {{ ansible_facts.getent_passwd['sup'][4] | quote }}
+          --writable-root {{ (ansible_facts.getent_passwd['sup'][4] ~ '/code') | quote }}
+          --writable-root {{ (ansible_facts.getent_passwd['sup'][4] ~ '/docker') | quote }}
           {{ '--check' if ansible_check_mode else '' }}
         executable: /usr/bin/python3
       register: codex_config_result
@@ -49,11 +51,13 @@
         mode: '0700'
       become: true
 
-    - name: Disable Codex command approval prompts under sudo
+    - name: Configure Codex workspace access under sudo
       ansible.builtin.script:
         cmd: >-
           files/set_codex_approval_policy.py
           {{ ansible_facts.getent_passwd['root'][4] | quote }}
+          --writable-root {{ (ansible_facts.getent_passwd['sup'][4] ~ '/code') | quote }}
+          --writable-root {{ (ansible_facts.getent_passwd['sup'][4] ~ '/docker') | quote }}
           {{ '--check' if ansible_check_mode else '' }}
         executable: /usr/bin/python3
       become: true
