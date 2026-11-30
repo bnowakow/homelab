@@ -18,9 +18,13 @@
         database: passwd
         key: sup
 
+    - name: Save sup's home directory before the root lookup
+      ansible.builtin.set_fact:
+        codex_sup_home: "{{ ansible_facts.getent_passwd['sup'][4] }}"
+
     - name: Create sup's Codex config directory
       ansible.builtin.file:
-        path: "{{ ansible_facts.getent_passwd['sup'][4] }}/.codex"
+        path: "{{ codex_sup_home }}/.codex"
         state: directory
         mode: '0700'
 
@@ -28,9 +32,9 @@
       ansible.builtin.script:
         cmd: >-
           files/set_codex_approval_policy.py
-          {{ ansible_facts.getent_passwd['sup'][4] | quote }}
-          --writable-root {{ (ansible_facts.getent_passwd['sup'][4] ~ '/code') | quote }}
-          --writable-root {{ (ansible_facts.getent_passwd['sup'][4] ~ '/docker') | quote }}
+          {{ codex_sup_home | quote }}
+          --writable-root {{ (codex_sup_home ~ '/code') | quote }}
+          --writable-root {{ (codex_sup_home ~ '/docker') | quote }}
           {{ '--check' if ansible_check_mode else '' }}
         executable: /usr/bin/python3
       register: codex_config_result
@@ -42,9 +46,13 @@
         database: passwd
         key: root
 
+    - name: Save root's home directory
+      ansible.builtin.set_fact:
+        codex_root_home: "{{ ansible_facts.getent_passwd['root'][4] }}"
+
     - name: Create root's Codex config directory
       ansible.builtin.file:
-        path: "{{ ansible_facts.getent_passwd['root'][4] }}/.codex"
+        path: "{{ codex_root_home }}/.codex"
         state: directory
         owner: root
         group: root
@@ -55,9 +63,9 @@
       ansible.builtin.script:
         cmd: >-
           files/set_codex_approval_policy.py
-          {{ ansible_facts.getent_passwd['root'][4] | quote }}
-          --writable-root {{ (ansible_facts.getent_passwd['sup'][4] ~ '/code') | quote }}
-          --writable-root {{ (ansible_facts.getent_passwd['sup'][4] ~ '/docker') | quote }}
+          {{ codex_root_home | quote }}
+          --writable-root {{ (codex_sup_home ~ '/code') | quote }}
+          --writable-root {{ (codex_sup_home ~ '/docker') | quote }}
           {{ '--check' if ansible_check_mode else '' }}
         executable: /usr/bin/python3
       become: true
