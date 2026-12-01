@@ -115,6 +115,7 @@ ansible-playbook -i "$inventory" codex-sudo_playbook.yml
 ansible-playbook -i "$inventory" codex-config_playbook.yml
 ansible-playbook -i "$inventory" claude-install_playbook.yml
 ansible-playbook -i "$inventory" claude-upgrade_playbook.yml
+ansible-playbook -i "$inventory" 1password_playbook.yml
 
 if [[ $aeonus_only == true ]]; then
   exit 0
