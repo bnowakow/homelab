@@ -1,0 +1,57 @@
+{
+    "apiVersion": "v1",
+    "kind": "PersistentVolume",
+    "metadata": {
+        "annotations": {
+            "longhorn.io/volume-scheduling-error": "",
+            "pv.kubernetes.io/provisioned-by": "driver.longhorn.io",
+            "volume.kubernetes.io/provisioner-deletion-secret-name": "",
+            "volume.kubernetes.io/provisioner-deletion-secret-namespace": ""
+        },
+        "creationTimestamp": "2026-10-08T18:34:39Z",
+        "finalizers": [
+            "kubernetes.io/pv-protection",
+            "external-attacher/driver-longhorn-io"
+        ],
+        "name": "pvc-d229fc43-effb-4944-92ef-5e3a6b6783cc",
+        "resourceVersion": "20321816",
+        "uid": "5f76d84e-4c8f-4893-a9c5-67dbe71cd6f9"
+    },
+    "spec": {
+        "accessModes": [
+            "ReadWriteMany"
+        ],
+        "capacity": {
+            "storage": "10Mi"
+        },
+        "claimRef": {
+            "apiVersion": "v1",
+            "kind": "PersistentVolumeClaim",
+            "name": "homer-restored",
+            "namespace": "apps-homer-test-native-restore",
+            "resourceVersion": "20321723",
+            "uid": "d229fc43-effb-4944-92ef-5e3a6b6783cc"
+        },
+        "csi": {
+            "driver": "driver.longhorn.io",
+            "fsType": "ext4",
+            "volumeAttributes": {
+                "backupTargetName": "default",
+                "dataEngine": "v1",
+                "fromBackup": "nfs://nas.localdomain.bnowakowski.pl:/mnt/MargokPool/archive/Backups/rancher/longhorn?backup=backup-dbc8be0668184c97\u0026volume=pvc-3bc8aad0-e2c6-41d9-9923-1bdc76670b8c",
+                "fsType": "ext4",
+                "numberOfReplicas": "2",
+                "share": "true",
+                "storage.kubernetes.io/csiProvisionerIdentity": "1791366932420-1916-driver.longhorn.io"
+            },
+            "volumeHandle": "pvc-d229fc43-effb-4944-92ef-5e3a6b6783cc"
+        },
+        "persistentVolumeReclaimPolicy": "Retain",
+        "storageClassName": "homer-native-restore-20261008",
+        "volumeMode": "Filesystem"
+    },
+    "status": {
+        "lastPhaseTransitionTime": "2026-10-08T18:34:39Z",
+        "phase": "Bound"
+    }
+}

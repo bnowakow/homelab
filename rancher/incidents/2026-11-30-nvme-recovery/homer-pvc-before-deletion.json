@@ -1,0 +1,43 @@
+{
+    "apiVersion": "v1",
+    "kind": "PersistentVolumeClaim",
+    "metadata": {
+        "annotations": {
+            "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"kind\":\"PersistentVolumeClaim\",\"metadata\":{\"annotations\":{},\"name\":\"homer-restored\",\"namespace\":\"apps-homer-test-native-restore\"},\"spec\":{\"accessModes\":[\"ReadWriteMany\"],\"resources\":{\"requests\":{\"storage\":\"10Mi\"}},\"storageClassName\":\"homer-native-restore-20261008\"}}\n",
+            "pv.kubernetes.io/bind-completed": "yes",
+            "pv.kubernetes.io/bound-by-controller": "yes",
+            "volume.beta.kubernetes.io/storage-provisioner": "driver.longhorn.io",
+            "volume.kubernetes.io/storage-provisioner": "driver.longhorn.io"
+        },
+        "creationTimestamp": "2026-10-08T18:34:37Z",
+        "finalizers": [
+            "kubernetes.io/pvc-protection"
+        ],
+        "name": "homer-restored",
+        "namespace": "apps-homer-test-native-restore",
+        "resourceVersion": "20321805",
+        "uid": "d229fc43-effb-4944-92ef-5e3a6b6783cc"
+    },
+    "spec": {
+        "accessModes": [
+            "ReadWriteMany"
+        ],
+        "resources": {
+            "requests": {
+                "storage": "10Mi"
+            }
+        },
+        "storageClassName": "homer-native-restore-20261008",
+        "volumeMode": "Filesystem",
+        "volumeName": "pvc-d229fc43-effb-4944-92ef-5e3a6b6783cc"
+    },
+    "status": {
+        "accessModes": [
+            "ReadWriteMany"
+        ],
+        "capacity": {
+            "storage": "10Mi"
+        },
+        "phase": "Bound"
+    }
+}
