@@ -1008,3 +1008,33 @@ becomes `7.6`); major suggests the next major with `.0`. Both save the literal
 number and completed choices. Actual minor-version backup creation remains TODO.
 Reusing an older file containing only a minor/major type resumes at number
 selection; no previously unrecorded number is fabricated.
+
+## Restore the Keychron Q1 Pro VIA layout
+
+After installing the terminal tools, `provision.sh` asks whether to restore the
+VIA profile. Choose **Skip** to continue provisioning without changing the
+keyboard. Choose **Configure** to get a second prompt. Unplug the keyboard
+from the KVM, connect it directly to the MacBook by USB in Cable mode, and
+choose **Connected** to start the restore. Both prompts default to **Abort**
+and appear even with `--automatically-approve`.
+
+For a standalone restore, connect one Keychron Q1 Pro ISO RGB Knob via USB
+in Cable mode. Run from
+`taerar/ansible` in a macOS terminal with the Swift toolchain available.
+
+```sh
+ansible-playbook via-keyboard_playbook.yml
+ansible-playbook via-keyboard_playbook.yml -e via_apply=true
+```
+
+The first command compares the onboard settings with
+`keychron_q1_pro_iso_rgb_knob.layout.json`. The second applies and verifies
+differences in the four layers, the knob mappings, and the 16 macro slots
+(all empty in this backup). Ansible `--check` always compares without writes.
+The playbook supports VIA protocol versions 10 and 11. If macOS denies access
+to the HID interface, run from Terminal and check its Input Monitoring permission.
+
+During provisioning, the previous values of changed reports are saved in
+`~/.homelab-provision-state/via-keyboard-before.json` before writing. To undo
+provisioning, reconnect the same keyboard over USB. Undo restores those reports,
+overwriting any later edits to them, and keeps the snapshot if verification fails.

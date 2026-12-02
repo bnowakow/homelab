@@ -508,7 +508,7 @@ PY
 
   # Reverse formula installations in order, preserving pre-existing packages.
   local package brew_bin formula installed
-  for package in gh onepassword terminal-ui ansible; do
+  for package in gh onepassword via-keyboard terminal-ui ansible; do
     if [[ "$package" == onepassword ]]; then
       # SSH client config is outside the app and is restored in all keep modes.
       if [[ -d "$state_dir/ssh-agent-config" ]]; then
@@ -560,6 +560,15 @@ PY
       undo_homebrew_manifest "$state_dir" onepassword-casks cask
       undo_homebrew_manifest "$state_dir" onepassword-formulae formula
       rm -f "$state_dir/onepassword-formulae.tmp"
+      continue
+    fi
+    if [[ "$package" == via-keyboard ]]; then
+      if [[ -f "$state_dir/via-keyboard-before.json" ]]; then
+        echo 'Restoring the previous VIA settings. Connect the same Keychron directly to the Mac in Cable mode.'
+        /usr/bin/swift "$state_dir/restore-via.swift" --undo "$state_dir/via-keyboard-before.json" || return 1
+        rm "$state_dir/via-keyboard-before.json"
+      fi
+      rm -f "$state_dir/restore-via.swift"
       continue
     fi
     if [[ "$package" == terminal-ui ]]; then

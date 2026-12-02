@@ -1,0 +1,77 @@
+---
+- name: Restore VIA settings for the Keychron Q1 Pro ISO RGB Knob
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    ansible_python_interpreter: "{{ ansible_playbook_python }}"
+    via_backup: "{{ playbook_dir }}/keychron_q1_pro_iso_rgb_knob.layout.json"
+    via_prompt: "{{ via_provision_prompt | default(false) | bool }}"
+    via_state_dir: "{{ lookup('env', 'HOME') }}/.homelab-provision-state"
+    via_mode: "{{ '--apply' if (via_apply | default(false) | bool and not ansible_check_mode) else '--check' }}"
+  tasks:
+    - name: Skip the provisioning keyboard stage in check mode
+      ansible.builtin.meta: end_play
+      when: via_prompt and ansible_check_mode
+
+    - name: Ask whether to configure the keyboard and wait for a direct USB connection
+      ansible.builtin.shell: |
+        if ! command -v dialog >/dev/null || [ ! -c "$PROVISION_TTY" ]; then
+          exit "$DIALOG_ERROR"
+        fi
+        # ncurses draws to stdout, which Ansible otherwise captures until the task exits.
+        exec < "$PROVISION_TTY" > "$PROVISION_TTY" 2>&1 || exit "$DIALOG_ERROR"
+        dialog --clear --cr-wrap --title 'VIA keyboard settings' \
+          --yes-label Configure --extra-button --extra-label Skip --no-label Abort --defaultno \
+          --yesno 'Restore the saved VIA settings to the Keychron Q1 Pro ISO RGB Knob?' 10 76
+        answer=$?
+        if [ "$answer" -ne 0 ]; then
+          exit "$answer"
+        fi
+        dialog --clear --cr-wrap --title 'Connect keyboard directly' \
+          --yes-label Connected --no-label Abort --defaultno \
+          --yesno 'Unplug the Keychron from the KVM and connect it directly to the MacBook using a USB data cable. Set the keyboard to Cable mode, then choose Connected.' 11 76
+      args:
+        executable: /bin/bash
+      environment:
+        PROVISION_TTY: "{{ lookup('env', 'HOMELAB_PROVISION_TTY') }}"
+        TERM: "{{ lookup('env', 'TERM') or 'xterm-256color' }}"
+        DIALOG_ERROR: '70'
+        DIALOG_ESC: '255'
+        DIALOG_CANCEL: '1'
+        DIALOG_EXTRA: '3'
+      register: via_answer
+      changed_when: false
+      failed_when: false
+      when: via_prompt
+
+    - name: Stop if the keyboard prompts were cancelled or could not be shown
+      ansible.builtin.fail:
+        msg: >-
+          {{ 'Keyboard configuration cancelled. No keyboard settings were written.'
+             if via_answer.rc in [1, 255] else
+             'Could not show the keyboard prompts. Run provisioning from an interactive Terminal.' }}
+      when: via_prompt and via_answer.rc not in [0, 3]
+
+    - name: Keep the restore helper available for undo
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/files/restore-via.swift"
+        dest: "{{ via_state_dir }}/restore-via.swift"
+        mode: '0600'
+      when: via_prompt and via_answer.rc == 0
+
+    - name: Compare the keyboard with the backup and apply confirmed changes
+      ansible.builtin.command:
+        argv: >-
+          {{ ['/usr/bin/swift', playbook_dir + '/files/restore-via.swift'] +
+             (['--apply', via_backup, via_state_dir + '/via-keyboard-before.json']
+              if via_prompt else [via_mode, via_backup]) }}
+      register: via_restore
+      check_mode: false
+      changed_when: via_restore.stdout is match('^(Applied and verified|Would apply) ')
+      when: not via_prompt or via_answer.rc == 0
+
+    - name: Show the VIA comparison or restore result
+      ansible.builtin.debug:
+        msg: "{{ via_restore.stdout }}"
+      when: not via_restore.skipped | default(false)

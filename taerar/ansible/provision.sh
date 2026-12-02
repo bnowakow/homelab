@@ -270,7 +270,7 @@ ansible-playbook -i localhost, -c local \
 playbook_status=0
 ansible-playbook -i localhost, -c local \
   "$repo_dir/taerar/ansible/provision_playbook.yml" \
-  --extra-vars "{\"provision_auto_approve\": $auto_approve, \"provision_env\": \"$provision_env\", \"provision_location\": \"$provision_location\", \"nas_domain\": \"$nas_domain\"}" \
+  --extra-vars "{\"provision_auto_approve\": $auto_approve, \"via_provision_prompt\": true, \"provision_env\": \"$provision_env\", \"provision_location\": \"$provision_location\", \"nas_domain\": \"$nas_domain\"}" \
   || playbook_status=$?
 
 # The Dock was restarted when its settings were restored, before Dropbox synced its folders,
