@@ -113,6 +113,7 @@ ansible-playbook -i "$inventory" tailscale_playbook.yml
 ansible-playbook -i "$inventory" proxmox-post-install_playbook.yml
 ansible-playbook -i "$inventory" codex-sudo_playbook.yml
 ansible-playbook -i "$inventory" codex-config_playbook.yml
+ansible-playbook -i "$inventory" codex-workspace-check_playbook.yml
 ansible-playbook -i "$inventory" claude-install_playbook.yml
 ansible-playbook -i "$inventory" claude-upgrade_playbook.yml
 ansible-playbook -i "$inventory" 1password_playbook.yml
@@ -131,6 +132,7 @@ ansible-playbook -i inventory/nas-local.yml zabbix-repository-migration_playbook
 ansible-playbook -i inventory/nas-local.yml zabbix-update-metadata_playbook.yml
 ansible-playbook -i inventory/nas-local.yml codex-sudo_playbook.yml
 ansible-playbook -i inventory/nas-local.yml codex-config_playbook.yml
+ansible-playbook -i inventory/nas-local.yml codex-workspace-check_playbook.yml
 ansible-playbook -i inventory/nas-local.yml claude-install_playbook.yml
 ansible-playbook -i inventory/nas-local.yml claude-upgrade_playbook.yml
 ansible-playbook -i inventory/nas-local.yml sup-dotfiles_playbook.yml
@@ -145,6 +147,7 @@ ansible-playbook -i inventory/ovh.yml zabbix-update-metadata_playbook.yml
 ansible-playbook -i inventory/ovh.yml tailscale_playbook.yml
 ansible-playbook -i inventory/ovh.yml codex-sudo_playbook.yml
 ansible-playbook -i inventory/ovh.yml codex-config_playbook.yml
+ansible-playbook -i inventory/ovh.yml codex-workspace-check_playbook.yml
 ansible-playbook -i inventory/ovh.yml claude-install_playbook.yml
 ansible-playbook -i inventory/ovh.yml claude-upgrade_playbook.yml
 ansible-playbook -i inventory/ovh.yml sup-dotfiles_playbook.yml

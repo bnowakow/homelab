@@ -22,6 +22,27 @@
       ansible.builtin.set_fact:
         codex_sup_home: "{{ ansible_facts.getent_passwd['sup'][4] }}"
 
+    # Bubblewrap resolves bind sources during namespace setup. A private home
+    # can prevent traversal even when the workspace itself is accessible.
+    # Grant search only; do not make home directory listings public.
+    - name: Allow sandbox setup to traverse sup's home
+      ansible.builtin.file:
+        path: "{{ codex_sup_home }}"
+        state: directory
+        mode: o+x
+      become: true
+
+    - name: Ensure configured Codex workspace roots exist and are traversable
+      ansible.builtin.file:
+        path: "{{ codex_sup_home }}/{{ item }}"
+        state: directory
+        owner: sup
+        mode: u+rwx,a+x
+      loop:
+        - code
+        - docker
+      become: true
+
     - name: Create sup's Codex config directory
       ansible.builtin.file:
         path: "{{ codex_sup_home }}/.codex"

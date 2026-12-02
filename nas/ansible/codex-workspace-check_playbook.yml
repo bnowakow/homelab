@@ -1,0 +1,43 @@
+- name: Verify Codex workspace shell access for sup and sudo
+  hosts: all
+  remote_user: sup
+  gather_facts: false
+  tasks:
+    - name: Find sup's home directory
+      ansible.builtin.getent:
+        database: passwd
+        key: sup
+
+    - name: Run a workspace shell through the Codex sandbox
+      ansible.builtin.command:
+        argv:
+          - "{{ ansible_facts.getent_passwd['sup'][4] }}/.local/bin/codex"
+          - sandbox
+          - linux
+          - -c
+          - 'sandbox_mode="workspace-write"'
+          - --
+          - /bin/bash
+          - --noprofile
+          - --norc
+          - -c
+          - |
+            set -euo pipefail
+            test "$(id -un)" = "$1"
+            for root in "$2/code" "$2/docker"; do
+              test -r "$root" && test -x "$root"
+              probe=$(mktemp "$root/.codex-workspace-check.XXXXXX")
+              rm -- "$probe"
+            done
+            printf 'Codex workspace shell OK as %s\n' "$1"
+          - codex-workspace-check
+          - "{{ 'root' if item else 'sup' }}"
+          - "{{ ansible_facts.getent_passwd['sup'][4] }}"
+        chdir: "{{ ansible_facts.getent_passwd['sup'][4] }}/code"
+      loop: [false, true]
+      loop_control:
+        label: "{{ 'sudo Codex' if item else 'sup Codex' }}"
+      become: "{{ item }}"
+      become_user: root
+      changed_when: false
+      when: not ansible_check_mode
