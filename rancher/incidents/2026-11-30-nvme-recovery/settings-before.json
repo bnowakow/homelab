@@ -1,0 +1,2287 @@
+{
+    "apiVersion": "v1",
+    "items": [
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:55Z",
+                "generation": 1,
+                "name": "allow-collecting-longhorn-usage-metrics",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19613",
+                "uid": "06c28804-643a-429b-9457-05ea63f7b0ea"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "true"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:59Z",
+                "generation": 1,
+                "name": "allow-empty-disk-selector-volume",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19889",
+                "uid": "6e533b6d-5c7f-4ed4-9a4d-ec352d8bf1d8"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "true"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:59Z",
+                "generation": 1,
+                "name": "allow-empty-node-selector-volume",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19888",
+                "uid": "f2d2977a-476f-4e61-bb5a-2e7f69c29d92"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "true"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "15701126"
+                },
+                "creationTimestamp": "2026-10-01T16:51:16Z",
+                "generation": 1,
+                "name": "allow-instance-manager-automatic-upgrade",
+                "namespace": "longhorn-system",
+                "resourceVersion": "15701878",
+                "uid": "e54a1599-22b9-499b-86e4-b090b7c7bae7"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "{\"v2\":\"false\"}"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "1146130"
+                },
+                "creationTimestamp": "2026-09-07T15:37:07Z",
+                "generation": 1,
+                "name": "allow-live-engine-upgrade-on-same-image-commit",
+                "namespace": "longhorn-system",
+                "resourceVersion": "1146731",
+                "uid": "a415856f-8179-4ae6-9b89-27313c34ad09"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "false"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:55Z",
+                "generation": 1,
+                "name": "allow-recurring-job-while-volume-detached",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19553",
+                "uid": "1f3fad77-f456-4654-b81f-1f14079b4fc0"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "false"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:56Z",
+                "generation": 1,
+                "name": "allow-volume-creation-with-degraded-availability",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19712",
+                "uid": "4eec7911-852a-49de-83ad-de930bd7b671"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "true"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:57Z",
+                "generation": 1,
+                "name": "auto-cleanup-recurring-job-backup-snapshot",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19721",
+                "uid": "f6ea2024-33c2-408a-ab73-8326db2946cb"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "true"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:59Z",
+                "generation": 1,
+                "name": "auto-cleanup-snapshot-after-on-demand-backup-completed",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19893",
+                "uid": "747eaede-316e-4359-854e-89c014865e0b"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "false"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:57Z",
+                "generation": 1,
+                "name": "auto-cleanup-system-generated-snapshot",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19714",
+                "uid": "f1385279-cc98-46c6-b984-bea4ae41c361"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "true"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:59Z",
+                "generation": 1,
+                "name": "auto-cleanup-when-delete-backup",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19892",
+                "uid": "62d1f3fc-f37f-4077-94ff-afc74f30641d"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "false"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:56Z",
+                "generation": 1,
+                "name": "auto-delete-pod-when-volume-detached-unexpectedly",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19680",
+                "uid": "9f4c0075-f2a3-4c17-90ae-e66573c6d842"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "true"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:56Z",
+                "generation": 1,
+                "name": "auto-salvage",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19637",
+                "uid": "a894fc90-f1f2-4365-aca6-8d08ce6015e8"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "true"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:57Z",
+                "generation": 1,
+                "name": "backing-image-cleanup-wait-interval",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19728",
+                "uid": "428af560-b6d0-4a85-996a-61ddd1320cda"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "60"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:57Z",
+                "generation": 1,
+                "name": "backing-image-recovery-wait-interval",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19730",
+                "uid": "45c6659e-0194-4d78-b599-a0a36bd12898"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "300"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:58Z",
+                "generation": 1,
+                "name": "backup-compression-method",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19866",
+                "uid": "71fcdf4e-0888-48ab-9ed8-26a50f375be1"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "lz4"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:58Z",
+                "generation": 2,
+                "name": "backup-concurrent-limit",
+                "namespace": "longhorn-system",
+                "resourceVersion": "32176683",
+                "uid": "8f0d6448-ddc9-46ca-8beb-49739be4c47e"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "1"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:59Z",
+                "generation": 1,
+                "name": "backup-execution-timeout",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19902",
+                "uid": "439b13d7-96a6-461b-bcc1-fff84bf1a5fc"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "1"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:56Z",
+                "generation": 1,
+                "name": "blacklist-for-auto-delete-pod-when-volume-detached-unexpectedly",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19684",
+                "uid": "2fa6ae3d-a782-4492-b4be-604b146ecdf9"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": ""
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:57Z",
+                "generation": 1,
+                "name": "concurrent-automatic-engine-upgrade-per-node-limit",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19723",
+                "uid": "9becf395-e274-499b-8528-d7b28a310828"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "0"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:56Z",
+                "generation": 1,
+                "name": "concurrent-backing-image-replenish-per-node-limit",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19705",
+                "uid": "4d49ddce-206b-4dd3-a431-d5cb876fe316"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "5"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:56Z",
+                "generation": 2,
+                "name": "concurrent-replica-rebuild-per-node-limit",
+                "namespace": "longhorn-system",
+                "resourceVersion": "32173433",
+                "uid": "98056ed2-f5c6-47c8-9536-8bb0ffd88065"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "1"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:56Z",
+                "generation": 1,
+                "name": "concurrent-volume-backup-restore-per-node-limit",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19707",
+                "uid": "f53885c5-ac44-4eed-ab00-d7bd17865ac0"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "5"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "creationTimestamp": "2026-09-05T18:03:55Z",
+                "generation": 1,
+                "name": "crd-api-version",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19541",
+                "uid": "857482f6-4c8e-4fe4-a43a-65560c5ea7d8"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "longhorn.io/v1beta2"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "15701126"
+                },
+                "creationTimestamp": "2026-09-05T18:03:55Z",
+                "generation": 2,
+                "name": "create-default-disk-labeled-nodes",
+                "namespace": "longhorn-system",
+                "resourceVersion": "15701130",
+                "uid": "f98ba562-ff0a-4ca6-83c3-6484eb166da3"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "false"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:59Z",
+                "generation": 1,
+                "name": "csi-allowed-topology-keys",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19935",
+                "uid": "285b5427-feea-4514-9683-202c262dae30"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": ""
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:59Z",
+                "generation": 1,
+                "name": "csi-storage-capacity-tracking",
+                "namespace": "longhorn-system",
+                "resourceVersion": "33383432",
+                "uid": "c42d0372-f427-481d-b888-557299c02b78"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "false"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183",
+                    "longhorn.io/v2-instance-manager-live-upgrade-unsupported": "true"
+                },
+                "creationTimestamp": "2026-09-05T18:03:55Z",
+                "generation": 3,
+                "name": "current-longhorn-version",
+                "namespace": "longhorn-system",
+                "resourceVersion": "15701824",
+                "uid": "6eb3be4b-1d59-4cd8-b197-3734d2e49675"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "v1.13.0"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "1146130"
+                },
+                "creationTimestamp": "2026-09-07T15:37:07Z",
+                "generation": 1,
+                "name": "data-engine-cpu-isolation-enabled",
+                "namespace": "longhorn-system",
+                "resourceVersion": "1146723",
+                "uid": "2c82d12f-1b53-4360-ab9f-266d4d66aaf0"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "{\"v2\":\"false\"}"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:58Z",
+                "generation": 1,
+                "name": "data-engine-cpu-mask",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19882",
+                "uid": "7e7dbd50-bd1f-4f82-b7c7-e6b5ef0be301"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "{\"v2\":\"0x3\"}"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:58Z",
+                "generation": 1,
+                "name": "data-engine-hugepage-enabled",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19875",
+                "uid": "308dcdf2-65b3-45cb-a0e0-84f830091d59"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "{\"v2\":\"true\"}"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:59Z",
+                "generation": 1,
+                "name": "data-engine-interrupt-mode-enabled",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19886",
+                "uid": "d292a3d5-1224-4b4f-a079-cab6a8dab250"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "{\"v2\":\"false\"}"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "1146130"
+                },
+                "creationTimestamp": "2026-09-07T15:37:07Z",
+                "generation": 1,
+                "name": "data-engine-iobuf-large-pool-size",
+                "namespace": "longhorn-system",
+                "resourceVersion": "1146719",
+                "uid": "afb4fcc8-999a-4545-8312-6238cc4fff4a"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "{\"v2\":\"1024\"}"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "1146130"
+                },
+                "creationTimestamp": "2026-09-07T15:37:07Z",
+                "generation": 1,
+                "name": "data-engine-iobuf-small-pool-size",
+                "namespace": "longhorn-system",
+                "resourceVersion": "1146720",
+                "uid": "b33d2fc7-0aab-4104-a98f-1b5bf7fff12c"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "{\"v2\":\"8192\"}"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:59Z",
+                "generation": 1,
+                "name": "data-engine-log-flags",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19887",
+                "uid": "25b5239a-6ae3-4588-84f6-06355af94fde"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "{\"v2\":\"\"}"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:58Z",
+                "generation": 1,
+                "name": "data-engine-log-level",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19883",
+                "uid": "63a87f86-858f-42e5-8b81-65e59eace964"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "{\"v2\":\"Notice\"}"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:58Z",
+                "generation": 1,
+                "name": "data-engine-memory-size",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19880",
+                "uid": "c3aa8f72-9d61-4073-b5fd-3791b053937c"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "{\"v2\":\"2048\"}"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "1146130"
+                },
+                "creationTimestamp": "2026-09-07T15:37:07Z",
+                "generation": 1,
+                "name": "data-engine-number-of-cpu-cores",
+                "namespace": "longhorn-system",
+                "resourceVersion": "1146721",
+                "uid": "5dd29471-35da-4454-abcc-0745c243950c"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "{\"v2\":\"0\"}"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": ""
+                },
+                "creationTimestamp": "2026-09-05T18:03:55Z",
+                "generation": 3,
+                "name": "default-backing-image-manager-image",
+                "namespace": "longhorn-system",
+                "resourceVersion": "15701845",
+                "uid": "5d78d14e-ecd0-4372-a6f2-2cfcac590f4c"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "docker.io/longhornio/backing-image-manager:v1.13.0"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:59Z",
+                "generation": 1,
+                "name": "default-backup-block-size",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19914",
+                "uid": "d330fe99-9407-46a5-be3d-fcc7ae5d31d1"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "2"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:56Z",
+                "generation": 1,
+                "name": "default-data-locality",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19598",
+                "uid": "73a9ed53-f649-4bf3-ac8f-3fcbf58e0e0b"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "disabled"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "15701126"
+                },
+                "creationTimestamp": "2026-09-05T18:03:55Z",
+                "generation": 1,
+                "name": "default-data-path",
+                "namespace": "longhorn-system",
+                "resourceVersion": "15701133",
+                "uid": "ae340d17-aba6-475b-b2e6-f342eb3cedfc"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "/var/lib/longhorn"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": ""
+                },
+                "creationTimestamp": "2026-09-05T18:03:55Z",
+                "generation": 3,
+                "name": "default-engine-image",
+                "namespace": "longhorn-system",
+                "resourceVersion": "15701834",
+                "uid": "d9cb8d75-af8f-409f-aa34-af7444dc8408"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "docker.io/longhornio/longhorn-engine:v1.13.0"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": ""
+                },
+                "creationTimestamp": "2026-09-05T18:03:55Z",
+                "generation": 3,
+                "name": "default-instance-manager-image",
+                "namespace": "longhorn-system",
+                "resourceVersion": "15701843",
+                "uid": "53b3ae5c-0ca2-4994-a565-302a510adf2a"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "docker.io/longhornio/longhorn-instance-manager:v1.13.0"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:56Z",
+                "generation": 1,
+                "name": "default-longhorn-static-storage-class",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19675",
+                "uid": "4a2dde74-3be6-48fb-942d-79b9351a2097"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "longhorn-static"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:59Z",
+                "generation": 1,
+                "name": "default-min-number-of-backing-image-copies",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19894",
+                "uid": "412aed21-27ed-4144-85a8-8e3b09b6e42d"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "3"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "15701126"
+                },
+                "creationTimestamp": "2026-10-01T16:51:16Z",
+                "generation": 1,
+                "name": "default-nvme-tcp-nr-io-queues",
+                "namespace": "longhorn-system",
+                "resourceVersion": "15701876",
+                "uid": "a80719fe-d0e5-48bc-8b30-19d600ab94cf"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "{\"v2\":\"0\"}"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "15701126"
+                },
+                "creationTimestamp": "2026-09-05T18:03:56Z",
+                "generation": 3,
+                "name": "default-replica-count",
+                "namespace": "longhorn-system",
+                "resourceVersion": "59999018",
+                "uid": "2cf243ca-78e7-4241-920d-25c7c7ab3356"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "{\"v1\":\"2\",\"v2\":\"2\"}"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:59Z",
+                "generation": 1,
+                "name": "default-ublk-number-of-queue",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19913",
+                "uid": "b7d9f467-db92-4cd3-bef4-eb19b49d4774"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "{\"v2\":\"1\"}"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:59Z",
+                "generation": 1,
+                "name": "default-ublk-queue-depth",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19912",
+                "uid": "a3b7041c-14bb-4c58-9f9c-b1758cbb383b"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "{\"v2\":\"128\"}"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:57Z",
+                "generation": 1,
+                "name": "deleting-confirmation-flag",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19783",
+                "uid": "48ebd345-e71e-4b83-9949-76c1b8d99fac"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "false"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:56Z",
+                "generation": 1,
+                "name": "detach-manually-attached-volumes-when-cordoned",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19693",
+                "uid": "df5f7fa8-7dff-4ada-93ef-647b17bb0185"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "false"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "15701126"
+                },
+                "creationTimestamp": "2026-09-05T18:03:56Z",
+                "generation": 1,
+                "name": "disable-revision-counter",
+                "namespace": "longhorn-system",
+                "resourceVersion": "15701174",
+                "uid": "7bfd3494-5e6d-43e3-8022-569704390d9a"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "{\"v1\":\"true\"}"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:56Z",
+                "generation": 1,
+                "name": "disable-scheduling-on-cordoned-node",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19646",
+                "uid": "28ccb993-3377-42bd-bcbc-0487d811a44e"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "true"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:59Z",
+                "generation": 1,
+                "name": "disable-snapshot-purge",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19890",
+                "uid": "ad8cd5dc-1bc1-4108-b900-a55b46f66608"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "false"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:57Z",
+                "generation": 1,
+                "name": "endpoint-network-for-rwx-volume",
+                "namespace": "longhorn-system",
+                "resourceVersion": "20222",
+                "uid": "708b2ff9-f245-4db8-9c9f-6cda19b1ab20"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": ""
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:59Z",
+                "generation": 1,
+                "name": "engine-image-pod-liveness-probe-failure-threshold",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19917",
+                "uid": "1128faf8-3b77-47ab-a5da-7011efae2120"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "3"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:59Z",
+                "generation": 1,
+                "name": "engine-image-pod-liveness-probe-period",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19915",
+                "uid": "eee7e446-4a68-4566-93cb-90a0e3a81bb7"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "5"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:59Z",
+                "generation": 1,
+                "name": "engine-image-pod-liveness-probe-timeout",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19916",
+                "uid": "96c22b9a-e821-4a98-865a-de2239f3cbcf"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "4"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:57Z",
+                "generation": 1,
+                "name": "engine-replica-timeout",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19804",
+                "uid": "75501dae-29c4-4155-b474-a30254d071be"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "{\"v1\":\"8\",\"v2\":\"8\"}"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:57Z",
+                "generation": 1,
+                "name": "failed-backup-ttl",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19746",
+                "uid": "9ffffc39-172c-4c38-bba5-72c1038c324f"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "1440"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:58Z",
+                "generation": 1,
+                "name": "fast-replica-rebuild-enabled",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19861",
+                "uid": "aec8e07c-94f9-4b0d-a18c-5ed54dd330ce"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "{\"v1\":\"true\",\"v2\":\"true\"}"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:59Z",
+                "generation": 1,
+                "name": "freeze-filesystem-for-snapshot",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19891",
+                "uid": "01350151-630d-43b4-9d8b-1af5bfae28bd"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "{\"v1\":\"false\"}"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:57Z",
+                "generation": 1,
+                "name": "guaranteed-instance-manager-cpu",
+                "namespace": "longhorn-system",
+                "resourceVersion": "469215",
+                "uid": "bb3b92b4-fc84-44d7-ba5a-e0579388c396"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "{\"v1\":\"12\",\"v2\":\"12\"}"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:59Z",
+                "generation": 1,
+                "name": "instance-manager-pod-liveness-probe-timeout",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19919",
+                "uid": "9912baac-04c5-4497-a6e9-4980a4babbd6"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "10"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "15701126"
+                },
+                "creationTimestamp": "2026-10-01T16:51:16Z",
+                "generation": 1,
+                "name": "instance-manager-upgrade-start-time",
+                "namespace": "longhorn-system",
+                "resourceVersion": "15701880",
+                "uid": "8abe7562-b475-4b1d-ad64-681c2f9c2f3c"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "{\"v2\":\"\"}"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "15701126"
+                },
+                "creationTimestamp": "2026-10-01T16:51:16Z",
+                "generation": 1,
+                "name": "instance-manager-upgrade-timeout",
+                "namespace": "longhorn-system",
+                "resourceVersion": "15701881",
+                "uid": "d04c74bb-5af9-4b4e-b608-a7ddb92f5119"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "{\"v2\":\"60\"}"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:57Z",
+                "generation": 1,
+                "name": "kubernetes-cluster-autoscaler-enabled",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19737",
+                "uid": "7e0f8e60-974e-4930-bfc9-5c2434f7e655"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "false"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:55Z",
+                "generation": 1,
+                "name": "kubernetes-metrics-server-metrics-enabled",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19651",
+                "uid": "431c7be7-f5a1-4e62-b05e-4b038f47ae26"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "true"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:55Z",
+                "generation": 2,
+                "name": "latest-longhorn-version",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19664",
+                "uid": "6dbf296b-b4ef-481d-ad2f-0f3fec9c961e"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "v1.12.1"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:58Z",
+                "generation": 1,
+                "name": "log-level",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19869",
+                "uid": "b9bc94f4-456b-49d4-a6ef-a10a7d37b321"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "Info"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:59Z",
+                "generation": 1,
+                "name": "log-path",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19932",
+                "uid": "b49c1b08-8e62-4808-be7a-2dafd6dcd839"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "/var/lib/longhorn/logs/"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:58Z",
+                "generation": 1,
+                "name": "long-grpc-timeout",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19864",
+                "uid": "bc7ef076-c3e9-4314-ad26-10894c1acef3"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "86400"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:55Z",
+                "generation": 1,
+                "name": "manager-url",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19643",
+                "uid": "e6de65e0-7a4e-41a8-b22d-c1a141fad48b"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": ""
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:59Z",
+                "generation": 1,
+                "name": "node-disk-health-monitoring",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19933",
+                "uid": "6c0d826c-eb3a-49dd-9f33-ee741d94fe42"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "true"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:56Z",
+                "generation": 1,
+                "name": "node-down-pod-deletion-policy",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19688",
+                "uid": "69aef0c1-a1d2-4f95-b26c-ed80aa478530"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "do-nothing"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:56Z",
+                "generation": 1,
+                "name": "node-drain-policy",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19690",
+                "uid": "7ae46468-6057-4f22-a86d-14beba9e67df"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "block-if-contains-last-replica"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:59Z",
+                "generation": 1,
+                "name": "offline-replica-rebuilding",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19906",
+                "uid": "f70e686e-3cf3-4990-a5f7-3485d0c5089b"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "false"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:57Z",
+                "generation": 1,
+                "name": "orphan-resource-auto-deletion",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19741",
+                "uid": "00d3aa32-5147-4b69-ab60-6da31c93fce5"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": ""
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:57Z",
+                "generation": 1,
+                "name": "orphan-resource-auto-deletion-grace-period",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19744",
+                "uid": "e20dd27a-0419-4553-93bc-c047e8d0d04f"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "300"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "15701126"
+                },
+                "creationTimestamp": "2026-09-05T18:03:56Z",
+                "generation": 1,
+                "name": "priority-class",
+                "namespace": "longhorn-system",
+                "resourceVersion": "15701160",
+                "uid": "89d74d43-97e2-4dda-b502-dfa1a0761c96"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "longhorn-critical"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:57Z",
+                "generation": 1,
+                "name": "recurring-failed-jobs-history-limit",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19761",
+                "uid": "a558facb-2af5-4e01-bcfc-cd0056feb65a"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "1"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:57Z",
+                "generation": 1,
+                "name": "recurring-job-max-retention",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19763",
+                "uid": "4d5bf874-8444-4b39-8cb5-75b768f92072"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "100"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:57Z",
+                "generation": 1,
+                "name": "recurring-successful-jobs-history-limit",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19758",
+                "uid": "843dd2aa-08a1-4048-b74a-7b92005fad39"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "1"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:56Z",
+                "generation": 1,
+                "name": "registry-secret",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19661",
+                "uid": "7ce23a74-bb46-47ae-b119-c91c52a29e4d"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": ""
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:58Z",
+                "generation": 1,
+                "name": "remove-snapshots-during-filesystem-trim",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19858",
+                "uid": "95c21985-fdc2-477f-8091-7e6349c7fcbb"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "false"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:55Z",
+                "generation": 1,
+                "name": "replica-auto-balance",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19590",
+                "uid": "c8450bc4-e2f3-43a3-9034-1739dcab22d2"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "disabled"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:55Z",
+                "generation": 1,
+                "name": "replica-auto-balance-disk-pressure-percentage",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19595",
+                "uid": "bbb100a1-f83a-40d0-8a5e-d2af2f5ccf1b"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "90"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:59Z",
+                "generation": 1,
+                "name": "replica-disk-soft-anti-affinity",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19884",
+                "uid": "9405e2a6-50a4-4635-bf88-080252b0b339"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "true"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:58Z",
+                "generation": 1,
+                "name": "replica-file-sync-http-client-timeout",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19862",
+                "uid": "08a1d442-03ad-4c7d-bfb9-a4011354d8e6"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "30"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:56Z",
+                "generation": 1,
+                "name": "replica-rebuild-concurrent-sync-limit",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19704",
+                "uid": "72335d47-4c1d-43b7-b723-7b7f2b7a3875"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "{\"v1\":\"1\"}"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:59Z",
+                "generation": 1,
+                "name": "replica-rebuilding-bandwidth-limit",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19907",
+                "uid": "5f69110f-ec2f-44ac-8981-e2af5351de7e"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "{\"v2\":\"0\"}"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:56Z",
+                "generation": 1,
+                "name": "replica-replenishment-wait-interval",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19700",
+                "uid": "812c8b4a-5224-4d80-8fc9-c243cb1d28da"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "600"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:55Z",
+                "generation": 1,
+                "name": "replica-soft-anti-affinity",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19584",
+                "uid": "900ede3f-51d5-431b-b571-a3ae07baa4a2"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "false"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:56Z",
+                "generation": 1,
+                "name": "replica-zone-soft-anti-affinity",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19686",
+                "uid": "d63a100a-70e5-4fe9-8e8a-5ebf3e31ef6e"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "true"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:58Z",
+                "generation": 2,
+                "name": "restore-concurrent-limit",
+                "namespace": "longhorn-system",
+                "resourceVersion": "32176684",
+                "uid": "d23c09e3-799e-485e-bde7-07e2b95fb9fa"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "1"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:58Z",
+                "generation": 1,
+                "name": "restore-volume-recurring-jobs",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19854",
+                "uid": "7b482f9b-f9e4-47c6-a872-c87714778e10"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "false"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:59Z",
+                "generation": 1,
+                "name": "rwx-volume-fast-failover",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19905",
+                "uid": "f3fcf155-0ca6-42fc-8705-7c513670d780"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "false"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:58Z",
+                "generation": 1,
+                "name": "snapshot-count-warning-threshold",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19843",
+                "uid": "4de86d8d-9493-4b39-b407-b6917d33683d"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "100"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:57Z",
+                "generation": 1,
+                "name": "snapshot-data-integrity",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19807",
+                "uid": "1a808b4f-b662-435d-a581-55fb16ae9730"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "{\"v1\":\"fast-check\",\"v2\":\"fast-check\"}"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:58Z",
+                "generation": 1,
+                "name": "snapshot-data-integrity-cronjob",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19819",
+                "uid": "c939d1ac-9f9a-49b5-abbf-db5aafa4bcbe"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "{\"v1\":\"0 0 */7 * *\",\"v2\":\"0 0 */7 * *\"}"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:58Z",
+                "generation": 1,
+                "name": "snapshot-data-integrity-immediate-check-after-snapshot-creation",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19832",
+                "uid": "843baec8-1fc7-448c-be44-fcb26d7efc03"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "{\"v1\":\"false\",\"v2\":\"false\"}"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:59Z",
+                "generation": 1,
+                "name": "snapshot-heavy-task-concurrent-limit",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19934",
+                "uid": "f2d426b7-afa6-451a-a8c1-028c37a44305"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "5"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:58Z",
+                "generation": 1,
+                "name": "snapshot-max-count",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19833",
+                "uid": "0995562b-be92-4c1e-ad3f-f7cdb1f760ca"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "250"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:55Z",
+                "generation": 2,
+                "name": "stable-longhorn-versions",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19667",
+                "uid": "2cdbfe2a-e9b2-4fe2-9e22-6602b7c6db39"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "v1.10.2,v1.11.3,v1.12.1,v1.3.3,v1.4.4,v1.5.5,v1.6.4,v1.7.3,v1.8.2,v1.9.2"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:55Z",
+                "generation": 1,
+                "name": "storage-minimal-available-percentage",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19609",
+                "uid": "c3040100-9142-4a1b-bfb4-64cb9f9c1219"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "25"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:57Z",
+                "generation": 1,
+                "name": "storage-network",
+                "namespace": "longhorn-system",
+                "resourceVersion": "20223",
+                "uid": "d2ad2a86-2d72-476c-8b77-41068053913f"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": ""
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:55Z",
+                "generation": 1,
+                "name": "storage-over-provisioning-percentage",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19603",
+                "uid": "0743a9cd-7fbe-46f2-b2a5-d878ccaa42de"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "100"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "15701126"
+                },
+                "creationTimestamp": "2026-09-05T18:03:55Z",
+                "generation": 1,
+                "name": "storage-reserved-percentage-for-default-disk",
+                "namespace": "longhorn-system",
+                "resourceVersion": "15701136",
+                "uid": "4b862691-56ad-4188-abcc-93558530adf4"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "10"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:57Z",
+                "generation": 1,
+                "name": "support-bundle-failed-history-limit",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19765",
+                "uid": "1efb24cb-577a-4369-89e5-6a22a57e0ea0"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "1"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": ""
+                },
+                "creationTimestamp": "2026-09-05T18:03:55Z",
+                "generation": 3,
+                "name": "support-bundle-manager-image",
+                "namespace": "longhorn-system",
+                "resourceVersion": "15701848",
+                "uid": "4bd1702d-730b-468b-be64-4b9de37877f0"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "docker.io/longhornio/support-bundle-kit:v0.0.98"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:57Z",
+                "generation": 1,
+                "name": "support-bundle-node-collection-timeout",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19779",
+                "uid": "dfe3f16b-e99a-4d92-84af-a697032b123c"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "30"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:56Z",
+                "generation": 1,
+                "name": "system-managed-components-node-selector",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19672",
+                "uid": "84ce2c37-9ce5-4c0a-98f8-612a239a36d9"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": ""
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:56Z",
+                "generation": 1,
+                "name": "system-managed-csi-components-resource-limits",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19677",
+                "uid": "b6a7d742-8279-4e97-b548-e90380bb5120"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": ""
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:56Z",
+                "generation": 1,
+                "name": "system-managed-pods-image-pull-policy",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19709",
+                "uid": "86043bf9-bdd8-4ff0-997b-95dd6fed76a1"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "if-not-present"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "15701126"
+                },
+                "creationTimestamp": "2026-09-05T18:03:56Z",
+                "generation": 4,
+                "name": "taint-toleration",
+                "namespace": "longhorn-system",
+                "resourceVersion": "53550693",
+                "uid": "049e8cf8-9d3d-4497-814e-0c79f83c00f0"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "dedicated=etcd:NoSchedule"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:55Z",
+                "generation": 1,
+                "name": "upgrade-checker",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19633",
+                "uid": "1bf75dcc-651f-41c5-bac0-b430891f0aed"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "true"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:55Z",
+                "generation": 1,
+                "name": "upgrade-responder-url",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19641",
+                "uid": "880d6af4-af67-4882-9e0e-f5abf57b5467"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "https://longhorn-upgrade-responder.rancher.io/v1/checkupgrade"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:58Z",
+                "generation": 1,
+                "name": "v1-data-engine",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19870",
+                "uid": "e49f81fa-9143-43d4-b66a-01fb638bd2ca"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "true"
+        },
+        {
+            "apiVersion": "longhorn.io/v1beta2",
+            "kind": "Setting",
+            "metadata": {
+                "annotations": {
+                    "longhorn.io/configmap-resource-version": "19183"
+                },
+                "creationTimestamp": "2026-09-05T18:03:58Z",
+                "generation": 1,
+                "name": "v2-data-engine",
+                "namespace": "longhorn-system",
+                "resourceVersion": "19871",
+                "uid": "0aeb27c7-6dac-4eaf-8f7f-77cf3bc7c844"
+            },
+            "status": {
+                "applied": true
+            },
+            "value": "false"
+        }
+    ],
+    "kind": "List",
+    "metadata": {
+        "resourceVersion": ""
+    }
+}

@@ -1,0 +1,133 @@
+{
+    "apiVersion": "longhorn.io/v1beta2",
+    "kind": "Node",
+    "metadata": {
+        "creationTimestamp": "2026-09-11T15:51:55Z",
+        "finalizers": [
+            "longhorn.io"
+        ],
+        "generation": 3,
+        "name": "proxmox2-old",
+        "namespace": "longhorn-system",
+        "resourceVersion": "60005865",
+        "uid": "353f4a1b-8cab-4d1f-ac6e-ed06b820b630"
+    },
+    "spec": {
+        "allowScheduling": false,
+        "disks": {
+            "default-disk-7d27979faac45811": {
+                "allowScheduling": false,
+                "diskDriver": "",
+                "diskType": "filesystem",
+                "evictionRequested": false,
+                "path": "/var/lib/longhorn",
+                "storageReserved": 8395570380,
+                "tags": []
+            }
+        },
+        "evictionRequested": false,
+        "instanceManagerCPURequest": 0,
+        "name": "proxmox2-old",
+        "tags": []
+    },
+    "status": {
+        "autoEvicting": false,
+        "conditions": [
+            {
+                "lastProbeTime": "",
+                "lastTransitionTime": "2026-11-30T14:51:42Z",
+                "message": "Node proxmox2-old is ready",
+                "reason": "",
+                "status": "True",
+                "type": "Ready"
+            },
+            {
+                "lastProbeTime": "",
+                "lastTransitionTime": "2026-11-30T15:05:03Z",
+                "message": "",
+                "reason": "",
+                "status": "True",
+                "type": "Schedulable"
+            },
+            {
+                "lastProbeTime": "",
+                "lastTransitionTime": "2026-09-11T15:51:55Z",
+                "message": "All required packages [dmsetup nfs-common open-iscsi cryptsetup] are installed",
+                "reason": "",
+                "status": "True",
+                "type": "RequiredPackages"
+            },
+            {
+                "lastProbeTime": "",
+                "lastTransitionTime": "2026-11-25T08:12:14Z",
+                "message": "multipathd is running with a known issue that affects Longhorn. See description and solution at https://longhorn.io/kb/troubleshooting-volume-with-multipath",
+                "reason": "MultipathdIsRunning",
+                "status": "False",
+                "type": "Multipathd"
+            },
+            {
+                "lastProbeTime": "",
+                "lastTransitionTime": "2026-09-11T15:51:55Z",
+                "message": "",
+                "reason": "",
+                "status": "True",
+                "type": "NFSClientInstalled"
+            },
+            {
+                "lastProbeTime": "",
+                "lastTransitionTime": "2026-09-11T15:51:55Z",
+                "message": "Kernel modules [dm_crypt] are loaded",
+                "reason": "",
+                "status": "True",
+                "type": "KernelModulesLoaded"
+            },
+            {
+                "lastProbeTime": "",
+                "lastTransitionTime": "2026-09-11T15:52:25Z",
+                "message": "",
+                "reason": "",
+                "status": "True",
+                "type": "MountPropagation"
+            }
+        ],
+        "cpuPolicy": "none",
+        "diskStatus": {
+            "default-disk-7d27979faac45811": {
+                "conditions": [
+                    {
+                        "lastProbeTime": "",
+                        "lastTransitionTime": "2026-11-30T14:52:11Z",
+                        "message": "Disk default-disk-7d27979faac45811(/var/lib/longhorn) on node proxmox2-old is ready",
+                        "reason": "",
+                        "status": "True",
+                        "type": "Ready"
+                    },
+                    {
+                        "lastProbeTime": "",
+                        "lastTransitionTime": "2026-11-30T14:52:11Z",
+                        "message": "Disk default-disk-7d27979faac45811(/var/lib/longhorn) on node proxmox2-old is schedulable",
+                        "reason": "",
+                        "status": "True",
+                        "type": "Schedulable"
+                    }
+                ],
+                "diskDriver": "",
+                "diskName": "default-disk-7d27979faac45811",
+                "diskPath": "/var/lib/longhorn",
+                "diskType": "filesystem",
+                "diskUUID": "ea436ad0-7d22-46b2-a5a6-e11519adf713",
+                "filesystemType": "ext2/ext3",
+                "healthDataLastCollectedAt": "2026-11-30T15:02:11Z",
+                "instanceManagerName": "instance-manager-d3fcafc43c01bde60d0358c3be85ac94",
+                "scheduledBackingImage": {},
+                "scheduledReplica": {},
+                "storageAvailable": 94791270400,
+                "storageMaximum": 157934399488,
+                "storageScheduled": 0
+            }
+        },
+        "region": "",
+        "snapshotCheckStatus": {},
+        "zone": ""
+    }
+}

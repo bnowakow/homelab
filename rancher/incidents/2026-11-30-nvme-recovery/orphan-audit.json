@@ -1,0 +1,2315 @@
+[
+  {
+    "orphan": "orphan-11658d8aa89569fe728c7d2e938816bef7ebc8847c2f07eb31875c22af0dc89c",
+    "directory": "pvc-249d5176-c133-4186-90a5-932f9fcd0df2-4eefb379",
+    "allocatedBytes": 39424000,
+    "conditions": [
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:13Z",
+        "message": "",
+        "reason": "",
+        "status": "True",
+        "type": "DataCleanable"
+      },
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:13Z",
+        "message": "",
+        "reason": "",
+        "status": "False",
+        "type": "Error"
+      }
+    ],
+    "liveDirectoryReferences": [],
+    "openHandles": [],
+    "volume": "pvc-249d5176-c133-4186-90a5-932f9fcd0df2",
+    "volumeState": "attached",
+    "volumeHealth": "healthy",
+    "desiredReplicas": 2,
+    "replicas": [
+      {
+        "name": "pvc-249d5176-c133-4186-90a5-932f9fcd0df2-r-1bf4e15e",
+        "node": "proxmox2-old",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-30T15:52:15Z",
+        "directory": "pvc-249d5176-c133-4186-90a5-932f9fcd0df2-c81edbda"
+      },
+      {
+        "name": "pvc-249d5176-c133-4186-90a5-932f9fcd0df2-r-629b269b",
+        "node": "proxmox3",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-18T02:53:58Z",
+        "directory": "pvc-249d5176-c133-4186-90a5-932f9fcd0df2-018bf8a4"
+      }
+    ],
+    "engineReplicaModes": {
+      "pvc-249d5176-c133-4186-90a5-932f9fcd0df2-r-1bf4e15e": "RW",
+      "pvc-249d5176-c133-4186-90a5-932f9fcd0df2-r-629b269b": "RW"
+    },
+    "claims": [
+      "apps-ddclient/ddclient-config-longhorn-rwo"
+    ]
+  },
+  {
+    "orphan": "orphan-16473f87427168c51cb2d7174c4b95d4bda56dafc5b0cca7314af0e086e5a1be",
+    "directory": "pvc-f5bafe61-aff0-4ab5-adaa-9c7622bca136-83477dc9",
+    "allocatedBytes": 43368448,
+    "conditions": [
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:12Z",
+        "message": "",
+        "reason": "",
+        "status": "True",
+        "type": "DataCleanable"
+      },
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:12Z",
+        "message": "",
+        "reason": "",
+        "status": "False",
+        "type": "Error"
+      }
+    ],
+    "liveDirectoryReferences": [],
+    "openHandles": [],
+    "volume": "pvc-f5bafe61-aff0-4ab5-adaa-9c7622bca136",
+    "volumeState": "attached",
+    "volumeHealth": "healthy",
+    "desiredReplicas": 2,
+    "replicas": [
+      {
+        "name": "pvc-f5bafe61-aff0-4ab5-adaa-9c7622bca136-r-889e6ef4",
+        "node": "proxmox3",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-18T03:00:13Z",
+        "directory": "pvc-f5bafe61-aff0-4ab5-adaa-9c7622bca136-e0f2441b"
+      },
+      {
+        "name": "pvc-f5bafe61-aff0-4ab5-adaa-9c7622bca136-r-a3fe9a72",
+        "node": "proxmox2-old",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-30T15:49:52Z",
+        "directory": "pvc-f5bafe61-aff0-4ab5-adaa-9c7622bca136-a3e0cfb2"
+      }
+    ],
+    "engineReplicaModes": {
+      "pvc-f5bafe61-aff0-4ab5-adaa-9c7622bca136-r-889e6ef4": "RW",
+      "pvc-f5bafe61-aff0-4ab5-adaa-9c7622bca136-r-a3fe9a72": "RW"
+    },
+    "claims": [
+      "apps-homer/homer-config-longhorn-rwo"
+    ]
+  },
+  {
+    "orphan": "orphan-1cb1d533ba6f39c68e7847ce9359fa97c7ee16343ca89eb59cc6721d502e25a2",
+    "directory": "pvc-95442902-0a99-4041-aad9-5cb2703679e9-05c6e93c",
+    "allocatedBytes": 60600320,
+    "conditions": [
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:12Z",
+        "message": "",
+        "reason": "",
+        "status": "True",
+        "type": "DataCleanable"
+      },
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:12Z",
+        "message": "",
+        "reason": "",
+        "status": "False",
+        "type": "Error"
+      }
+    ],
+    "liveDirectoryReferences": [],
+    "openHandles": [],
+    "volume": "pvc-95442902-0a99-4041-aad9-5cb2703679e9",
+    "volumeState": "attached",
+    "volumeHealth": "healthy",
+    "desiredReplicas": 2,
+    "replicas": [
+      {
+        "name": "pvc-95442902-0a99-4041-aad9-5cb2703679e9-r-78416be3",
+        "node": "proxmox2-old",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-30T15:52:44Z",
+        "directory": "pvc-95442902-0a99-4041-aad9-5cb2703679e9-a48fb9e6"
+      },
+      {
+        "name": "pvc-95442902-0a99-4041-aad9-5cb2703679e9-r-a31a465f",
+        "node": "proxmox3",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-18T02:50:28Z",
+        "directory": "pvc-95442902-0a99-4041-aad9-5cb2703679e9-6579abe7"
+      }
+    ],
+    "engineReplicaModes": {
+      "pvc-95442902-0a99-4041-aad9-5cb2703679e9-r-78416be3": "RW",
+      "pvc-95442902-0a99-4041-aad9-5cb2703679e9-r-a31a465f": "RW"
+    },
+    "claims": [
+      "apps-docker-mailserver/docker-mailserver-mail-log-longhorn-rwo"
+    ]
+  },
+  {
+    "orphan": "orphan-1e57111a1cfabe8c6d1f568e1cee301d1b89a6dfd81d29a88b685b80c2f3a176",
+    "directory": "pvc-8a77b8d0-23e1-45dd-b2d1-35e5c8786353-1b957aad",
+    "allocatedBytes": 39911424,
+    "conditions": [
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:12Z",
+        "message": "",
+        "reason": "",
+        "status": "True",
+        "type": "DataCleanable"
+      },
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:12Z",
+        "message": "",
+        "reason": "",
+        "status": "False",
+        "type": "Error"
+      }
+    ],
+    "liveDirectoryReferences": [],
+    "openHandles": [],
+    "volume": "pvc-8a77b8d0-23e1-45dd-b2d1-35e5c8786353",
+    "volumeState": "attached",
+    "volumeHealth": "healthy",
+    "desiredReplicas": 2,
+    "replicas": [
+      {
+        "name": "pvc-8a77b8d0-23e1-45dd-b2d1-35e5c8786353-r-4400ed2a",
+        "node": "proxmox2-old",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-30T15:47:43Z",
+        "directory": "pvc-8a77b8d0-23e1-45dd-b2d1-35e5c8786353-3bddc8df"
+      },
+      {
+        "name": "pvc-8a77b8d0-23e1-45dd-b2d1-35e5c8786353-r-f2fec53b",
+        "node": "proxmox3",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-18T03:13:31Z",
+        "directory": "pvc-8a77b8d0-23e1-45dd-b2d1-35e5c8786353-0826ffcc"
+      }
+    ],
+    "engineReplicaModes": {
+      "pvc-8a77b8d0-23e1-45dd-b2d1-35e5c8786353-r-4400ed2a": "RW",
+      "pvc-8a77b8d0-23e1-45dd-b2d1-35e5c8786353-r-f2fec53b": "RW"
+    },
+    "claims": [
+      "apps-authelia/authelia-config-longhorn-rwo"
+    ]
+  },
+  {
+    "orphan": "orphan-24856dabd8dfbf7827bbddf44251cc345ee31f1ae1821d164a9572c8024445e5",
+    "directory": "pvc-20f47620-dd54-4c1a-a8e3-edde47ed12a0-a5124d87",
+    "allocatedBytes": 309211136,
+    "conditions": [
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:13Z",
+        "message": "",
+        "reason": "",
+        "status": "True",
+        "type": "DataCleanable"
+      },
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:13Z",
+        "message": "",
+        "reason": "",
+        "status": "False",
+        "type": "Error"
+      }
+    ],
+    "liveDirectoryReferences": [],
+    "openHandles": [],
+    "volume": "pvc-20f47620-dd54-4c1a-a8e3-edde47ed12a0",
+    "volumeState": "attached",
+    "volumeHealth": "healthy",
+    "desiredReplicas": 2,
+    "replicas": [
+      {
+        "name": "pvc-20f47620-dd54-4c1a-a8e3-edde47ed12a0-r-273241f1",
+        "node": "proxmox2-old",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-30T15:50:23Z",
+        "directory": "pvc-20f47620-dd54-4c1a-a8e3-edde47ed12a0-bd4cb95c"
+      },
+      {
+        "name": "pvc-20f47620-dd54-4c1a-a8e3-edde47ed12a0-r-8b5a8455",
+        "node": "proxmox3",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-18T02:24:48Z",
+        "directory": "pvc-20f47620-dd54-4c1a-a8e3-edde47ed12a0-508c0457"
+      }
+    ],
+    "engineReplicaModes": {
+      "pvc-20f47620-dd54-4c1a-a8e3-edde47ed12a0-r-273241f1": "RW",
+      "pvc-20f47620-dd54-4c1a-a8e3-edde47ed12a0-r-8b5a8455": "RW"
+    },
+    "claims": [
+      "apps-calibre/calibre-library-longhorn-rwo"
+    ]
+  },
+  {
+    "orphan": "orphan-255de61b1d04b202188055a9ec98a1e52a5796ff6628bc4762c059b85d47e948",
+    "directory": "pvc-50013916-1f8e-4495-add0-9d608523f0f8-87cf2820",
+    "allocatedBytes": 39280640,
+    "conditions": [
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:13Z",
+        "message": "",
+        "reason": "",
+        "status": "True",
+        "type": "DataCleanable"
+      },
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:13Z",
+        "message": "",
+        "reason": "",
+        "status": "False",
+        "type": "Error"
+      }
+    ],
+    "liveDirectoryReferences": [],
+    "openHandles": [],
+    "volume": "pvc-50013916-1f8e-4495-add0-9d608523f0f8",
+    "volumeState": "attached",
+    "volumeHealth": "healthy",
+    "desiredReplicas": 2,
+    "replicas": [
+      {
+        "name": "pvc-50013916-1f8e-4495-add0-9d608523f0f8-r-36f42f9a",
+        "node": "proxmox3",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-18T02:33:03Z",
+        "directory": "pvc-50013916-1f8e-4495-add0-9d608523f0f8-ae7b0ec2"
+      },
+      {
+        "name": "pvc-50013916-1f8e-4495-add0-9d608523f0f8-r-cb331b7b",
+        "node": "proxmox2-old",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-30T15:35:37Z",
+        "directory": "pvc-50013916-1f8e-4495-add0-9d608523f0f8-5576fb83"
+      }
+    ],
+    "engineReplicaModes": {
+      "pvc-50013916-1f8e-4495-add0-9d608523f0f8-r-36f42f9a": "RW",
+      "pvc-50013916-1f8e-4495-add0-9d608523f0f8-r-cb331b7b": "RW"
+    },
+    "claims": [
+      "apps-smokeping/smokeping-config-longhorn"
+    ]
+  },
+  {
+    "orphan": "orphan-2cb218bc5f8587fa36ee8cf42a13e1f19c569104191de46c4cc75b7d8d84a744",
+    "directory": "pvc-5c0231b0-5a7c-4014-871b-30700927ebe3-3c4269f1",
+    "allocatedBytes": 25204154368,
+    "conditions": [
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:12Z",
+        "message": "",
+        "reason": "",
+        "status": "True",
+        "type": "DataCleanable"
+      },
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:12Z",
+        "message": "",
+        "reason": "",
+        "status": "False",
+        "type": "Error"
+      }
+    ],
+    "liveDirectoryReferences": [],
+    "openHandles": [],
+    "volume": "pvc-5c0231b0-5a7c-4014-871b-30700927ebe3",
+    "volumeState": "attached",
+    "volumeHealth": "healthy",
+    "desiredReplicas": 2,
+    "replicas": [
+      {
+        "name": "pvc-5c0231b0-5a7c-4014-871b-30700927ebe3-r-5675ab0b",
+        "node": "proxmox2-old",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-30T15:35:07Z",
+        "directory": "pvc-5c0231b0-5a7c-4014-871b-30700927ebe3-73f12c90"
+      },
+      {
+        "name": "pvc-5c0231b0-5a7c-4014-871b-30700927ebe3-r-bcb65cf2",
+        "node": "proxmox3",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-18T02:46:17Z",
+        "directory": "pvc-5c0231b0-5a7c-4014-871b-30700927ebe3-ae209174"
+      }
+    ],
+    "engineReplicaModes": {
+      "pvc-5c0231b0-5a7c-4014-871b-30700927ebe3-r-5675ab0b": "RW",
+      "pvc-5c0231b0-5a7c-4014-871b-30700927ebe3-r-bcb65cf2": "RW"
+    },
+    "claims": [
+      "apps-docker-mailserver/docker-mailserver-mail-data-longhorn-rwo"
+    ]
+  },
+  {
+    "orphan": "orphan-2f502a0792f718da2ddf38bb9675827d821dd903c6415bd4a9b1eab1a573f694",
+    "directory": "pvc-b3ebfaf2-91bf-4471-8dae-f11479196847-7c196ed0",
+    "allocatedBytes": 119410688,
+    "conditions": [
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:13Z",
+        "message": "",
+        "reason": "",
+        "status": "True",
+        "type": "DataCleanable"
+      },
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:13Z",
+        "message": "",
+        "reason": "",
+        "status": "False",
+        "type": "Error"
+      }
+    ],
+    "liveDirectoryReferences": [],
+    "openHandles": [],
+    "volume": "pvc-b3ebfaf2-91bf-4471-8dae-f11479196847",
+    "volumeState": "attached",
+    "volumeHealth": "healthy",
+    "desiredReplicas": 2,
+    "replicas": [
+      {
+        "name": "pvc-b3ebfaf2-91bf-4471-8dae-f11479196847-r-7e9be34f",
+        "node": "proxmox2-old",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-30T15:42:53Z",
+        "directory": "pvc-b3ebfaf2-91bf-4471-8dae-f11479196847-14a61fe4"
+      },
+      {
+        "name": "pvc-b3ebfaf2-91bf-4471-8dae-f11479196847-r-b2d12572",
+        "node": "proxmox3",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-18T03:11:26Z",
+        "directory": "pvc-b3ebfaf2-91bf-4471-8dae-f11479196847-eebbc8e8"
+      }
+    ],
+    "engineReplicaModes": {
+      "pvc-b3ebfaf2-91bf-4471-8dae-f11479196847-r-7e9be34f": "RW",
+      "pvc-b3ebfaf2-91bf-4471-8dae-f11479196847-r-b2d12572": "RW"
+    },
+    "claims": [
+      "apps-audiobookshelf/audiobookshelf-metadata-longhorn-rwo"
+    ]
+  },
+  {
+    "orphan": "orphan-346dc404111a69b12da263db00dd6ea416007ff9d8649323e3b3239049192193",
+    "directory": "pvc-3bc8aad0-e2c6-41d9-9923-1bdc76670b8c-ee5e97c0",
+    "allocatedBytes": 6139904,
+    "conditions": [
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:12Z",
+        "message": "",
+        "reason": "",
+        "status": "True",
+        "type": "DataCleanable"
+      },
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:12Z",
+        "message": "",
+        "reason": "",
+        "status": "False",
+        "type": "Error"
+      }
+    ],
+    "liveDirectoryReferences": [],
+    "openHandles": [],
+    "volume": "pvc-3bc8aad0-e2c6-41d9-9923-1bdc76670b8c",
+    "volumeState": "attached",
+    "volumeHealth": "healthy",
+    "desiredReplicas": 2,
+    "replicas": [
+      {
+        "name": "pvc-3bc8aad0-e2c6-41d9-9923-1bdc76670b8c-r-77a3e9c5",
+        "node": "proxmox2-old",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-30T15:37:58Z",
+        "directory": "pvc-3bc8aad0-e2c6-41d9-9923-1bdc76670b8c-aa83fafe"
+      },
+      {
+        "name": "pvc-3bc8aad0-e2c6-41d9-9923-1bdc76670b8c-r-7a139d0b",
+        "node": "proxmox3",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-18T02:52:53Z",
+        "directory": "pvc-3bc8aad0-e2c6-41d9-9923-1bdc76670b8c-1a162a4b"
+      }
+    ],
+    "engineReplicaModes": {
+      "pvc-3bc8aad0-e2c6-41d9-9923-1bdc76670b8c-r-77a3e9c5": "RW",
+      "pvc-3bc8aad0-e2c6-41d9-9923-1bdc76670b8c-r-7a139d0b": "RW"
+    },
+    "claims": [
+      "apps-homer-test/homer-test-config-longhorn-rwx"
+    ]
+  },
+  {
+    "orphan": "orphan-3bc33238cd7a07edb633496113f7dae1f4bd155cfc705fbb08b9812a872cf9f5",
+    "directory": "pvc-66073c5a-38e7-4aa1-944e-5cd8446f13b9-24c35bce",
+    "allocatedBytes": 722898944,
+    "conditions": [
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:13Z",
+        "message": "",
+        "reason": "",
+        "status": "True",
+        "type": "DataCleanable"
+      },
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:13Z",
+        "message": "",
+        "reason": "",
+        "status": "False",
+        "type": "Error"
+      }
+    ],
+    "liveDirectoryReferences": [],
+    "openHandles": [],
+    "volume": "pvc-66073c5a-38e7-4aa1-944e-5cd8446f13b9",
+    "volumeState": "attached",
+    "volumeHealth": "healthy",
+    "desiredReplicas": 2,
+    "replicas": [
+      {
+        "name": "pvc-66073c5a-38e7-4aa1-944e-5cd8446f13b9-r-09f2631e",
+        "node": "proxmox2-old",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-30T15:26:48Z",
+        "directory": "pvc-66073c5a-38e7-4aa1-944e-5cd8446f13b9-8fd591c8"
+      },
+      {
+        "name": "pvc-66073c5a-38e7-4aa1-944e-5cd8446f13b9-r-876057fa",
+        "node": "proxmox3",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-18T02:58:00Z",
+        "directory": "pvc-66073c5a-38e7-4aa1-944e-5cd8446f13b9-d363825a"
+      }
+    ],
+    "engineReplicaModes": {
+      "pvc-66073c5a-38e7-4aa1-944e-5cd8446f13b9-r-09f2631e": "RW",
+      "pvc-66073c5a-38e7-4aa1-944e-5cd8446f13b9-r-876057fa": "RW"
+    },
+    "claims": [
+      "apps-prowlarr/prowlarr-config-longhorn-rwo"
+    ]
+  },
+  {
+    "orphan": "orphan-41d5daa129573c93fb561b9bdf1b335f0d6a26dd4e4c65c17906d922fb14c7f4",
+    "directory": "pvc-e5ce1828-de5b-4535-bf8d-caad925e121f-96c5f1e5",
+    "allocatedBytes": 273924096,
+    "conditions": [
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:12Z",
+        "message": "",
+        "reason": "",
+        "status": "True",
+        "type": "DataCleanable"
+      },
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:12Z",
+        "message": "",
+        "reason": "",
+        "status": "False",
+        "type": "Error"
+      }
+    ],
+    "liveDirectoryReferences": [],
+    "openHandles": [],
+    "volume": "pvc-e5ce1828-de5b-4535-bf8d-caad925e121f",
+    "volumeState": "attached",
+    "volumeHealth": "healthy",
+    "desiredReplicas": 2,
+    "replicas": [
+      {
+        "name": "pvc-e5ce1828-de5b-4535-bf8d-caad925e121f-r-6128b8c3",
+        "node": "proxmox2-old",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-30T15:43:50Z",
+        "directory": "pvc-e5ce1828-de5b-4535-bf8d-caad925e121f-260995b0"
+      },
+      {
+        "name": "pvc-e5ce1828-de5b-4535-bf8d-caad925e121f-r-fece9e28",
+        "node": "proxmox3",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-18T02:31:18Z",
+        "directory": "pvc-e5ce1828-de5b-4535-bf8d-caad925e121f-4389a665"
+      }
+    ],
+    "engineReplicaModes": {
+      "pvc-e5ce1828-de5b-4535-bf8d-caad925e121f-r-6128b8c3": "RW",
+      "pvc-e5ce1828-de5b-4535-bf8d-caad925e121f-r-fece9e28": "RW"
+    },
+    "claims": [
+      "apps-docker-mailserver/docker-mailserver-mail-state-longhorn-rwo"
+    ]
+  },
+  {
+    "orphan": "orphan-4280ff2599899ade0037dcb48fa633b6ef79ac5cf33c8011b9f5b4f485b450c8",
+    "directory": "pvc-39befa94-c753-4666-9049-5a00862e4185-47e07781",
+    "allocatedBytes": 783867904,
+    "conditions": [
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:12Z",
+        "message": "",
+        "reason": "",
+        "status": "True",
+        "type": "DataCleanable"
+      },
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:12Z",
+        "message": "",
+        "reason": "",
+        "status": "False",
+        "type": "Error"
+      }
+    ],
+    "liveDirectoryReferences": [],
+    "openHandles": [],
+    "volume": "pvc-39befa94-c753-4666-9049-5a00862e4185",
+    "volumeState": "attached",
+    "volumeHealth": "healthy",
+    "desiredReplicas": 2,
+    "replicas": [
+      {
+        "name": "pvc-39befa94-c753-4666-9049-5a00862e4185-r-3dd713c0",
+        "node": "proxmox2-old",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-30T15:27:18Z",
+        "directory": "pvc-39befa94-c753-4666-9049-5a00862e4185-954a9e3d"
+      },
+      {
+        "name": "pvc-39befa94-c753-4666-9049-5a00862e4185-r-ae375b77",
+        "node": "proxmox3",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-18T02:40:53Z",
+        "directory": "pvc-39befa94-c753-4666-9049-5a00862e4185-6128f53c"
+      }
+    ],
+    "engineReplicaModes": {
+      "pvc-39befa94-c753-4666-9049-5a00862e4185-r-3dd713c0": "RW",
+      "pvc-39befa94-c753-4666-9049-5a00862e4185-r-ae375b77": "RW"
+    },
+    "claims": [
+      "apps-piwigo/piwigo-gallery-longhorn-crypto"
+    ]
+  },
+  {
+    "orphan": "orphan-43bdb2a5201a19b25716637dbbe578519cef8829251dd0369276d8e8a0adfc8b",
+    "directory": "pvc-bd688362-31f7-4b01-9db1-784e1985401a-e36cf01a",
+    "allocatedBytes": 40656896,
+    "conditions": [
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:13Z",
+        "message": "",
+        "reason": "",
+        "status": "True",
+        "type": "DataCleanable"
+      },
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:13Z",
+        "message": "",
+        "reason": "",
+        "status": "False",
+        "type": "Error"
+      }
+    ],
+    "liveDirectoryReferences": [],
+    "openHandles": [],
+    "volume": "pvc-bd688362-31f7-4b01-9db1-784e1985401a",
+    "volumeState": "attached",
+    "volumeHealth": "healthy",
+    "desiredReplicas": 2,
+    "replicas": [
+      {
+        "name": "pvc-bd688362-31f7-4b01-9db1-784e1985401a-r-0a8423c0",
+        "node": "proxmox2-old",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-30T15:53:12Z",
+        "directory": "pvc-bd688362-31f7-4b01-9db1-784e1985401a-066a7ac2"
+      },
+      {
+        "name": "pvc-bd688362-31f7-4b01-9db1-784e1985401a-r-80c27c5d",
+        "node": "proxmox3",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-18T02:51:03Z",
+        "directory": "pvc-bd688362-31f7-4b01-9db1-784e1985401a-78c6dbd2"
+      }
+    ],
+    "engineReplicaModes": {
+      "pvc-bd688362-31f7-4b01-9db1-784e1985401a-r-0a8423c0": "RW",
+      "pvc-bd688362-31f7-4b01-9db1-784e1985401a-r-80c27c5d": "RW"
+    },
+    "claims": [
+      "apps-openbooks/openbooks-logs-longhorn-rwo"
+    ]
+  },
+  {
+    "orphan": "orphan-4cb1c4649c6290895ee9c774dc7a169f1a6378a49aa020e5e1e31f2ecc5fb081",
+    "directory": "pvc-4d1b252e-d46a-41b3-9319-757c806491d1-2999eb49",
+    "allocatedBytes": 1073213440,
+    "conditions": [
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:12Z",
+        "message": "",
+        "reason": "",
+        "status": "True",
+        "type": "DataCleanable"
+      },
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:12Z",
+        "message": "",
+        "reason": "",
+        "status": "False",
+        "type": "Error"
+      }
+    ],
+    "liveDirectoryReferences": [],
+    "openHandles": [],
+    "volume": "pvc-4d1b252e-d46a-41b3-9319-757c806491d1",
+    "volumeState": "attached",
+    "volumeHealth": "healthy",
+    "desiredReplicas": 2,
+    "replicas": [
+      {
+        "name": "pvc-4d1b252e-d46a-41b3-9319-757c806491d1-r-713eb414",
+        "node": "proxmox3",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-18T02:59:02Z",
+        "directory": "pvc-4d1b252e-d46a-41b3-9319-757c806491d1-411133de"
+      },
+      {
+        "name": "pvc-4d1b252e-d46a-41b3-9319-757c806491d1-r-e6b12724",
+        "node": "proxmox2-old",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-30T15:27:52Z",
+        "directory": "pvc-4d1b252e-d46a-41b3-9319-757c806491d1-d17822f9"
+      }
+    ],
+    "engineReplicaModes": {
+      "pvc-4d1b252e-d46a-41b3-9319-757c806491d1-r-713eb414": "RW",
+      "pvc-4d1b252e-d46a-41b3-9319-757c806491d1-r-e6b12724": "RW"
+    },
+    "claims": [
+      "apps-youtubedl-material/youtubedl-material-mongodb-data-longhorn-rwo"
+    ]
+  },
+  {
+    "orphan": "orphan-580677ac3ef611f84d4d0eff8442717bc07dfb721ca9e9dc1dacba4bc17453b8",
+    "directory": "pvc-9b96ea49-9bd3-43cd-b19e-c5df8ce16373-481ae3e5",
+    "allocatedBytes": 403357696,
+    "conditions": [
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:13Z",
+        "message": "",
+        "reason": "",
+        "status": "True",
+        "type": "DataCleanable"
+      },
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:13Z",
+        "message": "",
+        "reason": "",
+        "status": "False",
+        "type": "Error"
+      }
+    ],
+    "liveDirectoryReferences": [],
+    "openHandles": [],
+    "volume": "pvc-9b96ea49-9bd3-43cd-b19e-c5df8ce16373",
+    "volumeState": "attached",
+    "volumeHealth": "healthy",
+    "desiredReplicas": 2,
+    "replicas": [
+      {
+        "name": "pvc-9b96ea49-9bd3-43cd-b19e-c5df8ce16373-r-75b21608",
+        "node": "proxmox3",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-18T03:10:04Z",
+        "directory": "pvc-9b96ea49-9bd3-43cd-b19e-c5df8ce16373-21f56f1c"
+      },
+      {
+        "name": "pvc-9b96ea49-9bd3-43cd-b19e-c5df8ce16373-r-d315d113",
+        "node": "proxmox2-old",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-30T15:51:47Z",
+        "directory": "pvc-9b96ea49-9bd3-43cd-b19e-c5df8ce16373-abef0557"
+      }
+    ],
+    "engineReplicaModes": {
+      "pvc-9b96ea49-9bd3-43cd-b19e-c5df8ce16373-r-75b21608": "RW",
+      "pvc-9b96ea49-9bd3-43cd-b19e-c5df8ce16373-r-d315d113": "RW"
+    },
+    "claims": [
+      "apps-piwigo/piwigo-config-longhorn-crypto"
+    ]
+  },
+  {
+    "orphan": "orphan-60606ec651a2c2fc45d882a7bb3f237f5097b3abd3b3ea1085d1adf4e995d785",
+    "directory": "pvc-885c02ea-0331-4c7e-9408-e07f7ac6ec70-f5a866dd",
+    "allocatedBytes": 11107954688,
+    "conditions": [
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:13Z",
+        "message": "",
+        "reason": "",
+        "status": "True",
+        "type": "DataCleanable"
+      },
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:13Z",
+        "message": "",
+        "reason": "",
+        "status": "False",
+        "type": "Error"
+      }
+    ],
+    "liveDirectoryReferences": [],
+    "openHandles": [],
+    "volume": "pvc-885c02ea-0331-4c7e-9408-e07f7ac6ec70",
+    "volumeState": "attached",
+    "volumeHealth": "healthy",
+    "desiredReplicas": 2,
+    "replicas": [
+      {
+        "name": "pvc-885c02ea-0331-4c7e-9408-e07f7ac6ec70-r-4ebae088",
+        "node": "proxmox2-old",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-30T15:23:54Z",
+        "directory": "pvc-885c02ea-0331-4c7e-9408-e07f7ac6ec70-ee28aaa6"
+      },
+      {
+        "name": "pvc-885c02ea-0331-4c7e-9408-e07f7ac6ec70-r-4ff0f8b7",
+        "node": "proxmox3",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-15T17:55:25Z",
+        "directory": "pvc-885c02ea-0331-4c7e-9408-e07f7ac6ec70-f1244943"
+      }
+    ],
+    "engineReplicaModes": {
+      "pvc-885c02ea-0331-4c7e-9408-e07f7ac6ec70-r-4ebae088": "RW",
+      "pvc-885c02ea-0331-4c7e-9408-e07f7ac6ec70-r-4ff0f8b7": "RW"
+    },
+    "claims": [
+      "apps-zabbix/zabbix-postgresql-data-longhorn-rwo"
+    ]
+  },
+  {
+    "orphan": "orphan-65a39e3b3a72704a61346933d54a525f9a0b03527145ac939698aaf76b6b4391",
+    "directory": "pvc-aa730249-f948-4e36-9fbe-3e9afee6656d-dbf6449a",
+    "allocatedBytes": 39145472,
+    "conditions": [
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:11Z",
+        "message": "",
+        "reason": "",
+        "status": "True",
+        "type": "DataCleanable"
+      },
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:11Z",
+        "message": "",
+        "reason": "",
+        "status": "False",
+        "type": "Error"
+      }
+    ],
+    "liveDirectoryReferences": [],
+    "openHandles": [],
+    "volume": "pvc-aa730249-f948-4e36-9fbe-3e9afee6656d",
+    "volumeState": "attached",
+    "volumeHealth": "healthy",
+    "desiredReplicas": 2,
+    "replicas": [
+      {
+        "name": "pvc-aa730249-f948-4e36-9fbe-3e9afee6656d-r-22f96028",
+        "node": "proxmox2-old",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-30T15:37:28Z",
+        "directory": "pvc-aa730249-f948-4e36-9fbe-3e9afee6656d-bdd0e219"
+      },
+      {
+        "name": "pvc-aa730249-f948-4e36-9fbe-3e9afee6656d-r-9673d6f2",
+        "node": "proxmox3",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-18T02:59:38Z",
+        "directory": "pvc-aa730249-f948-4e36-9fbe-3e9afee6656d-ff3e889b"
+      }
+    ],
+    "engineReplicaModes": {
+      "pvc-aa730249-f948-4e36-9fbe-3e9afee6656d-r-22f96028": "RW",
+      "pvc-aa730249-f948-4e36-9fbe-3e9afee6656d-r-9673d6f2": "RW"
+    },
+    "claims": [
+      "apps-youtubedl-material/youtubedl-material-users-longhorn-rwo"
+    ]
+  },
+  {
+    "orphan": "orphan-772d6b359c2e41b5fafa6e719af8909e816be64872adcdf3620d8552d5e94520",
+    "directory": "pvc-f21e0793-9490-4617-b8e0-89da3840d819-e90013b2",
+    "allocatedBytes": 245514240,
+    "conditions": [
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:12Z",
+        "message": "",
+        "reason": "",
+        "status": "True",
+        "type": "DataCleanable"
+      },
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:12Z",
+        "message": "",
+        "reason": "",
+        "status": "False",
+        "type": "Error"
+      }
+    ],
+    "liveDirectoryReferences": [],
+    "openHandles": [],
+    "volume": "pvc-f21e0793-9490-4617-b8e0-89da3840d819",
+    "volumeState": "attached",
+    "volumeHealth": "healthy",
+    "desiredReplicas": 2,
+    "replicas": [
+      {
+        "name": "pvc-f21e0793-9490-4617-b8e0-89da3840d819-r-b146e2e1",
+        "node": "proxmox3",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-18T03:15:37Z",
+        "directory": "pvc-f21e0793-9490-4617-b8e0-89da3840d819-80d2fd88"
+      },
+      {
+        "name": "pvc-f21e0793-9490-4617-b8e0-89da3840d819-r-ee680370",
+        "node": "proxmox2-old",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-30T15:42:25Z",
+        "directory": "pvc-f21e0793-9490-4617-b8e0-89da3840d819-d4702c1b"
+      }
+    ],
+    "engineReplicaModes": {
+      "pvc-f21e0793-9490-4617-b8e0-89da3840d819-r-b146e2e1": "RW",
+      "pvc-f21e0793-9490-4617-b8e0-89da3840d819-r-ee680370": "RW"
+    },
+    "claims": [
+      "apps-scrutiny/scrutiny-influxdb-longhorn-rwo"
+    ]
+  },
+  {
+    "orphan": "orphan-7ab11bed2db0f1c97ecab9a0fba847bca82320d8cd9a340f7c0d5edff68104ff",
+    "directory": "pvc-775212e9-ac49-4664-9dd0-a239dc72bf1c-d0e26a6f",
+    "allocatedBytes": 12819353600,
+    "conditions": [
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:14Z",
+        "message": "",
+        "reason": "",
+        "status": "True",
+        "type": "DataCleanable"
+      },
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:14Z",
+        "message": "",
+        "reason": "",
+        "status": "False",
+        "type": "Error"
+      }
+    ],
+    "liveDirectoryReferences": [],
+    "openHandles": [],
+    "volume": "pvc-775212e9-ac49-4664-9dd0-a239dc72bf1c",
+    "volumeState": "attached",
+    "volumeHealth": "healthy",
+    "desiredReplicas": 2,
+    "replicas": [
+      {
+        "name": "pvc-775212e9-ac49-4664-9dd0-a239dc72bf1c-r-3acb3a69",
+        "node": "proxmox2-old",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-30T15:26:13Z",
+        "directory": "pvc-775212e9-ac49-4664-9dd0-a239dc72bf1c-92b521d5"
+      },
+      {
+        "name": "pvc-775212e9-ac49-4664-9dd0-a239dc72bf1c-r-7d48c519",
+        "node": "proxmox3",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-18T02:40:23Z",
+        "directory": "pvc-775212e9-ac49-4664-9dd0-a239dc72bf1c-fa2702ae"
+      }
+    ],
+    "engineReplicaModes": {
+      "pvc-775212e9-ac49-4664-9dd0-a239dc72bf1c-r-3acb3a69": "RW",
+      "pvc-775212e9-ac49-4664-9dd0-a239dc72bf1c-r-7d48c519": "RW"
+    },
+    "claims": [
+      "apps-mailpile/mailpile-path1-longhorn-rwo"
+    ]
+  },
+  {
+    "orphan": "orphan-7ab2795d0c7e43a9e36e0cb2311ef1bab14e1316a4729635de3eebfc025c4ed2",
+    "directory": "pvc-d56cac21-9bb9-43b6-9aff-4dc53f7a9216-6936aef6",
+    "allocatedBytes": 57049088,
+    "conditions": [
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:14Z",
+        "message": "",
+        "reason": "",
+        "status": "True",
+        "type": "DataCleanable"
+      },
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:14Z",
+        "message": "",
+        "reason": "",
+        "status": "False",
+        "type": "Error"
+      }
+    ],
+    "liveDirectoryReferences": [],
+    "openHandles": [],
+    "volume": "pvc-d56cac21-9bb9-43b6-9aff-4dc53f7a9216",
+    "volumeState": "attached",
+    "volumeHealth": "healthy",
+    "desiredReplicas": 2,
+    "replicas": [
+      {
+        "name": "pvc-d56cac21-9bb9-43b6-9aff-4dc53f7a9216-r-33fb25d2",
+        "node": "proxmox3",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-18T03:10:47Z",
+        "directory": "pvc-d56cac21-9bb9-43b6-9aff-4dc53f7a9216-09a73827"
+      },
+      {
+        "name": "pvc-d56cac21-9bb9-43b6-9aff-4dc53f7a9216-r-77f5fba8",
+        "node": "proxmox2-old",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-30T15:41:57Z",
+        "directory": "pvc-d56cac21-9bb9-43b6-9aff-4dc53f7a9216-9a2c6ed1"
+      }
+    ],
+    "engineReplicaModes": {
+      "pvc-d56cac21-9bb9-43b6-9aff-4dc53f7a9216-r-33fb25d2": "RW",
+      "pvc-d56cac21-9bb9-43b6-9aff-4dc53f7a9216-r-77f5fba8": "RW"
+    },
+    "claims": [
+      "apps-openbooks/openbooks-books-longhorn-rwo"
+    ]
+  },
+  {
+    "orphan": "orphan-8119e5c3b0ccff702138ee0d112748cf0928c011132b5fcfb5d6db7f7cd494b6",
+    "directory": "pvc-a2d72b09-d038-421e-a242-2dfa89e197ee-cbb933d2",
+    "allocatedBytes": 93818880,
+    "conditions": [
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:12Z",
+        "message": "",
+        "reason": "",
+        "status": "True",
+        "type": "DataCleanable"
+      },
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:12Z",
+        "message": "",
+        "reason": "",
+        "status": "False",
+        "type": "Error"
+      }
+    ],
+    "liveDirectoryReferences": [],
+    "openHandles": [],
+    "volume": "pvc-a2d72b09-d038-421e-a242-2dfa89e197ee",
+    "volumeState": "attached",
+    "volumeHealth": "healthy",
+    "desiredReplicas": 2,
+    "replicas": [
+      {
+        "name": "pvc-a2d72b09-d038-421e-a242-2dfa89e197ee-r-2729caa6",
+        "node": "proxmox3",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-18T02:55:28Z",
+        "directory": "pvc-a2d72b09-d038-421e-a242-2dfa89e197ee-c73e5d2a"
+      },
+      {
+        "name": "pvc-a2d72b09-d038-421e-a242-2dfa89e197ee-r-72ea6cbf",
+        "node": "proxmox2-old",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-30T15:37:01Z",
+        "directory": "pvc-a2d72b09-d038-421e-a242-2dfa89e197ee-8048db24"
+      }
+    ],
+    "engineReplicaModes": {
+      "pvc-a2d72b09-d038-421e-a242-2dfa89e197ee-r-2729caa6": "RW",
+      "pvc-a2d72b09-d038-421e-a242-2dfa89e197ee-r-72ea6cbf": "RW"
+    },
+    "claims": [
+      "apps-calibre/calibre-config-longhorn-rwo"
+    ]
+  },
+  {
+    "orphan": "orphan-81803aa56f5d4a2377fcdd82daae50e09acd4a4527a4b6d7bccbebbb6bb8fbaf",
+    "directory": "pvc-a92b6dd1-073c-4142-9bac-6d133a429b1c-320c4ecf",
+    "allocatedBytes": 1073418240,
+    "conditions": [
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:13Z",
+        "message": "",
+        "reason": "",
+        "status": "True",
+        "type": "DataCleanable"
+      },
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:13Z",
+        "message": "",
+        "reason": "",
+        "status": "False",
+        "type": "Error"
+      }
+    ],
+    "liveDirectoryReferences": [],
+    "openHandles": [],
+    "volume": "pvc-a92b6dd1-073c-4142-9bac-6d133a429b1c",
+    "volumeState": "attached",
+    "volumeHealth": "healthy",
+    "desiredReplicas": 2,
+    "replicas": [
+      {
+        "name": "pvc-a92b6dd1-073c-4142-9bac-6d133a429b1c-r-20209247",
+        "node": "proxmox2-old",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-30T15:39:34Z",
+        "directory": "pvc-a92b6dd1-073c-4142-9bac-6d133a429b1c-0b7c49df"
+      },
+      {
+        "name": "pvc-a92b6dd1-073c-4142-9bac-6d133a429b1c-r-5e7fb2e5",
+        "node": "proxmox3",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-18T03:13:01Z",
+        "directory": "pvc-a92b6dd1-073c-4142-9bac-6d133a429b1c-c6158f30"
+      }
+    ],
+    "engineReplicaModes": {
+      "pvc-a92b6dd1-073c-4142-9bac-6d133a429b1c-r-20209247": "RW",
+      "pvc-a92b6dd1-073c-4142-9bac-6d133a429b1c-r-5e7fb2e5": "RW"
+    },
+    "claims": [
+      "apps-sonarr/sonarr-config-longhorn-rwo"
+    ]
+  },
+  {
+    "orphan": "orphan-824a8d396c10a74a82583bb2ac517ebcbf16e406a94d4c977ecba7842e60f3f9",
+    "directory": "pvc-537efdcd-49ed-48b5-8e82-3e656ad6ba8d-a1f33110",
+    "allocatedBytes": 54640640,
+    "conditions": [
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:13Z",
+        "message": "",
+        "reason": "",
+        "status": "True",
+        "type": "DataCleanable"
+      },
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:13Z",
+        "message": "",
+        "reason": "",
+        "status": "False",
+        "type": "Error"
+      }
+    ],
+    "liveDirectoryReferences": [],
+    "openHandles": [],
+    "volume": "pvc-537efdcd-49ed-48b5-8e82-3e656ad6ba8d",
+    "volumeState": "attached",
+    "volumeHealth": "healthy",
+    "desiredReplicas": 2,
+    "replicas": [
+      {
+        "name": "pvc-537efdcd-49ed-48b5-8e82-3e656ad6ba8d-r-ec9c426f",
+        "node": "proxmox3",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-18T03:15:03Z",
+        "directory": "pvc-537efdcd-49ed-48b5-8e82-3e656ad6ba8d-bc0fc3d9"
+      },
+      {
+        "name": "pvc-537efdcd-49ed-48b5-8e82-3e656ad6ba8d-r-fb8e24c1",
+        "node": "proxmox2-old",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-30T15:40:57Z",
+        "directory": "pvc-537efdcd-49ed-48b5-8e82-3e656ad6ba8d-ba4fa273"
+      }
+    ],
+    "engineReplicaModes": {
+      "pvc-537efdcd-49ed-48b5-8e82-3e656ad6ba8d-r-ec9c426f": "RW",
+      "pvc-537efdcd-49ed-48b5-8e82-3e656ad6ba8d-r-fb8e24c1": "RW"
+    },
+    "claims": [
+      "apps-ubooquity/ubooquity-config-longhorn-rwo"
+    ]
+  },
+  {
+    "orphan": "orphan-89b22f1eb5a8ba319e54fbd7b0089a60f1c68efc0154e4acd5390c9ba6c7cc33",
+    "directory": "pvc-ad162742-8668-4b9f-8c32-88f80cb56801-5bee5eb4",
+    "allocatedBytes": 375164928,
+    "conditions": [
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:14Z",
+        "message": "",
+        "reason": "",
+        "status": "True",
+        "type": "DataCleanable"
+      },
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:14Z",
+        "message": "",
+        "reason": "",
+        "status": "False",
+        "type": "Error"
+      }
+    ],
+    "liveDirectoryReferences": [],
+    "openHandles": [],
+    "volume": "pvc-ad162742-8668-4b9f-8c32-88f80cb56801",
+    "volumeState": "attached",
+    "volumeHealth": "healthy",
+    "desiredReplicas": 2,
+    "replicas": [
+      {
+        "name": "pvc-ad162742-8668-4b9f-8c32-88f80cb56801-r-129b7469",
+        "node": "proxmox2-old",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-30T15:43:21Z",
+        "directory": "pvc-ad162742-8668-4b9f-8c32-88f80cb56801-94dfa210"
+      },
+      {
+        "name": "pvc-ad162742-8668-4b9f-8c32-88f80cb56801-r-16edc6d0",
+        "node": "proxmox3",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-18T02:54:53Z",
+        "directory": "pvc-ad162742-8668-4b9f-8c32-88f80cb56801-2bae57fd"
+      }
+    ],
+    "engineReplicaModes": {
+      "pvc-ad162742-8668-4b9f-8c32-88f80cb56801-r-129b7469": "RW",
+      "pvc-ad162742-8668-4b9f-8c32-88f80cb56801-r-16edc6d0": "RW"
+    },
+    "claims": [
+      "apps-bookstack/bookstack-mariadb-data-longhorn-rwo"
+    ]
+  },
+  {
+    "orphan": "orphan-8a04152e350dbace7890d4b5705f96b35161e8b58a90423df290a058ee9a0e94",
+    "directory": "pvc-6267e84f-fa40-47ed-a7ef-d8060a992c63-bdd72320",
+    "allocatedBytes": 61988864,
+    "conditions": [
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:12Z",
+        "message": "",
+        "reason": "",
+        "status": "True",
+        "type": "DataCleanable"
+      },
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:12Z",
+        "message": "",
+        "reason": "",
+        "status": "False",
+        "type": "Error"
+      }
+    ],
+    "liveDirectoryReferences": [],
+    "openHandles": [],
+    "volume": "pvc-6267e84f-fa40-47ed-a7ef-d8060a992c63",
+    "volumeState": "attached",
+    "volumeHealth": "healthy",
+    "desiredReplicas": 2,
+    "replicas": [
+      {
+        "name": "pvc-6267e84f-fa40-47ed-a7ef-d8060a992c63-r-03a4118f",
+        "node": "proxmox3",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-18T00:59:52Z",
+        "directory": "pvc-6267e84f-fa40-47ed-a7ef-d8060a992c63-2cbe47af"
+      },
+      {
+        "name": "pvc-6267e84f-fa40-47ed-a7ef-d8060a992c63-r-8bb51add",
+        "node": "proxmox2-old",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-30T15:29:18Z",
+        "directory": "pvc-6267e84f-fa40-47ed-a7ef-d8060a992c63-95d842fe"
+      }
+    ],
+    "engineReplicaModes": {
+      "pvc-6267e84f-fa40-47ed-a7ef-d8060a992c63-r-03a4118f": "RW",
+      "pvc-6267e84f-fa40-47ed-a7ef-d8060a992c63-r-8bb51add": "RW"
+    },
+    "claims": [
+      "apps-cleanuparr/cleanuparr-config-longhorn-rwo"
+    ]
+  },
+  {
+    "orphan": "orphan-911d51e7ccce4d520df6276874ff17f741d12d7434638d8bf68aa2b903653393",
+    "directory": "pvc-d39d4b0f-cf1c-4b13-817d-ea392f17afb6-ac554492",
+    "allocatedBytes": 179859456,
+    "conditions": [
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:12Z",
+        "message": "",
+        "reason": "",
+        "status": "True",
+        "type": "DataCleanable"
+      },
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:12Z",
+        "message": "",
+        "reason": "",
+        "status": "False",
+        "type": "Error"
+      }
+    ],
+    "liveDirectoryReferences": [],
+    "openHandles": [],
+    "volume": "pvc-d39d4b0f-cf1c-4b13-817d-ea392f17afb6",
+    "volumeState": "attached",
+    "volumeHealth": "healthy",
+    "desiredReplicas": 2,
+    "replicas": [
+      {
+        "name": "pvc-d39d4b0f-cf1c-4b13-817d-ea392f17afb6-r-5e98954d",
+        "node": "proxmox3",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-18T02:30:43Z",
+        "directory": "pvc-d39d4b0f-cf1c-4b13-817d-ea392f17afb6-d5017a6c"
+      },
+      {
+        "name": "pvc-d39d4b0f-cf1c-4b13-817d-ea392f17afb6-r-9f59f30e",
+        "node": "proxmox2-old",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-30T15:47:06Z",
+        "directory": "pvc-d39d4b0f-cf1c-4b13-817d-ea392f17afb6-8db37cd9"
+      }
+    ],
+    "engineReplicaModes": {
+      "pvc-d39d4b0f-cf1c-4b13-817d-ea392f17afb6-r-5e98954d": "RW",
+      "pvc-d39d4b0f-cf1c-4b13-817d-ea392f17afb6-r-9f59f30e": "RW"
+    },
+    "claims": [
+      "apps-bazarr/bazarr-config-longhorn-rwo"
+    ]
+  },
+  {
+    "orphan": "orphan-9a2fe652c48f642b5a0db12e438265d1cf691acafcad5fd83d08cbf0d6e4a178",
+    "directory": "pvc-7d01edb8-b979-4388-852d-cc9955ef6160-18b7b52f",
+    "allocatedBytes": 39268352,
+    "conditions": [
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:11Z",
+        "message": "",
+        "reason": "",
+        "status": "True",
+        "type": "DataCleanable"
+      },
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:11Z",
+        "message": "",
+        "reason": "",
+        "status": "False",
+        "type": "Error"
+      }
+    ],
+    "liveDirectoryReferences": [],
+    "openHandles": [],
+    "volume": "pvc-7d01edb8-b979-4388-852d-cc9955ef6160",
+    "volumeState": "attached",
+    "volumeHealth": "healthy",
+    "desiredReplicas": 2,
+    "replicas": [
+      {
+        "name": "pvc-7d01edb8-b979-4388-852d-cc9955ef6160-r-156bd070",
+        "node": "proxmox2-old",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-30T15:36:03Z",
+        "directory": "pvc-7d01edb8-b979-4388-852d-cc9955ef6160-fcb9b737"
+      },
+      {
+        "name": "pvc-7d01edb8-b979-4388-852d-cc9955ef6160-r-b07f7d43",
+        "node": "proxmox3",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-18T02:49:53Z",
+        "directory": "pvc-7d01edb8-b979-4388-852d-cc9955ef6160-822f4cf8"
+      }
+    ],
+    "engineReplicaModes": {
+      "pvc-7d01edb8-b979-4388-852d-cc9955ef6160-r-156bd070": "RW",
+      "pvc-7d01edb8-b979-4388-852d-cc9955ef6160-r-b07f7d43": "RW"
+    },
+    "claims": [
+      "apps-docker-mailserver/docker-mailserver-mail-config-longhorn-rwo"
+    ]
+  },
+  {
+    "orphan": "orphan-9b53d03e26bf1eddba0427d75d8096aa5c4cdca2b8df72d844e5b19abbfa90a0",
+    "directory": "pvc-d9801cb3-d88c-4313-af68-90eb51ed52fd-fcc202ae",
+    "allocatedBytes": 42119168,
+    "conditions": [
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:12Z",
+        "message": "",
+        "reason": "",
+        "status": "True",
+        "type": "DataCleanable"
+      },
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:12Z",
+        "message": "",
+        "reason": "",
+        "status": "False",
+        "type": "Error"
+      }
+    ],
+    "liveDirectoryReferences": [],
+    "openHandles": [],
+    "volume": "pvc-d9801cb3-d88c-4313-af68-90eb51ed52fd",
+    "volumeState": "attached",
+    "volumeHealth": "healthy",
+    "desiredReplicas": 2,
+    "replicas": [
+      {
+        "name": "pvc-d9801cb3-d88c-4313-af68-90eb51ed52fd-r-189dcbd8",
+        "node": "proxmox3",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-18T02:31:53Z",
+        "directory": "pvc-d9801cb3-d88c-4313-af68-90eb51ed52fd-ec580eaa"
+      },
+      {
+        "name": "pvc-d9801cb3-d88c-4313-af68-90eb51ed52fd-r-34701d15",
+        "node": "proxmox2-old",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-30T15:28:47Z",
+        "directory": "pvc-d9801cb3-d88c-4313-af68-90eb51ed52fd-deecbd5a"
+      }
+    ],
+    "engineReplicaModes": {
+      "pvc-d9801cb3-d88c-4313-af68-90eb51ed52fd-r-189dcbd8": "RW",
+      "pvc-d9801cb3-d88c-4313-af68-90eb51ed52fd-r-34701d15": "RW"
+    },
+    "claims": [
+      "apps-calibre/calibre-web-config-longhorn-rwo"
+    ]
+  },
+  {
+    "orphan": "orphan-9fec5ec1312c1370cb6ac9e40620b08d8317c0513b0261208923d62526f4a536",
+    "directory": "pvc-0562a0af-a5f4-45e8-8cb0-1c326a6bd2a3-c04d5f06",
+    "allocatedBytes": 117657600,
+    "conditions": [
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:12Z",
+        "message": "",
+        "reason": "",
+        "status": "True",
+        "type": "DataCleanable"
+      },
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:12Z",
+        "message": "",
+        "reason": "",
+        "status": "False",
+        "type": "Error"
+      }
+    ],
+    "liveDirectoryReferences": [],
+    "openHandles": [],
+    "volume": "pvc-0562a0af-a5f4-45e8-8cb0-1c326a6bd2a3",
+    "volumeState": "attached",
+    "volumeHealth": "healthy",
+    "desiredReplicas": 2,
+    "replicas": [
+      {
+        "name": "pvc-0562a0af-a5f4-45e8-8cb0-1c326a6bd2a3-r-c4c92ff8",
+        "node": "proxmox3",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-18T03:01:55Z",
+        "directory": "pvc-0562a0af-a5f4-45e8-8cb0-1c326a6bd2a3-3e622445"
+      },
+      {
+        "name": "pvc-0562a0af-a5f4-45e8-8cb0-1c326a6bd2a3-r-e6a02f7d",
+        "node": "proxmox2-old",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-30T15:41:27Z",
+        "directory": "pvc-0562a0af-a5f4-45e8-8cb0-1c326a6bd2a3-161e8abb"
+      }
+    ],
+    "engineReplicaModes": {
+      "pvc-0562a0af-a5f4-45e8-8cb0-1c326a6bd2a3-r-c4c92ff8": "RW",
+      "pvc-0562a0af-a5f4-45e8-8cb0-1c326a6bd2a3-r-e6a02f7d": "RW"
+    },
+    "claims": [
+      "apps-bindery/bindery-config-longhorn-rwo"
+    ]
+  },
+  {
+    "orphan": "orphan-a495f56407b72ceb4c7c592724df6a9196f098759a287b7b6fb9b3e4cd320f37",
+    "directory": "pvc-e6dc3602-cf29-4734-b69d-ab09d3f325e9-8f7b3237",
+    "allocatedBytes": 35221504,
+    "conditions": [
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:13Z",
+        "message": "",
+        "reason": "",
+        "status": "True",
+        "type": "DataCleanable"
+      },
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:13Z",
+        "message": "",
+        "reason": "",
+        "status": "False",
+        "type": "Error"
+      }
+    ],
+    "liveDirectoryReferences": [],
+    "openHandles": [],
+    "volume": "pvc-e6dc3602-cf29-4734-b69d-ab09d3f325e9",
+    "volumeState": "attached",
+    "volumeHealth": "healthy",
+    "desiredReplicas": 2,
+    "replicas": [
+      {
+        "name": "pvc-e6dc3602-cf29-4734-b69d-ab09d3f325e9-r-0ab5f0b9",
+        "node": "proxmox2-old",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-30T15:48:43Z",
+        "directory": "pvc-e6dc3602-cf29-4734-b69d-ab09d3f325e9-4e8db3f7"
+      },
+      {
+        "name": "pvc-e6dc3602-cf29-4734-b69d-ab09d3f325e9-r-8b0a57f2",
+        "node": "proxmox3",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-18T03:14:25Z",
+        "directory": "pvc-e6dc3602-cf29-4734-b69d-ab09d3f325e9-2e8f20a4"
+      }
+    ],
+    "engineReplicaModes": {
+      "pvc-e6dc3602-cf29-4734-b69d-ab09d3f325e9-r-0ab5f0b9": "RW",
+      "pvc-e6dc3602-cf29-4734-b69d-ab09d3f325e9-r-8b0a57f2": "RW"
+    },
+    "claims": [
+      "apps-flaresolverr/flaresolverr-config-longhorn-rwo"
+    ]
+  },
+  {
+    "orphan": "orphan-abd7b434bccb53de5c1410520327508de95f0d0c83f1e03bcb9ec2b4de7357d1",
+    "directory": "pvc-cc5816ae-faa7-4d82-a8e6-401a8ce2379f-7617f695",
+    "allocatedBytes": 1180110848,
+    "conditions": [
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:11Z",
+        "message": "",
+        "reason": "",
+        "status": "True",
+        "type": "DataCleanable"
+      },
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:11Z",
+        "message": "",
+        "reason": "",
+        "status": "False",
+        "type": "Error"
+      }
+    ],
+    "liveDirectoryReferences": [],
+    "openHandles": [],
+    "volume": "pvc-cc5816ae-faa7-4d82-a8e6-401a8ce2379f",
+    "volumeState": "attached",
+    "volumeHealth": "healthy",
+    "desiredReplicas": 2,
+    "replicas": [
+      {
+        "name": "pvc-cc5816ae-faa7-4d82-a8e6-401a8ce2379f-r-4c0166c6",
+        "node": "proxmox2-old",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-30T15:45:35Z",
+        "directory": "pvc-cc5816ae-faa7-4d82-a8e6-401a8ce2379f-3f53d2f4"
+      },
+      {
+        "name": "pvc-cc5816ae-faa7-4d82-a8e6-401a8ce2379f-r-bf0b5e3e",
+        "node": "proxmox3",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-18T01:57:12Z",
+        "directory": "pvc-cc5816ae-faa7-4d82-a8e6-401a8ce2379f-29a7cb4f"
+      }
+    ],
+    "engineReplicaModes": {
+      "pvc-cc5816ae-faa7-4d82-a8e6-401a8ce2379f-r-4c0166c6": "RW",
+      "pvc-cc5816ae-faa7-4d82-a8e6-401a8ce2379f-r-bf0b5e3e": "RW"
+    },
+    "claims": [
+      "apps-radarr/radarr-config-longhorn-rwo"
+    ]
+  },
+  {
+    "orphan": "orphan-b0b8e721d9506e7a6f1453779d7fc5a756cc2ffe5db108a6c954b113f3b28efe",
+    "directory": "pvc-8954c7e8-8cd5-40b1-aeff-1d7f0879fcb3-fbde39eb",
+    "allocatedBytes": 86605824,
+    "conditions": [
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:12Z",
+        "message": "",
+        "reason": "",
+        "status": "True",
+        "type": "DataCleanable"
+      },
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:12Z",
+        "message": "",
+        "reason": "",
+        "status": "False",
+        "type": "Error"
+      }
+    ],
+    "liveDirectoryReferences": [],
+    "openHandles": [],
+    "volume": "pvc-8954c7e8-8cd5-40b1-aeff-1d7f0879fcb3",
+    "volumeState": "attached",
+    "volumeHealth": "healthy",
+    "desiredReplicas": 2,
+    "replicas": [
+      {
+        "name": "pvc-8954c7e8-8cd5-40b1-aeff-1d7f0879fcb3-r-12139411",
+        "node": "proxmox3",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-18T01:23:06Z",
+        "directory": "pvc-8954c7e8-8cd5-40b1-aeff-1d7f0879fcb3-37657bc2"
+      },
+      {
+        "name": "pvc-8954c7e8-8cd5-40b1-aeff-1d7f0879fcb3-r-398f6b0d",
+        "node": "proxmox2-old",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-30T15:38:27Z",
+        "directory": "pvc-8954c7e8-8cd5-40b1-aeff-1d7f0879fcb3-d74069d7"
+      }
+    ],
+    "engineReplicaModes": {
+      "pvc-8954c7e8-8cd5-40b1-aeff-1d7f0879fcb3-r-12139411": "RW",
+      "pvc-8954c7e8-8cd5-40b1-aeff-1d7f0879fcb3-r-398f6b0d": "RW"
+    },
+    "claims": [
+      "apps-jellyseerr/jellyseerr-config-longhorn-rwo"
+    ]
+  },
+  {
+    "orphan": "orphan-b3705825862636ce59edfa5e84972d1fbcab495d5ae24d838c392194d32f7970",
+    "directory": "pvc-8a77b8d0-23e1-45dd-b2d1-35e5c8786353-cdb249db",
+    "allocatedBytes": 36331520,
+    "conditions": [
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:12Z",
+        "message": "",
+        "reason": "",
+        "status": "True",
+        "type": "DataCleanable"
+      },
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:12Z",
+        "message": "",
+        "reason": "",
+        "status": "False",
+        "type": "Error"
+      }
+    ],
+    "liveDirectoryReferences": [],
+    "openHandles": [],
+    "volume": "pvc-8a77b8d0-23e1-45dd-b2d1-35e5c8786353",
+    "volumeState": "attached",
+    "volumeHealth": "healthy",
+    "desiredReplicas": 2,
+    "replicas": [
+      {
+        "name": "pvc-8a77b8d0-23e1-45dd-b2d1-35e5c8786353-r-4400ed2a",
+        "node": "proxmox2-old",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-30T15:47:43Z",
+        "directory": "pvc-8a77b8d0-23e1-45dd-b2d1-35e5c8786353-3bddc8df"
+      },
+      {
+        "name": "pvc-8a77b8d0-23e1-45dd-b2d1-35e5c8786353-r-f2fec53b",
+        "node": "proxmox3",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-18T03:13:31Z",
+        "directory": "pvc-8a77b8d0-23e1-45dd-b2d1-35e5c8786353-0826ffcc"
+      }
+    ],
+    "engineReplicaModes": {
+      "pvc-8a77b8d0-23e1-45dd-b2d1-35e5c8786353-r-4400ed2a": "RW",
+      "pvc-8a77b8d0-23e1-45dd-b2d1-35e5c8786353-r-f2fec53b": "RW"
+    },
+    "claims": [
+      "apps-authelia/authelia-config-longhorn-rwo"
+    ]
+  },
+  {
+    "orphan": "orphan-b518327315d9f85b07716cab0896da0d5948963f925ee5a88e4d6b9a024ee19f",
+    "directory": "pvc-35563078-ffd7-423b-8474-511b4378d247-ccb59084",
+    "allocatedBytes": 842670080,
+    "conditions": [
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:11Z",
+        "message": "",
+        "reason": "",
+        "status": "True",
+        "type": "DataCleanable"
+      },
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:11Z",
+        "message": "",
+        "reason": "",
+        "status": "False",
+        "type": "Error"
+      }
+    ],
+    "liveDirectoryReferences": [],
+    "openHandles": [],
+    "volume": "pvc-35563078-ffd7-423b-8474-511b4378d247",
+    "volumeState": "attached",
+    "volumeHealth": "healthy",
+    "desiredReplicas": 2,
+    "replicas": [
+      {
+        "name": "pvc-35563078-ffd7-423b-8474-511b4378d247-r-6cb9a749",
+        "node": "proxmox3",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-18T02:52:18Z",
+        "directory": "pvc-35563078-ffd7-423b-8474-511b4378d247-d0848f52"
+      },
+      {
+        "name": "pvc-35563078-ffd7-423b-8474-511b4378d247-r-d5d8bc38",
+        "node": "proxmox2-old",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-30T15:48:16Z",
+        "directory": "pvc-35563078-ffd7-423b-8474-511b4378d247-fab7738c"
+      }
+    ],
+    "engineReplicaModes": {
+      "pvc-35563078-ffd7-423b-8474-511b4378d247-r-6cb9a749": "RW",
+      "pvc-35563078-ffd7-423b-8474-511b4378d247-r-d5d8bc38": "RW"
+    },
+    "claims": [
+      "apps-profilarr/profilarr-config-longhorn-rwo"
+    ]
+  },
+  {
+    "orphan": "orphan-c16d22386df613625fa8ac90de3461c5efe3a41d612ebf1347e8d85db31e4625",
+    "directory": "pvc-3d1d3369-7191-48cb-8b12-cbe919c23084-8c483284",
+    "allocatedBytes": 272318464,
+    "conditions": [
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:13Z",
+        "message": "",
+        "reason": "",
+        "status": "True",
+        "type": "DataCleanable"
+      },
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:13Z",
+        "message": "",
+        "reason": "",
+        "status": "False",
+        "type": "Error"
+      }
+    ],
+    "liveDirectoryReferences": [],
+    "openHandles": [],
+    "volume": "pvc-3d1d3369-7191-48cb-8b12-cbe919c23084",
+    "volumeState": "attached",
+    "volumeHealth": "healthy",
+    "desiredReplicas": 2,
+    "replicas": [
+      {
+        "name": "pvc-3d1d3369-7191-48cb-8b12-cbe919c23084-r-39785a5e",
+        "node": "proxmox3",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-18T02:29:26Z",
+        "directory": "pvc-3d1d3369-7191-48cb-8b12-cbe919c23084-7658e83b"
+      },
+      {
+        "name": "pvc-3d1d3369-7191-48cb-8b12-cbe919c23084-r-886bde2a",
+        "node": "proxmox2-old",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-30T15:36:32Z",
+        "directory": "pvc-3d1d3369-7191-48cb-8b12-cbe919c23084-88e6d368"
+      }
+    ],
+    "engineReplicaModes": {
+      "pvc-3d1d3369-7191-48cb-8b12-cbe919c23084-r-39785a5e": "RW",
+      "pvc-3d1d3369-7191-48cb-8b12-cbe919c23084-r-886bde2a": "RW"
+    },
+    "claims": [
+      "apps-youtubedl-material/youtubedl-material-appdata-longhorn-rwo"
+    ]
+  },
+  {
+    "orphan": "orphan-cbb893a4e47308e9d7e4d406441569f6957cbaf22ac614c6c5f50a939190f989",
+    "directory": "pvc-9d8d51b8-add8-492b-8563-2d7381fb34b1-1050f1cb",
+    "allocatedBytes": 239099904,
+    "conditions": [
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:14Z",
+        "message": "",
+        "reason": "",
+        "status": "True",
+        "type": "DataCleanable"
+      },
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:14Z",
+        "message": "",
+        "reason": "",
+        "status": "False",
+        "type": "Error"
+      }
+    ],
+    "liveDirectoryReferences": [],
+    "openHandles": [],
+    "volume": "pvc-9d8d51b8-add8-492b-8563-2d7381fb34b1",
+    "volumeState": "attached",
+    "volumeHealth": "healthy",
+    "desiredReplicas": 2,
+    "replicas": [
+      {
+        "name": "pvc-9d8d51b8-add8-492b-8563-2d7381fb34b1-r-8ba26a55",
+        "node": "proxmox3",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-18T02:56:03Z",
+        "directory": "pvc-9d8d51b8-add8-492b-8563-2d7381fb34b1-857478b6"
+      },
+      {
+        "name": "pvc-9d8d51b8-add8-492b-8563-2d7381fb34b1-r-edd2e18d",
+        "node": "proxmox2-old",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-30T15:40:30Z",
+        "directory": "pvc-9d8d51b8-add8-492b-8563-2d7381fb34b1-ed71e1b3"
+      }
+    ],
+    "engineReplicaModes": {
+      "pvc-9d8d51b8-add8-492b-8563-2d7381fb34b1-r-8ba26a55": "RW",
+      "pvc-9d8d51b8-add8-492b-8563-2d7381fb34b1-r-edd2e18d": "RW"
+    },
+    "claims": [
+      "apps-smokeping/smokeping-data-longhorn"
+    ]
+  },
+  {
+    "orphan": "orphan-cf598c5022f6dd3ee6feb4fd1d3c8ea03b54001759fb2c565d54ca497c1b8eed",
+    "directory": "pvc-b86eaeed-3cca-4bce-b4da-f08919e2b096-f42b3a2d",
+    "allocatedBytes": 3851657216,
+    "conditions": [
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:12Z",
+        "message": "",
+        "reason": "",
+        "status": "True",
+        "type": "DataCleanable"
+      },
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:12Z",
+        "message": "",
+        "reason": "",
+        "status": "False",
+        "type": "Error"
+      }
+    ],
+    "liveDirectoryReferences": [],
+    "openHandles": [],
+    "volume": "pvc-b86eaeed-3cca-4bce-b4da-f08919e2b096",
+    "volumeState": "attached",
+    "volumeHealth": "healthy",
+    "desiredReplicas": 2,
+    "replicas": [
+      {
+        "name": "pvc-b86eaeed-3cca-4bce-b4da-f08919e2b096-r-a90da0c1",
+        "node": "proxmox3",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-18T02:22:13Z",
+        "directory": "pvc-b86eaeed-3cca-4bce-b4da-f08919e2b096-32b421ad"
+      },
+      {
+        "name": "pvc-b86eaeed-3cca-4bce-b4da-f08919e2b096-r-ab466f7e",
+        "node": "proxmox2-old",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-30T15:30:52Z",
+        "directory": "pvc-b86eaeed-3cca-4bce-b4da-f08919e2b096-c756e9c4"
+      }
+    ],
+    "engineReplicaModes": {
+      "pvc-b86eaeed-3cca-4bce-b4da-f08919e2b096-r-a90da0c1": "RW",
+      "pvc-b86eaeed-3cca-4bce-b4da-f08919e2b096-r-ab466f7e": "RW"
+    },
+    "claims": [
+      "apps-whisparr/whisparr-config-longhorn-rwo"
+    ]
+  },
+  {
+    "orphan": "orphan-d4f52668ca61351b41866ac6ea4a139416efd82a8ac5e2b0ddb78e29b7610097",
+    "directory": "pvc-326def38-faba-49f6-8a78-ebf719227220-90a11435",
+    "allocatedBytes": 101773312,
+    "conditions": [
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:13Z",
+        "message": "",
+        "reason": "",
+        "status": "True",
+        "type": "DataCleanable"
+      },
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:13Z",
+        "message": "",
+        "reason": "",
+        "status": "False",
+        "type": "Error"
+      }
+    ],
+    "liveDirectoryReferences": [],
+    "openHandles": [],
+    "volume": "pvc-326def38-faba-49f6-8a78-ebf719227220",
+    "volumeState": "attached",
+    "volumeHealth": "healthy",
+    "desiredReplicas": 1,
+    "replicas": [
+      {
+        "name": "pvc-326def38-faba-49f6-8a78-ebf719227220-r-9cdce044",
+        "node": "proxmox3",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-18T03:13:58Z",
+        "directory": "pvc-326def38-faba-49f6-8a78-ebf719227220-3b607b98"
+      }
+    ],
+    "engineReplicaModes": {
+      "pvc-326def38-faba-49f6-8a78-ebf719227220-r-9cdce044": "RW"
+    },
+    "claims": [
+      "apps-uptime-kuma/uptime-kuma-config-longhorn-rwo"
+    ]
+  },
+  {
+    "orphan": "orphan-d6bf483a7e6538fb8b53c6807bebdaddf8a2ddfda94671a09ba1cdb2c8c89869",
+    "directory": "pvc-d8b86475-1eac-413d-90ab-5534112aba20-9055f2b8",
+    "allocatedBytes": 466694144,
+    "conditions": [
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:13Z",
+        "message": "",
+        "reason": "",
+        "status": "True",
+        "type": "DataCleanable"
+      },
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:13Z",
+        "message": "",
+        "reason": "",
+        "status": "False",
+        "type": "Error"
+      }
+    ],
+    "liveDirectoryReferences": [],
+    "openHandles": [],
+    "volume": "pvc-d8b86475-1eac-413d-90ab-5534112aba20",
+    "volumeState": "attached",
+    "volumeHealth": "healthy",
+    "desiredReplicas": 2,
+    "replicas": [
+      {
+        "name": "pvc-d8b86475-1eac-413d-90ab-5534112aba20-r-42beb165",
+        "node": "proxmox2-old",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-30T15:40:04Z",
+        "directory": "pvc-d8b86475-1eac-413d-90ab-5534112aba20-3e3d56ed"
+      },
+      {
+        "name": "pvc-d8b86475-1eac-413d-90ab-5534112aba20-r-bce07af7",
+        "node": "proxmox3",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-18T02:30:08Z",
+        "directory": "pvc-d8b86475-1eac-413d-90ab-5534112aba20-18e57727"
+      }
+    ],
+    "engineReplicaModes": {
+      "pvc-d8b86475-1eac-413d-90ab-5534112aba20-r-42beb165": "RW",
+      "pvc-d8b86475-1eac-413d-90ab-5534112aba20-r-bce07af7": "RW"
+    },
+    "claims": [
+      "apps-bookstack/bookstack-config-longhorn-rwo"
+    ]
+  },
+  {
+    "orphan": "orphan-e57d3ad71dd91623e9cb5b4ec9264bb9322547b636450f208b6141ffac7395e9",
+    "directory": "pvc-b35b40d7-2900-4e97-914e-ef4de27ac0f8-2c5a74f9",
+    "allocatedBytes": 210776064,
+    "conditions": [
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:13Z",
+        "message": "",
+        "reason": "",
+        "status": "True",
+        "type": "DataCleanable"
+      },
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:13Z",
+        "message": "",
+        "reason": "",
+        "status": "False",
+        "type": "Error"
+      }
+    ],
+    "liveDirectoryReferences": [],
+    "openHandles": [],
+    "volume": "pvc-b35b40d7-2900-4e97-914e-ef4de27ac0f8",
+    "volumeState": "attached",
+    "volumeHealth": "healthy",
+    "desiredReplicas": 2,
+    "replicas": [
+      {
+        "name": "pvc-b35b40d7-2900-4e97-914e-ef4de27ac0f8-r-036533ae",
+        "node": "proxmox2-old",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-30T15:50:53Z",
+        "directory": "pvc-b35b40d7-2900-4e97-914e-ef4de27ac0f8-0cbd47bf"
+      },
+      {
+        "name": "pvc-b35b40d7-2900-4e97-914e-ef4de27ac0f8-r-733748d8",
+        "node": "proxmox3",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-18T02:32:28Z",
+        "directory": "pvc-b35b40d7-2900-4e97-914e-ef4de27ac0f8-d83f7c1d"
+      }
+    ],
+    "engineReplicaModes": {
+      "pvc-b35b40d7-2900-4e97-914e-ef4de27ac0f8-r-036533ae": "RW",
+      "pvc-b35b40d7-2900-4e97-914e-ef4de27ac0f8-r-733748d8": "RW"
+    },
+    "claims": [
+      "apps-calibre/kavita-config-longhorn-rwo"
+    ]
+  },
+  {
+    "orphan": "orphan-ec50cd680ca8e67ed8020fe1b3b42209365cfb001491d8c2cfef06d2a7fb4d3b",
+    "directory": "pvc-a1a6803d-c895-4545-9cee-8e76eb155e3f-f0aefeae",
+    "allocatedBytes": 93507584,
+    "conditions": [
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:13Z",
+        "message": "",
+        "reason": "",
+        "status": "True",
+        "type": "DataCleanable"
+      },
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:13Z",
+        "message": "",
+        "reason": "",
+        "status": "False",
+        "type": "Error"
+      }
+    ],
+    "liveDirectoryReferences": [],
+    "openHandles": [],
+    "volume": "pvc-a1a6803d-c895-4545-9cee-8e76eb155e3f",
+    "volumeState": "attached",
+    "volumeHealth": "healthy",
+    "desiredReplicas": 2,
+    "replicas": [
+      {
+        "name": "pvc-a1a6803d-c895-4545-9cee-8e76eb155e3f-r-2a4dc5ca",
+        "node": "proxmox3",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-18T03:08:39Z",
+        "directory": "pvc-a1a6803d-c895-4545-9cee-8e76eb155e3f-a8f0ce54"
+      },
+      {
+        "name": "pvc-a1a6803d-c895-4545-9cee-8e76eb155e3f-r-e78c6c4a",
+        "node": "proxmox2-old",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-30T15:38:57Z",
+        "directory": "pvc-a1a6803d-c895-4545-9cee-8e76eb155e3f-34560cbd"
+      }
+    ],
+    "engineReplicaModes": {
+      "pvc-a1a6803d-c895-4545-9cee-8e76eb155e3f-r-2a4dc5ca": "RW",
+      "pvc-a1a6803d-c895-4545-9cee-8e76eb155e3f-r-e78c6c4a": "RW"
+    },
+    "claims": [
+      "apps-homer/homer-without-auth-config-longhorn-rwo"
+    ]
+  },
+  {
+    "orphan": "orphan-ee58cbeb8fce6d5653c33a5fc7e5964e5d8e5533fb9db27139df15ae22bb7549",
+    "directory": "pvc-ebd53b13-0354-4804-b4f1-171e911efdf2-4dd502ff",
+    "allocatedBytes": 43274240,
+    "conditions": [
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:13Z",
+        "message": "",
+        "reason": "",
+        "status": "True",
+        "type": "DataCleanable"
+      },
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:13Z",
+        "message": "",
+        "reason": "",
+        "status": "False",
+        "type": "Error"
+      }
+    ],
+    "liveDirectoryReferences": [],
+    "openHandles": [],
+    "volume": "pvc-ebd53b13-0354-4804-b4f1-171e911efdf2",
+    "volumeState": "attached",
+    "volumeHealth": "healthy",
+    "desiredReplicas": 2,
+    "replicas": [
+      {
+        "name": "pvc-ebd53b13-0354-4804-b4f1-171e911efdf2-r-63374fe5",
+        "node": "proxmox2-old",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-30T15:51:20Z",
+        "directory": "pvc-ebd53b13-0354-4804-b4f1-171e911efdf2-d83de407"
+      },
+      {
+        "name": "pvc-ebd53b13-0354-4804-b4f1-171e911efdf2-r-99f6a9d1",
+        "node": "proxmox3",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-18T01:39:47Z",
+        "directory": "pvc-ebd53b13-0354-4804-b4f1-171e911efdf2-a17a78f8"
+      }
+    ],
+    "engineReplicaModes": {
+      "pvc-ebd53b13-0354-4804-b4f1-171e911efdf2-r-63374fe5": "RW",
+      "pvc-ebd53b13-0354-4804-b4f1-171e911efdf2-r-99f6a9d1": "RW"
+    },
+    "claims": [
+      "apps-audiobookshelf/audiobookshelf-config-longhorn-rwo"
+    ]
+  },
+  {
+    "orphan": "orphan-ef767f21a85c7e6bf9695313ffc8f34e0fda738bb4b4dfbcf7111549dc456a1a",
+    "directory": "pvc-dbe22a3b-837b-48c9-a83d-4b710065bc12-df65594a",
+    "allocatedBytes": 51642368,
+    "conditions": [
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:13Z",
+        "message": "",
+        "reason": "",
+        "status": "True",
+        "type": "DataCleanable"
+      },
+      {
+        "lastProbeTime": "",
+        "lastTransitionTime": "2026-11-30T15:20:13Z",
+        "message": "",
+        "reason": "",
+        "status": "False",
+        "type": "Error"
+      }
+    ],
+    "liveDirectoryReferences": [],
+    "openHandles": [],
+    "volume": "pvc-dbe22a3b-837b-48c9-a83d-4b710065bc12",
+    "volumeState": "attached",
+    "volumeHealth": "healthy",
+    "desiredReplicas": 2,
+    "replicas": [
+      {
+        "name": "pvc-dbe22a3b-837b-48c9-a83d-4b710065bc12-r-37b417ab",
+        "node": "proxmox3",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-18T02:39:08Z",
+        "directory": "pvc-dbe22a3b-837b-48c9-a83d-4b710065bc12-2c54d50e"
+      },
+      {
+        "name": "pvc-dbe22a3b-837b-48c9-a83d-4b710065bc12-r-f4effa35",
+        "node": "proxmox2-old",
+        "state": "running",
+        "failedAt": "",
+        "healthyAt": "2026-11-30T15:46:08Z",
+        "directory": "pvc-dbe22a3b-837b-48c9-a83d-4b710065bc12-d1629a24"
+      }
+    ],
+    "engineReplicaModes": {
+      "pvc-dbe22a3b-837b-48c9-a83d-4b710065bc12-r-37b417ab": "RW",
+      "pvc-dbe22a3b-837b-48c9-a83d-4b710065bc12-r-f4effa35": "RW"
+    },
+    "claims": [
+      "apps-mailpile/mailpile-path2-longhorn-rwo"
+    ]
+  }
+]

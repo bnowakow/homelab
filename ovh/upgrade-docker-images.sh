@@ -9,6 +9,7 @@ STARTUP_WAIT_SECONDS=${STARTUP_WAIT_SECONDS:-30}
 LOG_FILE=${UPGRADE_DOCKER_IMAGES_LOG:-/tmp/upgrade-docker-images-${UID}.log}
 TAG_CACHE_FILE=${UPGRADE_DOCKER_IMAGES_TAG_CACHE:-/tmp/upgrade-docker-images-tags-${UID}.cache}
 TAG_CACHE_SECONDS=${UPGRADE_DOCKER_IMAGES_TAG_CACHE_SECONDS:-300}
+SEAFILE_DIR=/home/sup/code/seafile
 
 # Fields: label, compose directory, service, image, container, health check.
 # The compose directory is also the working directory used for make upgrade
@@ -45,6 +46,21 @@ show_message() {
 confirm() {
   local title=$1 message=$2
   dialog --colors --title "$title" --defaultno --yesno "$message" 22 90 </dev/tty >/dev/tty
+}
+
+offer_updater_commit() {
+  local repo updater status other_staged
+  repo=$(git -C "$SCRIPT_DIR" rev-parse --show-toplevel 2>>"$LOG_FILE") || return 0
+  updater=ovh/upgrade-docker-images.sh
+  status=$(git -C "$repo" status --short -- "$updater") || return 1
+  [[ -n "$status" ]] || return 0
+  other_staged=$(git -C "$repo" diff --cached --name-only -- . ":(exclude,top)$updater") || return 1
+  if [[ -n "$other_staged" ]]; then
+    show_message "Homelab updater changes" "The updater has changes. Review the other staged homelab files before running make codex-commit."
+    return 0
+  fi
+  confirm "Commit homelab updater changes" "$status"$'\n\nStage this file and run make codex-commit in the homelab repository?' || return 0
+  git -C "$repo" add -- "$updater" && make -C "$repo" codex-commit
 }
 
 latest_tag() {
@@ -194,8 +210,27 @@ for deployment in "${DEPLOYMENTS[@]}"; do
   fi
 done
 
+# Seafile uses a floating MariaDB tag. Check its running patch separately
+# from the shared-mysql tag cache and keep the Compose tag when refreshing it.
+if [[ -f "$SEAFILE_DIR/compose.yaml" ]]; then
+  seafile_image=$(docker inspect --format '{{.Config.Image}}' seafile-db-1 2>>"$LOG_FILE") ||
+    die "Could not inspect Seafile's database container (see $LOG_FILE)"
+  [[ "$seafile_image" == mariadb:10.11 ]] ||
+    die "Expected Seafile's database container to use mariadb:10.11, found $seafile_image"
+  seafile_result=$("$IMAGE_CHECKER" mariadb seafile-db-1 10.11 2>>"$LOG_FILE") ||
+    die "Could not check Seafile's MariaDB patch version (see $LOG_FILE)"
+  if [[ "$seafile_result" != true ]]; then
+    if [[ "$seafile_result" =~ ^false,seafile-db-1=mariadb:10[.]11,(10[.]11[.][0-9]+)$ ]]; then
+      updates+=("seafile|$SEAFILE_DIR|$SEAFILE_DIR/compose.yaml|db|mariadb|10.11|${BASH_REMATCH[1]}|10.11|seafile-db-1|compose")
+    else
+      die "Unexpected Seafile MariaDB check result: $seafile_result"
+    fi
+  fi
+fi
+
 if ((${#updates[@]} == 0)); then
   show_message "Docker image updates" "All configured Docker images are up to date."
+  offer_updater_commit || die "Homelab updater commit failed"
   exit 0
 fi
 
@@ -215,6 +250,24 @@ confirm "Docker image updates" "$summary" || exit 0
 completed_summary=$'\ZbUpgraded successfully:\Zn\n\n'
 for update in "${updates[@]}"; do
   IFS='|' read -r directory project_dir compose_file service image old_tag new_tag running_image_tag container health_check <<< "$update"
+  if [[ "$health_check" == compose ]]; then
+    seafile_compose=(docker compose --project-directory "$project_dir" -p seafile -f "$compose_file")
+    configured_images=$("${seafile_compose[@]}" config --images "$service") ||
+      die "Could not resolve the Seafile database image"
+    [[ "$configured_images" == "$image:$old_tag" ]] ||
+      die "Expected Seafile Compose to use $image:$old_tag, found $configured_images"
+    "${seafile_compose[@]}" pull "$service" || die "Could not pull $image:$old_tag"
+    pulled_version=$(docker image inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "$image:$old_tag" |
+      sed -nE 's/^MARIADB_VERSION=([0-9]+:)?(10[.]11[.][0-9]+)([-+].*)?$/\2/p') ||
+      die "Could not inspect the pulled Seafile MariaDB image"
+    [[ "$pulled_version" =~ ^10[.]11[.][0-9]+$ && "$(newer_tag "$new_tag" "$pulled_version")" == "$pulled_version" ]] ||
+      die "Pulled $image:$old_tag contains patch ${pulled_version:-unknown}, expected $new_tag or newer"
+    "${seafile_compose[@]}" up -d --no-deps --pull never --wait "$service" ||
+      die "Seafile database did not become healthy after refresh"
+    completed_summary+=$'\Zb\tSeafile (db)\Zn\n\t\t'"$image:$old_tag now runs $pulled_version"$'\n\n'
+    continue
+  fi
+
   env_file="$project_dir/.env"
   domain=$(sed -n 's/^DOMAIN=//p' "$env_file" | head -n 1)
 
@@ -246,6 +299,8 @@ for update in "${updates[@]}"; do
   completed_summary+=$'\Zb\t'"$directory ($service)"$'\Zn\n'
   completed_summary+=$'\t\t\Z3\Zb'"$image:$old_tag"$'\Zn -> \Z2\Zb'"$image:$new_tag"$'\Zn\n\n'
 done
+
+offer_updater_commit || die "Homelab updater commit failed"
 
 declare -A dirty_repositories
 dirty_summary=$'\ZbUncommitted changes:\Zn\n\n'

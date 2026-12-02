@@ -6,21 +6,38 @@ script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 cd "$script_dir"
 
 usage() {
-  printf 'Usage: %s [--limit HOST_PATTERN]\n' "$0" >&2
+  printf 'Usage: %s [--limit HOST_PATTERN | --inventory inventory/aeonus.yml]\n' "$0" >&2
 }
 
+aeonus_host=aeonus.localdomain.bnowakowski.pl
+aeonus_inventory=inventory/aeonus.yml
 limit_pattern=all
+inventory_files=(inventory/proxmox-vms.yml inventory/ovh.yml)
 if [[ $# -gt 0 ]]; then
-  if [[ $# -ne 2 || $1 != --limit || -z $2 ]]; then
+  if [[ $# -ne 2 || -z $2 ]]; then
     usage
     exit 2
   fi
-  limit_pattern=$2
+  case $1 in
+    --limit)
+      limit_pattern=$2
+      if [[ $limit_pattern == "$aeonus_host" ]]; then
+        inventory_files=("$aeonus_inventory")
+      fi
+      ;;
+    --inventory)
+      [[ $2 == "$aeonus_inventory" ]] || { usage; exit 2; }
+      inventory_files=("$aeonus_inventory")
+      ;;
+    *) usage; exit 2 ;;
+  esac
 fi
 
-inventory_files=(inventory/proxmox-vms.yml inventory/ovh.yml)
-matched_hosts_text=$(ansible -i "${inventory_files[0]}" -i "${inventory_files[1]}" \
-  all --list-hosts --limit "$limit_pattern")
+inventory_args=()
+for inventory_file in "${inventory_files[@]}"; do
+  inventory_args+=(-i "$inventory_file")
+done
+matched_hosts_text=$(ansible "${inventory_args[@]}" all --list-hosts --limit "$limit_pattern")
 selected_hosts=()
 while IFS= read -r line; do
   [[ $line == '    '* ]] && selected_hosts+=("${line#    }")
