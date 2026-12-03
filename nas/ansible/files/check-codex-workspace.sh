@@ -35,7 +35,7 @@ PY
 
 probe_script=$(cat <<'BASH'
 set -euo pipefail
-for root in "$1/code" "$1/docker"; do
+for root in "$1/code" "$1/docker" "$PWD"; do
   test -r "$root" && test -x "$root"
   probe=$(mktemp "$root/.codex-workspace-check.XXXXXX")
   trap 'rm -f -- "$probe"' EXIT
@@ -56,7 +56,10 @@ fi
 for workdir in "${workdirs[@]}"; do
   for attempt in 1 2 3; do
     printf '\nCodex sandbox: cwd=%s attempt=%s\n' "$workdir" "$attempt"
-    if ! (cd "$workdir" && "$codex_cli" sandbox linux -- \
+    # `codex sandbox` defaults to read-only even when config.toml sets
+    # workspace-write. The diagnostic must request that mode explicitly;
+    # writable_roots still come from the account's existing configuration.
+    if ! (cd "$workdir" && "$codex_cli" sandbox -c 'sandbox_mode="workspace-write"' -- \
       /bin/bash --noprofile --norc -c "$probe_script" codex-workspace-check "$sup_home"); then
       failed=1
     fi

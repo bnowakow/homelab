@@ -22,14 +22,16 @@
       ansible.builtin.set_fact:
         codex_sup_home: "{{ ansible_facts.getent_passwd['sup'][4] }}"
 
-    # Bubblewrap resolves bind sources during namespace setup. A private home
-    # can prevent traversal even when the workspace itself is accessible.
-    # Grant search only; do not make home directory listings public.
-    - name: Allow sandbox setup to traverse sup's home
+    # Some bubblewrap builds open mount-target parents with O_RDONLY, so
+    # search-only access (0751) is insufficient when sudo's user namespace
+    # cannot use host root's DAC override on sup-owned directories.
+    # Read/search exposes home entry names, but grants no access to private
+    # files or subdirectories such as .ssh and .codex.
+    - name: Allow sandbox setup to read and traverse sup's home
       ansible.builtin.file:
         path: "{{ codex_sup_home }}"
         state: directory
-        mode: o+x
+        mode: o+rx
       become: true
 
     - name: Ensure configured Codex workspace roots exist and are traversable
@@ -37,10 +39,77 @@
         path: "{{ codex_sup_home }}/{{ item }}"
         state: directory
         owner: sup
-        mode: u+rwx,a+x
+        mode: u+rwx,a+rx
       loop:
         - code
         - docker
+      become: true
+
+    # Root in bubblewrap's user namespace cannot rely on CAP_DAC_OVERRIDE
+    # over host files owned by sup. Allow the mapped root UID explicitly to
+    # create mount targets and workspace files, without granting other users
+    # write access or changing ownership.
+    - name: Install POSIX ACL tools for sudo Codex workspace access
+      ansible.builtin.apt:
+        name: acl
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+      become: true
+
+    - name: Allow namespace root to write the configured workspace roots
+      ansible.posix.acl:
+        path: "{{ codex_sup_home }}/{{ item }}"
+        etype: user
+        entity: '0'
+        permissions: rwx
+        state: present
+        follow: false
+      loop:
+        - code
+        - docker
+      become: true
+
+    # Codex adds protection mounts beneath the command's cwd as well as each
+    # writable root. An ACL on code alone does not cover an existing checkout.
+    - name: Find existing code directories for sudo Codex working directories
+      ansible.builtin.find:
+        paths: "{{ codex_sup_home }}/code"
+        file_type: directory
+        recurse: true
+        hidden: false
+        follow: false
+      register: codex_code_directories
+      become: true
+
+    - name: Select sup-owned working directories outside hidden metadata
+      ansible.builtin.set_fact:
+        codex_code_workspace_directories: >-
+          {{ codex_code_directories.files |
+             selectattr('uid', 'equalto', ansible_facts.getent_passwd['sup'][1] | int) |
+             map(attribute='path') | reject('search', '/\.') | list }}
+
+    - name: Allow namespace root to write existing sup-owned code directories
+      ansible.posix.acl:
+        path: "{{ item }}"
+        etype: user
+        entity: '0'
+        permissions: rwx
+        state: present
+        follow: false
+      loop: "{{ codex_code_workspace_directories }}"
+      become: true
+
+    - name: Inherit namespace root access in new code directories
+      ansible.posix.acl:
+        path: "{{ item }}"
+        etype: user
+        entity: '0'
+        permissions: rwx
+        default: true
+        state: present
+        follow: false
+      loop: "{{ [codex_sup_home ~ '/code'] + codex_code_workspace_directories }}"
       become: true
 
     - name: Create sup's Codex config directory
