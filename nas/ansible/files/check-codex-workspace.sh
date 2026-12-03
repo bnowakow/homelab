@@ -17,6 +17,8 @@ if command -v findmnt >/dev/null; then
 fi
 printf 'UID and GID namespace maps:\n'
 cat /proc/self/uid_map /proc/self/gid_map
+printf 'Daemon socket directory metadata (no contents):\n'
+stat -c '%U:%G %a %n' "/tmp/codex-daemon-$(id -u)" || true
 printf 'Effective account config: sandbox settings only\n'
 python3 - <<'PY'
 import os
@@ -31,19 +33,20 @@ if config.exists():
         print(f"{key}={settings.get(key)!r}")
 PY
 
-probe_script='
+probe_script=$(cat <<'BASH'
 set -euo pipefail
 for root in "$1/code" "$1/docker"; do
   test -r "$root" && test -x "$root"
   probe=$(mktemp "$root/.codex-workspace-check.XXXXXX")
-  trap '\''rm -f -- "$probe"'\'' EXIT
+  trap 'rm -f -- "$probe"' EXIT
   printf "workspace check\n" > "$probe"
   test "$(cat "$probe")" = "workspace check"
   rm -- "$probe"
   trap - EXIT
 done
 printf "Workspace shell OK as %s in %s\n" "$(id -un)" "$PWD"
-'
+BASH
+)
 
 failed=0
 workdirs=(/tmp "$sup_home/code")
