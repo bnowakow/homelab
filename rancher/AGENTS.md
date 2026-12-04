@@ -24,32 +24,33 @@ record the time, previous/new limits, reason, observed I/O pressure and outcome
 in the migration's cap-change record and action log. Verify the live worker
 applied the limit; distinguish a requested limit from a confirmed change.
 
-# Proxmox2-old storage recovery pending
+# Post-replacement follow-up
 
-Disk replacement was confirmed by the user on 30 November 2026. Replacement
-SMART passed and ZFS reported healthy; the NVMe maintenance taint was removed
-and the node uncordoned. No further disk-replacement confirmation is needed.
+Disk replacement was confirmed on 30 November 2026. Replica rebuilding, orphan
+cleanup and fresh ZFS scrub are complete: 48 attached volumes healthy, zero
+orphans, about 73 GiB free; scrub repaired 0B with zero errors at 19:04:50 CET.
+The reviewed Homer restore-test volume was explicitly deleted by user request.
+The five remaining detached claims are disabled Filebot storage (three) and
+retained Piwigo recovery data (two); do not activate/delete them merely to clear
+unknown robustness. Revalidate their stopped replicas before use.
 
-Longhorn node and disk scheduling are enabled at the user's explicit request.
-Keep the separate `maintenance=storage-repair:NoSchedule` taint while recovery
-is pending. Latest observed volume counts: 48 healthy, zero degraded, six
-detached/unknown. Both Kubernetes nodes were Ready. After revalidated cleanup
-of 42 orphan directories, the Longhorn filesystem has 73 GiB free (49% used),
-and disk Ready/Schedulable conditions are true. The final Kuma orphan was subsequently deleted at the user's explicit request
-after confirming no live references and a completed backup; Kuma remains
-configured with one live replica.
+Both Kubernetes nodes are Ready with no maintenance taints. Longhorn scheduling
+is enabled. Multipathd service/socket were stopped and masked on both nodes
+because no multipath maps or Proxmox SAN dependencies were found; both Longhorn
+multipath conditions now pass. Do not enable multipath without reviewing its
+interaction with Longhorn devices. Preserve existing rebuild concurrency limits.
 
-Remaining work includes replica recovery, safe storage-headroom resolution,
-investigation of earlier connectivity failures and both nodes' multipathd
-warnings, validation before removing the storage-repair taint, and checking
-pending Traefik pods. Do not delete orphan data or lower capacity thresholds
-merely to clear a warning. Preserve the existing one-rebuild-per-node limit.
+Still investigate earlier network instability and the proxmox3 k3s exit at
+17:51:58 CET. Both hosts now have persistent, boot-enabled
+k3s-etcd-latency-monitor.service collectors with verified fresh samples in
+/var/log/k3s-etcd-monitor and hourly retention. They collect evidence, not alerts.
+Current healthy etcd checks do not prove the underlying cause was repaired.
 
-Use [the recovery record and checklist](incidents/2026-11-30-nvme-recovery/README.md)
-for evidence, current observations and completion criteria. Earlier retry
-history is recorded there. Remove this temporary section after recovery and
-validation are complete. Follow the PVC migration maintenance procedure for
-any PVC migration.
+See [final review](incidents/2026-11-30-nvme-recovery/FINAL-REVIEW.md),
+[monitoring](incidents/2026-11-30-nvme-recovery/MONITORING.md), and
+[recovery checklist](incidents/2026-11-30-nvme-recovery/README.md). Follow the PVC
+maintenance procedure for migrations/restores. Do not restore obsolete NVMe
+cordons or maintenance taints from historical notes.
 
 # Proxmox reminder
 

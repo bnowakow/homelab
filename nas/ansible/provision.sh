@@ -3,12 +3,13 @@ set -euo pipefail
 export LC_ALL=C.utf8
 
 usage() {
-  printf 'Usage: %s [--limit aeonus.localdomain.bnowakowski.pl | --inventory inventory/aeonus.yml]\n' "$0" >&2
+  printf 'Usage: %s [--limit aeonus.localdomain.bnowakowski.pl | --inventory inventory/aeonus.yml | --inventory inventory/nas-local.yml]\n' "$0" >&2
 }
 
 aeonus_host=aeonus.localdomain.bnowakowski.pl
 aeonus_inventory=inventory/aeonus.yml
 aeonus_only=false
+nas_only=false
 if [[ $# -gt 0 ]]; then
   if [[ $# -ne 2 ]]; then
     usage
@@ -19,11 +20,17 @@ if [[ $# -gt 0 ]]; then
       [[ $2 == "$aeonus_host" ]] || { usage; exit 2; }
       ;;
     --inventory)
-      [[ $2 == "$aeonus_inventory" ]] || { usage; exit 2; }
+      case $2 in
+        "$aeonus_inventory") aeonus_only=true ;;
+        inventory/nas-local.yml) nas_only=true ;;
+        *) usage; exit 2 ;;
+      esac
       ;;
     *) usage; exit 2 ;;
   esac
-  aeonus_only=true
+  if [[ $1 == --limit ]]; then
+    aeonus_only=true
+  fi
 fi
 
 script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
@@ -99,6 +106,31 @@ select_become_password_file() {
   unset become_password
 }
 
+provision_nas() {
+  select_become_password_file NAS "${NAS_ANSIBLE_BECOME_PASSWORD_FILE:-}"
+  export ANSIBLE_BECOME_PASSWORD_FILE=$selected_become_password_file
+  local playbook
+  for playbook in \
+    github-ssh_playbook.yml \
+    ssh-private-key_playbook.yml \
+    zabbix-agent2_playbook.yml \
+    zabbix-repository-migration_playbook.yml \
+    zabbix-update-metadata_playbook.yml \
+    codex-sudo_playbook.yml \
+    codex-config_playbook.yml \
+    codex-workspace-check_playbook.yml \
+    claude-install_playbook.yml \
+    claude-upgrade_playbook.yml \
+    sup-dotfiles_playbook.yml; do
+    ansible-playbook -i inventory/nas-local.yml "$playbook"
+  done
+}
+
+if [[ $nas_only == true ]]; then
+  provision_nas
+  exit 0
+fi
+
 select_become_password_file "$host_group" "${ANSIBLE_BECOME_PASSWORD_FILE:-}"
 proxmox_become_password_file=$selected_become_password_file
 export ANSIBLE_BECOME_PASSWORD_FILE=$proxmox_become_password_file
@@ -112,7 +144,10 @@ ansible-playbook -i "$inventory" zabbix-update-metadata_playbook.yml
 ansible-playbook -i "$inventory" tailscale_playbook.yml
 ansible-playbook -i "$inventory" proxmox-post-install_playbook.yml
 ansible-playbook -i "$inventory" codex-sudo_playbook.yml
+# Installs acl and configures workspace access before checking both accounts.
+# The NAS and OVH calls to this playbook below do the same on those hosts.
 ansible-playbook -i "$inventory" codex-config_playbook.yml
+ansible-playbook -i "$inventory" codex-workspace-check_playbook.yml
 ansible-playbook -i "$inventory" claude-install_playbook.yml
 ansible-playbook -i "$inventory" claude-upgrade_playbook.yml
 ansible-playbook -i "$inventory" 1password_playbook.yml
@@ -122,18 +157,7 @@ if [[ $aeonus_only == true ]]; then
 fi
 
 # NAS and OVH are outside the VM inventory and can have different sudo passwords.
-select_become_password_file NAS "${NAS_ANSIBLE_BECOME_PASSWORD_FILE:-}"
-export ANSIBLE_BECOME_PASSWORD_FILE=$selected_become_password_file
-ansible-playbook -i inventory/nas-local.yml github-ssh_playbook.yml
-ansible-playbook -i inventory/nas-local.yml ssh-private-key_playbook.yml
-ansible-playbook -i inventory/nas-local.yml zabbix-agent2_playbook.yml
-ansible-playbook -i inventory/nas-local.yml zabbix-repository-migration_playbook.yml
-ansible-playbook -i inventory/nas-local.yml zabbix-update-metadata_playbook.yml
-ansible-playbook -i inventory/nas-local.yml codex-sudo_playbook.yml
-ansible-playbook -i inventory/nas-local.yml codex-config_playbook.yml
-ansible-playbook -i inventory/nas-local.yml claude-install_playbook.yml
-ansible-playbook -i inventory/nas-local.yml claude-upgrade_playbook.yml
-ansible-playbook -i inventory/nas-local.yml sup-dotfiles_playbook.yml
+provision_nas
 
 select_become_password_file OVH "${OVH_ANSIBLE_BECOME_PASSWORD_FILE:-}"
 export ANSIBLE_BECOME_PASSWORD_FILE=$selected_become_password_file
@@ -145,6 +169,7 @@ ansible-playbook -i inventory/ovh.yml zabbix-update-metadata_playbook.yml
 ansible-playbook -i inventory/ovh.yml tailscale_playbook.yml
 ansible-playbook -i inventory/ovh.yml codex-sudo_playbook.yml
 ansible-playbook -i inventory/ovh.yml codex-config_playbook.yml
+ansible-playbook -i inventory/ovh.yml codex-workspace-check_playbook.yml
 ansible-playbook -i inventory/ovh.yml claude-install_playbook.yml
 ansible-playbook -i inventory/ovh.yml claude-upgrade_playbook.yml
 ansible-playbook -i inventory/ovh.yml sup-dotfiles_playbook.yml

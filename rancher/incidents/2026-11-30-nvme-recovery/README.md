@@ -23,10 +23,10 @@ are a snapshot, not a continuously updated dashboard.
 
 Remaining work:
 
-- [ ] Finish replica recovery and verify the intended replica count and healthy
+- [x] Finish replica recovery and verify the intended replica count and healthy
   replica placement for every attached volume. Review the six detached volumes
   against intended application state; do not attach them merely to change status.
-- [ ] Resolve storage headroom before remaining rebuilds exhaust space. Review
+- [x] Resolve storage headroom before remaining rebuilds exhaust space. Review
   the 43 orphan replica records on proxmox2-old, map each to its actual directory,
   and verify it is unreferenced and not needed for rollback before any cleanup.
   Alternatively assess expansion of the Longhorn backing filesystem; underlying
@@ -36,9 +36,9 @@ Remaining work:
   NotReady transitions and etcd health timeouts. Connectivity later recovered to
   ~0.26 ms, but the cause is unknown; disk replacement is not proof of a repair
   for those symptoms. Check stability during and after rebuilding.
-- [ ] Investigate and resolve Longhorn's MultipathdIsRunning warning on both
+- [x] Investigate and resolve Longhorn's MultipathdIsRunning warning on both
   nodes, checking legitimate multipath dependencies before service changes.
-- [ ] After storage and control-plane validation, remove the separate
+- [x] After storage and control-plane validation, remove the separate
   maintenance=storage-repair:NoSchedule taint and verify normal scheduling.
   Do not rebalance application pods solely because the node becomes available.
   Recheck the two pending Traefik pods and their current scheduling events.
@@ -199,3 +199,51 @@ through Longhorn. On-disk directory removal confirmed. Kuma volume remained
 attached/healthy. Previous check found no directory references or open handles
 and a completed backup from 2026-11-30T00:28:06Z (restore not tested).
 Kuma remains configured with one replica. No replica-count or cap changes.
+
+## Final review and checklist reconciliation
+
+See [FINAL-REVIEW.md](FINAL-REVIEW.md) for the detached-volume evidence,
+multipath explanation, current validation and outstanding stability findings.
+Completed checklist boxes refer to verified current outcomes; the maintenance
+taint was already absent, not removed by this review. Earlier single-Kuma-orphan
+instructions were superseded by its explicitly requested deletion.
+
+Replica rebuilding, capacity cleanup, detached-claim classification and normal
+scheduling checks are complete. Stability investigation and multipath work remain
+open; closeout is therefore not checked. The separate Secure Boot reminder remains.
+
+## Requested follow-up actions — 30 November 2026, ~19:00–19:05 CET
+
+- User reviewed and authorized deletion of the Homer restore-test volume.
+  Verified no consuming pods; saved PVC/PV metadata, then deleted
+  apps-homer-test-native-restore/homer-restored, its Retain PV and the explicit
+  Longhorn volume pvc-d229fc43-effb-4944-92ef-5e3a6b6783cc. No production Homer
+  claim was touched. Now 48 attached/healthy and five detached/unknown volumes.
+- Both hosts had no multipath maps and no Proxmox iSCSI/RBD storage configured;
+  local storage was ZFS. Mounted mapper devices on proxmox3 were encrypted PVCs,
+  not multipath maps. Disabled/stopped and masked multipathd.service and
+  multipathd.socket on both nodes. Restarted Longhorn manager pods sequentially,
+  waiting for each replacement Ready, to refresh the 1800-second environment
+  check. Both nodes now report Multipathd=True, empty warning message. All
+  active workloads remain ready. No engine/replica or k3s restart was requested.
+  Rollback if legitimate multipath is later required: unmask the two units,
+  configure Longhorn device exclusions before enabling the service/socket.
+- Found no active latency collector on either host. Installed persistent,
+  enabled k3s-etcd-latency-monitor services and hourly retention on both;
+  verified running with NRestarts=0 and fresh 15-second metric samples.
+  See [monitoring configuration and limits](MONITORING.md). Collectors capture
+  evidence locally and do not send alerts. Existing source script was reused.
+- Fresh replacement-pool scrub started 19:01:45 CET and completed 19:04:50 CET:
+  repaired 0B, zero errors. Sampled I/O pressure stayed low and local etcd health
+  passed throughout; samples saved in scrub-monitor.jsonl. Final cluster-wide
+  etcd health confirmed all three endpoints healthy (~4.3–4.5ms).
+- Final state: both Kubernetes nodes Ready, all active Deployments/StatefulSets
+  at desired readiness, 48 attached healthy volumes, five detached retained
+  claims, zero Longhorn orphans. Both multipath checks pass. No replica-count,
+  concurrency, transfer-cap, capacity-threshold or application-taint change.
+
+The earlier network/lease-timeout root cause remains unproven; persistent
+collectors now cover both Kubernetes hosts for recurrence. Leave investigation
+and final incident closure open rather than claiming permanent repair.
+Secure Boot remains disabled and the separate Proxmox reminder is retained;
+this task did not change firmware/bootloader or reboot a host.
