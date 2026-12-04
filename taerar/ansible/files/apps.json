@@ -30,6 +30,7 @@
     {"name": "TaskExplorer", "app": "TaskExplorer", "cask": "taskexplorer"},
     {"name": "What's Your Sign?", "app": "WhatsYourSign", "cask": "whatsyoursign"},
     {"name": "Discord", "app": "Discord", "cask": "discord"},
+    {"name": "Slack", "app": "Slack", "cask": "slack"},
     {"name": "Signal", "app": "Signal", "cask": "signal"},
     {"name": "Telegram", "app": "Telegram", "mas": 747648890, "account": "dobrowolski.nowakowski@gmail.com"},
     {"name": "WhatsApp", "app": "WhatsApp", "mas": 310633997, "account": "dobrowolski.nowakowski@gmail.com"},
