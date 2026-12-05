@@ -56,6 +56,34 @@
   tasks:
     - name: Clone or update the Zabbix repository
       ansible.builtin.include_tasks: zabbix-repository_tasks.yml
+    - name: Allow the Zabbix agent to update Sie Pomaga data on NAS
+      ansible.builtin.file:
+        path: /mnt/MargokPool/home/sup/code/homelab/nas/zabbix/sie-pomaga
+        state: directory
+        owner: sup
+        group: zabbix
+        mode: '2775'
+      when: ansible_hostname == 'nas'
+
+    - name: Check existing Sie Pomaga data files on NAS
+      ansible.builtin.stat:
+        path: "/mnt/MargokPool/home/sup/code/homelab/nas/zabbix/sie-pomaga/{{ item }}"
+      loop:
+        - sie-pomaga-value-last.json
+        - sie-pomaga-values.txt
+      register: sie_pomaga_data_files
+      when: ansible_hostname == 'nas'
+
+    - name: Allow the Zabbix agent to update existing Sie Pomaga data files
+      ansible.builtin.file:
+        path: "{{ item.stat.path }}"
+        group: zabbix
+        mode: '0664'
+      loop: "{{ sie_pomaga_data_files.results | default([]) }}"
+      when:
+        - ansible_hostname == 'nas'
+        - item.stat is defined and item.stat.exists
+
     - name: copy zabbix-agent2 config
       ansible.builtin.copy:
         src: /etc/zabbix/zabbix_agent2.d/homelab/zabbix/zabbix_agent2.conf

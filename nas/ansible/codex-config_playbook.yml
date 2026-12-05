@@ -162,3 +162,7 @@
       register: sudo_codex_config_result
       changed_when: sudo_codex_config_result.stdout | trim in ['changed', 'would-change']
       check_mode: false
+
+    # Apply this after the .codex directory mode task, which resets the ACL mask.
+    - name: Allow sudo Codex to execute sup's installed binary
+      ansible.builtin.include_tasks: codex-executable-access_tasks.yml

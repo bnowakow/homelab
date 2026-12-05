@@ -185,7 +185,7 @@ yes | sdk install kotlin
 cd ~/code/homelab/nas/zabbix
 sudo chown sup:zabbix sie-pomaga
 sudo chown sup:zabbix sie-pomaga/*
-sudo chmod 774 sie-pomaga
+sudo chmod 2775 sie-pomaga
 cd ~/code/homelab/home-assistant/zabbix
 sudo chown sup:zabbix *
 cd ~/code/homelab/nas/zabbix/archived/is-plex-running

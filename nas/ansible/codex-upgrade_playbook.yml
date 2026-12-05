@@ -81,3 +81,9 @@
       ansible.builtin.debug:
         msg: "{{ codex_version_before.stdout }} -> {{ codex_version_after.stdout }}"
       changed_when: codex_version_before.stdout != codex_version_after.stdout
+
+    - name: Keep the updated Codex binary executable in sudo's sandbox
+      ansible.builtin.include_tasks: codex-executable-access_tasks.yml
+      vars:
+        codex_sup_home: "{{ ansible_facts.getent_passwd['sup'][4] }}"
+      when: not ansible_check_mode

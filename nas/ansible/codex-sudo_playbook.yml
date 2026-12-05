@@ -37,11 +37,36 @@
         dest: /etc/sudoers.d/90-sup-codex-path
         content: |
           Defaults:sup secure_path="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:{{ ansible_facts.getent_passwd['sup'][4] }}/.local/bin:{{ ansible_facts.getent_passwd['sup'][4] }}/.local/codex/bin"
+          {% if nas_local_inventory | default(false) | bool %}
+          # TrueNAS sudo tracing conflicts with Codex's Linux sandbox.
+          Defaults:sup !intercept, !log_subcmds
+          {% endif %}
         owner: root
         group: root
         mode: '0440'
         validate: /usr/sbin/visudo -cf %s
       become: true
+
+    - name: Load the Codex sudoers override on NAS
+      ansible.builtin.lineinfile:
+        path: /etc/sudoers
+        line: '@include /etc/sudoers.d/90-sup-codex-path'
+        state: present
+        validate: /usr/sbin/visudo -cf %s
+      become: true
+      when: nas_local_inventory | default(false) | bool
+
+    - name: Check effective NAS sudo defaults for sup
+      ansible.builtin.command: sudo -l -U sup
+      register: codex_sudo_defaults
+      changed_when: false
+      become: true
+      when: nas_local_inventory | default(false) | bool
+
+    - name: Report NAS sudo defaults and command rules for sup
+      ansible.builtin.debug:
+        var: codex_sudo_defaults.stdout_lines
+      when: nas_local_inventory | default(false) | bool
 
     - name: Check for a root-owned npm Codex installation
       ansible.builtin.stat:

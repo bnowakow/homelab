@@ -1,0 +1,36 @@
+- name: Resolve sup's Codex executable for the root sandbox
+  ansible.builtin.command:
+    argv:
+      - readlink
+      - -f
+      - "{{ codex_sup_home }}/.local/bin/codex"
+  register: codex_root_sandbox_executable
+  changed_when: false
+  check_mode: false
+
+- name: Require sup's Codex executable to stay under sup's home
+  ansible.builtin.assert:
+    that:
+      - codex_root_sandbox_executable.stdout.startswith(codex_sup_home ~ '/')
+
+# The root user's arg0 helper is a symlink to this sup-owned executable.
+# User-namespace root cannot traverse private sup directories via DAC override.
+- name: Allow namespace root to traverse sup's Codex executable path
+  ansible.posix.acl:
+    path: "{{ item }}"
+    etype: user
+    entity: '0'
+    permissions: x
+    state: present
+    follow: false
+  loop:
+    - "{{ codex_sup_home }}/.codex"
+    - "{{ codex_root_sandbox_executable.stdout | dirname | dirname }}"
+    - "{{ codex_root_sandbox_executable.stdout | dirname }}"
+
+- name: Keep the root search ACL effective on sup's private Codex home
+  ansible.posix.acl:
+    path: "{{ codex_sup_home }}/.codex"
+    etype: mask
+    permissions: x
+    state: present

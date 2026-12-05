@@ -8,9 +8,14 @@ printf 'Host=%s account=%s HOME=%s CODEX_HOME=%s\n' \
   "$(hostname)" "$(id -un)" "$HOME" "${CODEX_HOME:-<default>}"
 id
 "$codex_cli" --version
+codex_executable=$(readlink -f "$codex_cli")
+printf 'Codex executable access path:\n'
+namei -l "$codex_executable"
 namei -l "$sup_home/code" "$sup_home/docker"
 if command -v getfacl >/dev/null; then
-  getfacl -p "$sup_home" "$sup_home/code" "$sup_home/docker"
+  getfacl -p "$sup_home" "$sup_home/code" "$sup_home/docker" \
+    "$sup_home/.codex" "$(dirname "$(dirname "$codex_executable")")" \
+    "$(dirname "$codex_executable")"
 fi
 if command -v findmnt >/dev/null; then
   findmnt -T "$sup_home/code" -o TARGET,SOURCE,FSTYPE,OPTIONS
@@ -48,7 +53,6 @@ printf "Workspace shell OK as %s in %s\n" "$(id -un)" "$PWD"
 BASH
 )
 
-failed=0
 workdirs=(/tmp "$sup_home/code")
 if [[ -d $sup_home/code/homelab/rancher ]]; then
   workdirs+=("$sup_home/code/homelab/rancher")
@@ -61,8 +65,8 @@ for workdir in "${workdirs[@]}"; do
     # writable_roots still come from the account's existing configuration.
     if ! (cd "$workdir" && "$codex_cli" sandbox -c 'sandbox_mode="workspace-write"' -- \
       /bin/bash --noprofile --norc -c "$probe_script" codex-workspace-check "$sup_home"); then
-      failed=1
+      printf 'Codex sandbox failed as %s in %s (attempt %s).\n' "$(id -un)" "$workdir" "$attempt" >&2
+      exit 1
     fi
   done
 done
-exit "$failed"
