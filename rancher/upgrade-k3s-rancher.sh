@@ -226,11 +226,13 @@ ask_run_codex_commit() {
 }
 
 confirm() {
-  local prompt="$1"
+  local prompt
+  # Terminal colour escapes are not interpreted by dialog's text widget.
+  prompt="$(printf '%s' "$1" | sed -E $'s/\x1B\\[[0-9;]*[[:alpha:]]//g')"
   local answer
   if command -v dialog >/dev/null 2>&1 && [ -r /dev/tty ] && [ -w /dev/tty ]; then
-    dialog --clear --begin 2 10 --title "Confirmation required" --defaultno \
-      --yes-label "Yes" --no-label "No" --yesno "$prompt" 14 100 \
+    dialog --clear --title "Confirmation required" --defaultno \
+      --yes-label "Yes" --no-label "No" --yesno "$prompt" 0 0 \
       </dev/tty >/dev/tty 2>&1
     return $?
   fi
@@ -1048,6 +1050,7 @@ run_rancher_only_upgrade() {
   local current_rancher_version
   local current_rancher_status
   local actual_rancher_version
+  local upgrade_summary
 
   hostname_fqdn="$(hostname).tailscale.bnowakowski.pl"
   read -r k3s_min k3s_max <<<"$(parse_supported_k3s_minor_range "$rancher_matrix_html")" || true
@@ -1085,7 +1088,7 @@ run_rancher_only_upgrade() {
   show_current_status
   save_snapshot_or_confirm
 
-  printf '%b\n' "
+  upgrade_summary="
 
 About to run the Rancher-only upgrade with:
   $(component_text "Rancher"):       $(version_transition_text "$current_rancher_version" "$rancher_version")
@@ -1096,7 +1099,8 @@ About to run the Rancher-only upgrade with:
 
 "
 
-  confirm "Do these versions and settings look good?" || return 1
+  printf '%b\n' "$upgrade_summary"
+  confirm "$upgrade_summary"$'\nDo these versions and settings look good?' || return 1
 
   upgrade_rancher_release "$rancher_version" "$rancher_chart_version" "$hostname_fqdn" "$current_rancher_version"
 
@@ -1333,7 +1337,8 @@ main() {
   show_current_status
   save_snapshot_or_confirm
 
-  printf '%b\n' "
+  local upgrade_summary
+  upgrade_summary="
 
 About to run the upgrade with:
   $(component_text "Rancher"):       $(version_transition_text "$current_rancher_version" "$rancher_version")
@@ -1347,7 +1352,8 @@ About to run the upgrade with:
 
 "
 
-  confirm "Do these versions and settings look good?" || exit 1
+  printf '%b\n' "$upgrade_summary"
+  confirm "$upgrade_summary"$'\nDo these versions and settings look good?' || exit 1
 
   if [ "$upgrade_rancher" -eq 1 ]; then
     upgrade_rancher_release "$rancher_version" "$rancher_chart_version" "$hostname_fqdn" "$current_rancher_version"
