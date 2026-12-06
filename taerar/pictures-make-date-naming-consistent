@@ -1,0 +1,122 @@
+#!/usr/bin/swift
+import Foundation
+import ImageIO
+
+let manager = FileManager.default
+let dateFormat = DateFormatter()
+dateFormat.locale = Locale(identifier: "en_US_POSIX")
+dateFormat.calendar = Calendar(identifier: .gregorian)
+dateFormat.dateFormat = "yyyy-MM-dd"
+
+func validDate(_ value: String) -> String? {
+    guard let date = dateFormat.date(from: value), dateFormat.string(from: date) == value else {
+        return nil
+    }
+    return value
+}
+
+func captureDate(_ file: URL) -> String? {
+    guard let image = CGImageSourceCreateWithURL(file as CFURL, nil),
+          let properties = CGImageSourceCopyPropertiesAtIndex(image, 0, nil) as? [String: Any]
+    else { return nil }
+
+    let exif = properties[kCGImagePropertyExifDictionary as String] as? [String: Any]
+    let tiff = properties[kCGImagePropertyTIFFDictionary as String] as? [String: Any]
+    let tags = [
+        exif?[kCGImagePropertyExifDateTimeOriginal as String] as? String,
+        exif?[kCGImagePropertyExifDateTimeDigitized as String] as? String,
+        tiff?[kCGImagePropertyTIFFDateTime as String] as? String
+    ]
+    return tags.compactMap { value in
+        value.flatMap { validDate($0.prefix(10).replacingOccurrences(of: ":", with: "-")) }
+    }.first
+}
+
+let filenameDates: [(NSRegularExpression, String)] = [
+    (try! NSRegularExpression(pattern: #"^([0-9]{4})[-_.]([0-9]{2})[-_.]([0-9]{2})[-_ .]"#), ""),
+    (try! NSRegularExpression(pattern: #"^([0-9]{4})([0-9]{2})([0-9]{2})[-_ .]"#), ""),
+    (try! NSRegularExpression(pattern: #"^([0-9]{2})([0-9]{2})([0-9]{2})[-_ .]"#), "20")
+]
+
+func nameAndDate(_ file: URL, attributes: URLResourceValues) -> (String, String, String) {
+    let name = file.lastPathComponent
+    let range = NSRange(name.startIndex..., in: name)
+    for (pattern, century) in filenameDates {
+        guard let match = pattern.firstMatch(in: name, range: range) else { continue }
+        let parts = (1...3).map { (name as NSString).substring(with: match.range(at: $0)) }
+        if let date = validDate(century + parts.joined(separator: "-")),
+           let prefix = Range(match.range, in: name), prefix.upperBound < name.endIndex {
+            return (date, String(name[prefix.upperBound...]), "filename")
+        }
+    }
+
+    // These names start with a sequence number and a year-month, with no day.
+    // Keep the sequence number when replacing the partial date with the full date.
+    let partial = name.replacingOccurrences(
+        of: #"^([0-9]{2})-[0-9]{4}-[0-9]{2}-"#, with: "$1-", options: .regularExpression)
+    if let date = captureDate(file) {
+        return (date, partial, "EXIF")
+    }
+    let timestamp = [attributes.creationDate, attributes.contentModificationDate]
+        .compactMap { $0 }.min()!
+    return (dateFormat.string(from: timestamp), partial, "filesystem")
+}
+
+let arguments = Array(CommandLine.arguments.dropFirst())
+let dryRun = arguments.first == "--dry-run"
+let paths = dryRun ? Array(arguments.dropFirst()) : arguments
+guard paths.count == 1, !paths[0].hasPrefix("--") else {
+    FileHandle.standardError.write(Data("Usage: pictures-make-date-naming-consistent [--dry-run] DIRECTORY\n".utf8))
+    exit(2)
+}
+
+do {
+    let directory = URL(fileURLWithPath: paths[0], isDirectory: true)
+    let keys: Set<URLResourceKey> = [.isRegularFileKey, .isSymbolicLinkKey, .creationDateKey, .contentModificationDateKey]
+    let files = try manager.contentsOfDirectory(at: directory, includingPropertiesForKeys: Array(keys), options: [.skipsHiddenFiles])
+        .sorted { $0.lastPathComponent < $1.lastPathComponent }
+    // Reserve existing names and planned destinations, including case variants.
+    func nameKey(_ name: String) -> String {
+        name.precomposedStringWithCanonicalMapping.lowercased()
+    }
+    var reserved = Set(try manager.contentsOfDirectory(atPath: directory.path).map(nameKey))
+    var plan: [(URL, URL, String)] = []
+    var unchanged = 0
+
+    for file in files {
+        let attributes = try file.resourceValues(forKeys: keys)
+        guard attributes.isRegularFile == true, attributes.isSymbolicLink != true else { continue }
+        guard attributes.creationDate != nil || attributes.contentModificationDate != nil else {
+            throw CocoaError(.fileReadUnknown, userInfo: [NSFilePathErrorKey: file.path])
+        }
+        let (date, name, source) = nameAndDate(file, attributes: attributes)
+        let baseName = "\(date)_\(name)"
+        if baseName == file.lastPathComponent {
+            unchanged += 1
+            continue
+        }
+        var target = baseName
+        var suffix = 2
+        while !reserved.insert(nameKey(target)).inserted {
+            let ext = (baseName as NSString).pathExtension
+            let stem = (baseName as NSString).deletingPathExtension
+            target = "\(stem)_\(suffix)" + (ext.isEmpty ? "" : ".\(ext)")
+            suffix += 1
+        }
+        plan.append((file, directory.appendingPathComponent(target), source))
+    }
+
+    if !dryRun && !plan.isEmpty && !manager.isWritableFile(atPath: directory.path) {
+        throw CocoaError(.fileWriteNoPermission, userInfo: [NSFilePathErrorKey: directory.path])
+    }
+    for (file, destination, source) in plan {
+        if !dryRun {
+            try manager.moveItem(at: file, to: destination)
+        }
+        print("[\(source)] \(file.lastPathComponent) -> \(destination.lastPathComponent)")
+    }
+    print("\(plan.count) \(dryRun ? "planned" : "renamed"), \(unchanged) already consistent")
+} catch {
+    FileHandle.standardError.write(Data("\(error.localizedDescription)\n".utf8))
+    exit(1)
+}
