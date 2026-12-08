@@ -1031,6 +1031,9 @@ The first command compares the onboard settings with
 `keychron_q1_pro_iso_rgb_knob.layout.json`. The second applies and verifies
 differences in the four layers, the knob mappings, and the 16 macro slots
 (all empty in this backup). Ansible `--check` always compares without writes.
+To test the restored Mac layer, set the keyboard's OS switch to **Mac**.
+The key below Esc and the ISO key next to left Shift send distinct keycodes.
+The macOS input source determines which characters they type.
 The playbook supports VIA protocol versions 10 and 11. If macOS denies access
 to the HID interface, run from Terminal and check its Input Monitoring permission.
 
