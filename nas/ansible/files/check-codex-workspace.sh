@@ -50,6 +50,21 @@ for root in "$1/code" "$1/docker" "$PWD"; do
   trap - EXIT
 done
 printf "Workspace shell OK as %s in %s\n" "$(id -un)" "$PWD"
+python3 - <<'PY'
+import socket
+
+# No external dependency: blocked socket creation/connect reproduces the
+# sandbox failure that prevented kubectl reaching the host's Kubernetes API.
+with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
+    listener.settimeout(5)
+    listener.bind(("127.0.0.1", 0))
+    listener.listen(1)
+    with socket.create_connection(listener.getsockname(), timeout=5) as client:
+        with listener.accept()[0] as peer:
+            client.sendall(b"codex-network-check")
+            assert peer.recv(64) == b"codex-network-check"
+print("Sandbox TCP network access OK")
+PY
 BASH
 )
 

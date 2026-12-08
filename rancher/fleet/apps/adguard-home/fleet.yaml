@@ -6,7 +6,7 @@ dependsOn:
 
 helm:
   chart: oci://oci.trueforge.org/truecharts/adguard-home
-  version: 16.0.0
+  version: 16.0.2
   releaseName: adguard-home
   waitForJobs: true
   valuesFiles:

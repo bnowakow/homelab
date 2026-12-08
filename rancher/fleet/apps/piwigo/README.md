@@ -1,6 +1,6 @@
 # Piwigo (cycuszki)
 
-Private photo gallery for sensitive photos: TrueCharts `piwigo` 22.0.12
+Private photo gallery for sensitive photos: TrueCharts `piwigo` 22.3.2
 (Piwigo 16.4.0, linuxserver.io image) with its MariaDB, in `apps-piwigo`.
 
 - https://cycuszki.rancher.tailscale.bnowakowski.pl/
@@ -12,7 +12,7 @@ Private photo gallery for sensitive photos: TrueCharts `piwigo` 22.0.12
 | --- | --- | --- |
 | Original photos (`upload/`, `galleries/`) | `/gallery` | PVC `piwigo-gallery-longhorn-crypto`, 10Gi, encrypted |
 | Thumbnails and resized copies (`www/_data`), config, plugins | `/config` | PVC `piwigo-config-longhorn-crypto`, 5Gi, encrypted |
-| Database: titles, tags, EXIF incl. GPS, users | MariaDB | PVC `piwigo-mariadb-data-longhorn-crypto`, 2Gi, encrypted |
+| Database: titles, tags, EXIF incl. GPS, users | MariaDB | PVC `piwigo-original-copy-longhorn-crypto`, 2Gi, encrypted |
 | Uploads in transit (PHP upload temp, sessions, nginx body buffers) | `/tmp` | RAM (`emptyDir` medium Memory, 1Gi) |
 
 The PVCs come from `infrastructure/piwigo-storage` and use
@@ -97,6 +97,26 @@ Gotchas:
   made it re-check.
 
 ## Apply
+
+### Rollback request, 2026-12-08
+
+The user reported the latest upgrade failed again. The local chart version
+had changed from the validated recovery version `22.3.2` to `23.0.3`.
+Reverted the local pin to `22.3.2`, retaining the existing recovery database
+claim and hostname correction. The retained original and unused recovery
+claims must remain untouched. See the
+[recovery record](../../../longhorn/migrations/piwigo-2026-11-27/README.md).
+
+Live rollback is **not applied or verified**: this session's sandbox denies
+connections to the Kubernetes API (`127.0.0.1:6443`, `socket: operation not
+permitted`). The live release history, failed upgrade's database changes and
+current mounts could not be inspected. Before applying, inspect those and
+render the rollback chart; ensure the failed upgrade has not changed the active
+database's compatibility. Apply only the Piwigo bundle through Fleet with its
+existing ownership and targeting, then verify BundleDeployment readiness,
+application/database rollout, actual encrypted PVC mounts, authenticated data
+and anonymous login restrictions. Do not substitute a historical database PVC
+or start a physical migration as part of this chart rollback.
 
 ```sh
 cd ~/code/homelab

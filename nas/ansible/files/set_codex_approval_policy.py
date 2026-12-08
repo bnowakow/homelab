@@ -94,6 +94,30 @@ def updated_config(original: str, writable_roots: list[Path]) -> str:
             else:
                 lines.extend(["\n", assignment])
 
+    # Keep workspace filesystem restrictions while allowing infrastructure tools
+    # (kubectl, Helm, SSH) to reach host and remote services without escalation.
+    if settings.get("network_access") is not True:
+        header = re.compile(r"""^\s*\[\s*(?:sandbox_workspace_write|"sandbox_workspace_write"|'sandbox_workspace_write')\s*\]\s*(?:#.*)?$""")
+        start = next((i for i, line in enumerate(lines) if header.match(line)), None)
+        assignment = "network_access = true\n"
+        if start is None:
+            lines.extend(["\n\n[sandbox_workspace_write]\n", assignment])
+        else:
+            end = next(
+                (i for i in range(start + 1, len(lines)) if TABLE_HEADER.match(lines[i])),
+                len(lines),
+            )
+            key = re.compile(r"""^\s*(?:network_access|"network_access"|'network_access')\s*=""")
+            matches = [i for i in range(start + 1, end) if key.match(lines[i])]
+            if matches:
+                lines[matches[0]] = assignment
+            else:
+                # The table header may be the final line without a newline.
+                if not lines[start].endswith("\n"):
+                    lines[start] += "\n"
+                lines.insert(start + 1, assignment)
+        settings["network_access"] = True
+
     updated = "".join(lines)
     if tomllib.loads(updated) != expected:
         raise ValueError("Could not update Codex permissions without changing unrelated settings")

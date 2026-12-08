@@ -6,7 +6,7 @@ dependsOn:
 
 helm:
   chart: oci://oci.trueforge.org/truecharts/calibre-web
-  version: 24.0.0
+  version: 24.0.1
   releaseName: calibre-web
   waitForJobs: true
   valuesFiles:

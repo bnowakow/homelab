@@ -146,7 +146,8 @@ ansible-playbook -i "$inventory" tailscale_playbook.yml
 ansible-playbook -i "$inventory" proxmox-post-install_playbook.yml
 ansible-playbook -i "$inventory" codex-sudo_playbook.yml
 ansible-playbook -i "$inventory" codex-upgrade_playbook.yml
-# Installs acl and configures workspace access before checking both accounts.
+# Installs acl and configures workspace filesystem and network access before
+# checking both accounts. Restart existing Codex sessions after provisioning.
 # The NAS and OVH calls to this playbook below do the same on those hosts.
 ansible-playbook -i "$inventory" codex-config_playbook.yml
 ansible-playbook -i "$inventory" codex-workspace-check_playbook.yml
