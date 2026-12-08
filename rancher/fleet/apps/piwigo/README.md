@@ -1,7 +1,7 @@
 # Piwigo (cycuszki)
 
 Private photo gallery for sensitive photos: TrueCharts `piwigo` 22.3.2
-(Piwigo 16.4.0, linuxserver.io image) with its MariaDB, in `apps-piwigo`.
+(Piwigo 16.5.0, linuxserver.io image) with its MariaDB, in `apps-piwigo`.
 
 - https://cycuszki.rancher.tailscale.bnowakowski.pl/
 - https://cycuszki.rancher.localdomain.bnowakowski.pl/
@@ -107,16 +107,22 @@ claim and hostname correction. The retained original and unused recovery
 claims must remain untouched. See the
 [recovery record](../../../longhorn/migrations/piwigo-2026-11-27/README.md).
 
-Live rollback is **not applied or verified**: this session's sandbox denies
-connections to the Kubernetes API (`127.0.0.1:6443`, `socket: operation not
-permitted`). The live release history, failed upgrade's database changes and
-current mounts could not be inspected. Before applying, inspect those and
-render the rollback chart; ensure the failed upgrade has not changed the active
-database's compatibility. Apply only the Piwigo bundle through Fleet with its
-existing ownership and targeting, then verify BundleDeployment readiness,
-application/database rollout, actual encrypted PVC mounts, authenticated data
-and anonymous login restrictions. Do not substitute a historical database PVC
-or start a physical migration as part of this chart rollback.
+Live rollback **verified on 2026-12-08 at approximately 18:55 UTC** using
+`--kubeconfig /etc/rancher/k3s/k3s.yaml`. The previously recorded sandbox blocker was
+from the previous attempt; the explicit host kubeconfig now works. On inspection,
+Helm revision 85 was already deployed at 18:42:51 UTC with chart `22.3.2`,
+superseding revision 84 (`23.0.3`, 18:08:34 UTC). No additional rollout was needed.
+Fleet Bundle and BundleDeployment both report Ready, with live chart `22.3.2`.
+
+Both application and MariaDB deployments are 1/1 Ready with no pod restarts.
+Read-only application queries confirmed MariaDB `13.1.1`, 101 images, 2 categories,
+2 users, self-registration disabled and guest access disabled. The login form
+loads locally; the Tailscale ingress redirects anonymous requests to
+`identification.php`, and the home-network ingress returns HTTP 200 after following
+the login redirect. Actual `/config`, `/gallery` and `/bitnami/mariadb` mounts
+are `/dev/mapper` devices; `/tmp` is tmpfs with its 1Gi limit. MariaDB still uses
+`piwigo-original-copy-longhorn-crypto`. No PVC migration, historical claim
+activation or storage deletion was performed. Interactive user login was not tested.
 
 ```sh
 cd ~/code/homelab
