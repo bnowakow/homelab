@@ -155,7 +155,7 @@ usage() {
 Usage: $(basename "$0") [--yes] [--dry-run] [--rollout-timeout DURATION] [--help]
 
 Options:
-  --yes       Auto-approve upgrades and continue prompts; HTTP repairs still ask.
+  --yes       Auto-approve upgrades except blocked Piwigo; HTTP repairs still ask.
   --dry-run   Do not apply Fleet changes; execute checks and prompts only.
   --rollout-timeout DURATION
               Timeout for each rollout status check (default: 10m).
@@ -1811,6 +1811,21 @@ show_app_modal() {
   local dialog_color_flag_yesno=()
   local app_display
 
+  # TODO: Re-enable Piwigo upgrades after validating the MariaDB chart/image
+  # transition and recovery hostname script. On 2026-12-10, chart 23.1.0
+  # replaced piwigo-mariadb with piwigo-mariadb-main, while the recovery init
+  # script retained the old hostname, causing HTTP 500 and startup failures.
+  # Keep 22.3.2 until resolved; neither interactive Yes nor --yes may approve.
+  if [ "$app" = piwigo ]; then
+    log "piwigo: upgrade temporarily blocked; retain chart 22.3.2 (MariaDB transition requires validation)"
+    if [ "$yes_mode" -eq 0 ]; then
+      dialog --clear --title "Piwigo upgrade temporarily blocked" \
+        --ok-label "Skip upgrade" \
+        --msgbox "Piwigo upgrades are temporarily disabled.\n\nChart 23.1.0 broke database connectivity: the recovery script uses piwigo-mariadb, but the new chart creates piwigo-mariadb-main. The MariaDB image/layout transition also needs validation.\n\nKeep the working chart 22.3.2 until these issues are resolved.\n\nInstalled chart: ${local_version:-unknown}\nTarget chart: ${target_version:-unknown}" 18 100
+    fi
+    return 1
+  fi
+
   if [ "$yes_mode" -eq 1 ]; then
     log "AUTO: approving upgrade for $app"
     return 0
@@ -3184,7 +3199,7 @@ for app in $apps; do
   if show_app_modal "$app" "$namespace" "$local_version" "$target_version" "$check_summary_title" "$modal_summary_body"; then
     log "$app: upgrade approved" "$(color_blue "$app"): upgrade approved"
   else
-    log "$app: upgrade skipped by user" "$(color_blue "$app"): upgrade skipped by user"
+    log "$app: upgrade skipped (declined or temporarily blocked)" "$(color_blue "$app"): upgrade skipped (declined or temporarily blocked)"
     skipped_count=$((skipped_count + 1))
     current_app=""
     continue

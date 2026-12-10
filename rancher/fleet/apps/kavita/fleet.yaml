@@ -6,7 +6,7 @@ dependsOn:
 
 helm:
   chart: oci://oci.trueforge.org/truecharts/kavita
-  version: 15.0.3
+  version: 15.1.0
   releaseName: kavita
   waitForJobs: true
   valuesFiles:

@@ -98,6 +98,20 @@ Gotchas:
 
 ## Apply
 
+### Rollback request, 2026-12-10
+
+Reverted the failed chart upgrade from `23.1.0` to `22.3.2` through native
+`fleet apply`, preserving GitRepo ownership and local cluster targeting.
+Verified at approximately 17:28 UTC: Helm revision 91 deployed at `22.3.2`,
+Fleet BundleDeployment Ready, and both Piwigo and MariaDB deployments ready.
+Both ingress endpoints returned HTTP 200 after following redirects.
+The existing recovery init script targets `piwigo-mariadb`; chart `23.1.0`
+created `piwigo-mariadb-main`, causing database DNS failures and HTTP 500.
+Keep the recovery chart pin until the database upgrade and hostname transition
+are reviewed. Existing encrypted config/gallery mounts and RAM-backed `/tmp`
+were verified; MariaDB retains `piwigo-original-copy-longhorn-crypto`.
+No PVC migration or storage deletion was performed.
+
 ### Rollback request, 2026-12-08
 
 The user reported the latest upgrade failed again. The local chart version
