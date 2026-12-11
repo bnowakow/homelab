@@ -1,5 +1,10 @@
 #!/bin/bash
 
+# Parse the complete body before running it. Upgrades can take long enough for
+# this file to be edited mid-run; incremental reads could then resume at a
+# shifted byte offset and execute fragments of the updated file. Keep the final
+# exit inside this group so Bash never resumes reading the edited file.
+{
 set -u
 
 # Arrow keys are sent as multi-byte escape sequences.  Give ncurses enough
@@ -3249,3 +3254,4 @@ if [ "$exit_status" -eq 0 ]; then
   ask_run_codex_commit || true
 fi
 exit "$exit_status"
+}
