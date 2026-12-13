@@ -144,24 +144,26 @@ def choose(page, name, text):
 
 
 def choose_street(page, street):
-    field = control(page, "Ulica", "select, input:not([type=hidden])")
-    if field.evaluate("element => element.tagName === 'INPUT'"):
-        search = field
-    else:
-        # The native select is backed by an interactive Select2 widget.
-        box = field.locator("xpath=following-sibling::*[contains(@class, 'select2-container')][1]").get_by_role("combobox")
-        if not box.count():
-            box = field.locator("xpath=..").get_by_role("combobox").filter(visible=True)
+    label = page.get_by_text(re.compile(r"^Ulica\s*:\s*\*?$"))
+    group = label.locator(
+        "xpath=ancestor::*[.//*[@role='combobox'] or .//*[contains(@class,'select2-choice')]][1]"
+    )
+    box = group.locator("[role=combobox]:visible, .select2-choice:visible").first
+    detail = "otwarcie listy"
+    try:
         box.click(timeout=10000)
+        detail = "pole wyszukiwania"
         search = page.locator(
-            ".select2-container--open input.select2-search__field:visible, input[role=searchbox]:visible"
+            "input.select2-input:visible, input.select2-search__field:visible, input[type=search]:visible"
         ).first
-    search.fill("", timeout=10000)
-    search.press_sequentially(street, delay=80)
-    option = page.get_by_role("option", name=re.compile(
-        r"^\s*(?:ul\.\s*)?" + re.escape(street) + r"\s*$", re.I
-    ))
-    option.click(timeout=15000)
+        search.fill("", timeout=10000)
+        search.press_sequentially(street, delay=80)
+        detail = "wynik wyszukiwania"
+        name = re.compile(r"^\s*(?:ul\.\s*)?" + re.escape(street) + r"\s*$", re.I)
+        options = page.locator("[role=option]:visible, .select2-result-selectable:visible").filter(has_text=name)
+        options.first.click(timeout=15000)
+    except Exception:
+        raise FormFieldError("Ulica w GCK · nie udało się: " + detail) from None
 
 
 def date_value(iso, hint):
@@ -204,6 +206,8 @@ def fill(page, row, cfg):
         for label, key in [("Rodzaj wykroczenia", "OFFENCE"), ("Czy o zdarzeniu", "POLICE"),
                            ("Załączone zdjęcie", "PERSONAL")]:
             choose(page, label, cfg[key])
+    except FormFieldError:
+        raise
     except Exception:
         raise FormFieldError("Pole formularza GCK: " + label) from None
 

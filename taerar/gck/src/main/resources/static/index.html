@@ -2,20 +2,43 @@
 <html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="/theme.js"></script>
 <title>GCK · Opacka</title><link rel="stylesheet" href="/style.css">
-<header><h1>Opacka · GCK</h1><nav aria-label="Menu główne">
-<a href="/" aria-current="page">Sprawy</a><a href="/kolejka.html">Kolejka</a>
-</nav><label>Motyw <select id="theme">
-<option value="system">Systemowy</option><option value="light">Jasny</option><option value="dark">Ciemny</option>
-</select></label></header>
-<section class="cycle-controls" aria-label="Harmonogram GCK">
-    <p>Import zdjęć, powiadomienia i przygotowanie GCK · <strong id="next-cycle">—</strong></p>
-    <p>Sprawdzenie potwierdzeń i archiwizacja zdjęć · <strong id="next-archive">—</strong></p>
-    <button id="prepare-now" type="button">Wyślij do GCK</button>
-    <small>Otwiera szkic następnej gotowej sprawy. Wysłanie potwierdzasz w Chrome.</small>
-    <p id="prepare-feedback" role="status"></p>
-</section>
-<script defer src="/cycles.js"></script>
-<main>Wczytuję sprawy…</main>
+<header class="site-header">
+    <div class="shell masthead">
+        <a class="brand" href="/"><span>GCK</span> Opacka</a>
+        <label>Motyw <select id="theme">
+            <option value="system">Systemowy</option><option value="light">Jasny</option><option value="dark">Ciemny</option>
+        </select></label>
+    </div>
+    <div class="nav-bar">
+        <nav class="shell" aria-label="Menu główne">
+            <a href="/" aria-current="page">Sprawy</a>
+            <a href="/kolejka.html">Kolejka</a>
+        </nav>
+    </div>
+</header>
+<main class="shell workspace">
+    <h1>Przegląd spraw</h1>
+    <dl class="overview" aria-label="Statusy spraw">
+        <div><dt>Do weryfikacji</dt><dd id="count-review">—</dd></div>
+        <div><dt>Gotowe do przygotowania</dt><dd id="count-ready">—</dd></div>
+        <div><dt>Przygotowywane lub otwarte w Chrome</dt><dd id="count-chrome">—</dd></div>
+        <div><dt>Błędy przygotowania</dt><dd id="count-error">—</dd></div>
+    </dl>
+    <section class="cycle-controls" aria-labelledby="schedule-title">
+        <h2 id="schedule-title">Harmonogram</h2>
+        <dl class="schedule">
+            <div><dt>Import i przygotowanie szkicu</dt><dd id="next-cycle">—</dd></div>
+            <div><dt>Sprawdzenie potwierdzeń i archiwizacja</dt><dd id="next-archive">—</dd></div>
+        </dl>
+        <div class="cycle-action">
+            <button id="prepare-now" type="button">Przygotuj szkic teraz</button>
+            <small>Wysłanie potwierdzasz w Chrome.</small>
+        </div>
+        <p id="prepare-feedback" role="status"></p>
+    </section>
+    <h2>Aktywne sprawy</h2>
+    <div id="cases">Wczytuję sprawy…</div>
+</main>
 <template id="bay-map">
     <section class="bay-picker" aria-label="Wybór zatoki">
         <h3>Mapa zatok · Opacka</h3>
@@ -35,4 +58,6 @@
 </template>
 <script src="/plate.js"></script>
 <script src="/validation.js"></script>
+<script src="/cycles.js"></script>
+<script src="/overview.js"></script>
 <script src="/panel.js"></script></html>

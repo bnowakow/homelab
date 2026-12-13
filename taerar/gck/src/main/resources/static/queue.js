@@ -41,6 +41,7 @@ function startQueue() {
             return card
         })
         queue.replaceChildren(...cards)
+        renderOverview(rows)
         if (!rows.length) queue.textContent = 'Brak aktywnych spraw.'
         if (!previous) document.getElementById(location.hash.slice(1))?.scrollIntoView()
     }

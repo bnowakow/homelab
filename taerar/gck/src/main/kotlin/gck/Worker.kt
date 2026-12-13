@@ -28,6 +28,18 @@ fun compatible(a: Car, b: Car, seconds: Long) =
     seconds in 0..600 && a.plate.isNotBlank() && a.plate == b.plate &&
         (a.brand.isBlank() || b.brand.isBlank() || a.brand.equals(b.brand, true))
 
+fun nearbyParking(incoming: Asset, existing: Asset, started: Instant, a: Car, b: Car): Boolean {
+    val time = incoming.taken
+    val point = incoming.gps?.takeIf { it.valid() } ?: return false
+    val other = existing.gps?.takeIf { it.valid() } ?: return false
+    return (a.plate.isBlank() || b.plate.isBlank()) &&
+        (a.brand.isBlank() || b.brand.isBlank() || a.brand.equals(b.brand, true)) &&
+        Duration.between(existing.taken, time).abs() <= Duration.ofSeconds(30) &&
+        Duration.between(started, time).abs() <= Duration.ofSeconds(90) &&
+        existing.taken.atZone(warsaw).toLocalDate() == time.atZone(warsaw).toLocalDate() &&
+        point.metres(other) <= 25
+}
+
 fun command(vararg args: String): String {
     val output = Files.createTempFile("gck", ".out").toFile()
     try {
@@ -135,11 +147,7 @@ class Worker(private val db: NamedParameterJdbcTemplate, manager: PlatformTransa
             val existing = Car(rs.getString("brand"),rs.getString("plate"))
             val seconds = Duration.between(minOf(started,asset.taken),maxOf(started,asset.taken)).seconds
             val samePlate = compatible(car,existing,seconds)
-            val nearby = (car.plate.isBlank() || existing.plate.isBlank()) &&
-                (car.brand.isBlank() || existing.brand.isBlank() || car.brand.equals(existing.brand,true)) &&
-                Duration.between(taken,asset.taken).abs() <= Duration.ofSeconds(15) &&
-                taken.atZone(warsaw).toLocalDate() == asset.taken.atZone(warsaw).toLocalDate() &&
-                gps != null && rs.gps()?.let { gps.metres(it) <= 20 } == true
+            val nearby = nearbyParking(asset, Asset("", taken, rs.gps()), started, car, existing)
             Triple(rs.getLong("id"),samePlate,nearby)
         }
         val match = candidates.firstOrNull { it.second }?.first ?:

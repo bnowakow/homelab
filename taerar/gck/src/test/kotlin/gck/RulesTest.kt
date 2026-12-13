@@ -43,6 +43,18 @@ class RulesTest {
         assertFalse(Gps(Double.NaN,18.0).valid())
     }
 
+    @Test fun nearbyParkingCoversMultipleAngles() {
+        val start = java.time.Instant.parse("2026-12-13T17:37:58Z")
+        val front = Asset("front",start,Gps(54.4157,18.5634))
+        val rear = Asset("rear",start.plusSeconds(24),Gps(54.4158,18.5634))
+        val known = Car("Opel","GD12345")
+        assertTrue(nearbyParking(rear,front,start,known,Car()))
+        assertFalse(nearbyParking(rear,front,start,known,Car("Opel","GD12346")))
+        assertFalse(nearbyParking(rear,front,start,known,Car("Ford")))
+        assertFalse(nearbyParking(rear.copy(gps=null),front,start,known,Car()))
+        assertFalse(nearbyParking(rear,front,start.minusSeconds(80),known,Car()))
+    }
+
     @Test fun grouping() {
         assertTrue(compatible(car,Car("",normalize("gd 12-345")),600))
         assertFalse(compatible(car,car,601))

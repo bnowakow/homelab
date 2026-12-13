@@ -1,4 +1,4 @@
-const main = document.querySelector('main')
+const cases = document.querySelector('#cases')
 function add(parent, tag, text = '') {
     const node = document.createElement(tag)
     node.textContent = text
@@ -117,11 +117,21 @@ const states = {REVIEW:'Do weryfikacji', READY:'Gotowe do przygotowania w GCK', 
     DRAFT:'Szkic w Chrome · sprawdź wynik', ERROR:'Nie udało się przygotować szkicu'}
 async function show() {
     const {rows,bays,defaults} = await (await fetch('/queue')).json()
-    main.textContent = rows.length ? '' : 'Brak spraw do weryfikacji.'
+    renderOverview(rows)
+    cases.textContent = rows.length ? '' : 'Brak aktywnych spraw.'
     for (const row of rows) {
-        const box = add(main,'article')
+        const box = add(cases,'article')
         box.id = 'sprawa-'+row.id
-        add(box,'h2','#'+row.id+' · '+states[row.state])
+        function caseHeading() {
+            const heading = add(box,'div')
+            heading.className = 'case-heading'
+            add(heading,'h3','Sprawa #'+row.id)
+            const status = add(heading,'span',states[row.state])
+            status.className = 'case-state'
+            status.dataset.state = row.state
+            return status
+        }
+        caseHeading()
         if (row.state === 'ERROR') {
             const reason = row.failureStage
             const history = ['czas ostatniego zgłoszenia','Brak zgłoszeń do sprawdzenia',
@@ -261,12 +271,13 @@ async function show() {
                 }
                 const res = await fetch('/queue/'+row.id,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
                 if (!res.ok) return alert('Nie zapisano. Sprawdź daty, dane i aktualność kolejki.')
-                if (['MOVE','RETRY'].includes(action)) return location.reload()
+                if (['MOVE','RETRY','REVIEW'].includes(action)) return location.reload()
                 if (action === 'READY') {
                     row.revision++
                     box.replaceChildren()
-                    const title = add(box,'h2','#'+row.id+' · '+states.READY)
-                    title.setAttribute('role','status')
+                    row.state = 'READY'
+                    caseHeading().setAttribute('role','status')
+                    renderOverview(rows)
                     add(box,'p',body.brand+' · '+body.plate+' · Zatoka '+body.bay+' · Opacka '+body.building)
                     add(box,'p','Sprawa jest w kolejce. Wysłanie wymaga ręcznego potwierdzenia w GCK.')
                     add(box,'a','Sprawdź pozycję w kolejce').href = '/kolejka.html#sprawa-'+row.id
@@ -276,7 +287,9 @@ async function show() {
                     return
                 }
                 box.remove()
-                if (!main.children.length) location.reload()
+                rows.splice(rows.indexOf(row),1)
+                renderOverview(rows)
+                if (!rows.length) cases.textContent = 'Brak aktywnych spraw.'
             }
         }
         if (review) {
@@ -290,4 +303,4 @@ async function show() {
     }
     document.getElementById(location.hash.slice(1))?.scrollIntoView()
 }
-show().catch(()=>main.textContent='Błąd odczytu kolejki. Odśwież stronę.')
+show().catch(()=>cases.textContent='Błąd odczytu kolejki. Odśwież stronę.')
