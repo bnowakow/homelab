@@ -27,7 +27,7 @@ make panel
 1. W [panelu na Macu](http://127.0.0.1:8876/) otwórz zdjęcia w pełnym rozmiarze. Sprawdź grupowanie. Aby połączyć sprawy, wybierz zdjęcia i numer sprawy docelowej. Aby je rozdzielić, wybierz część zdjęć i „Nowa sprawa”. Kliknij „Przenieś zaznaczone” przed edycją pól.
 2. Wybierz 1–5 zdjęć z jednego dnia do 200 MB każde. Sprawdź markę, numer, godzinę lub zakres i treść oświadczeń. Kliknij zatokę na mapie albo wybierz ją z listy. Zatoka 1 wymaga wskazania numeru 31 lub 33. Przy Opackiej 19 wybierz 5 od wschodu lub 6 od południa. Godziny wynikają z czasu pierwszego i ostatniego zaznaczonego zdjęcia. Czas obserwacji 2 min pochodzi z opisu użytkownika. Jeśli opis lub odpowiedzi nie pasują, nie potwierdzaj sprawy. Zmień ustawienia i uruchom aplikację ponownie przed weryfikacją.
 3. „Potwierdź i przygotuj szkic” zezwala na wprowadzenie danych i dodanie zdjęć w GCK w następnym cyklu. Najpierw otworzy się najstarsza gotowa sprawa. Nie zamykaj okna podczas wypełniania.
-4. Sprawdź wszystkie pola i podglądy załączników w Chrome. Po ręcznym wysłaniu poczekaj na potwierdzenie portalu, zamknij okno i w odświeżonym panelu kliknij „Oznacz jako zgłoszone”. Przy niepewnym wyniku najpierw sprawdź „Moje zgłoszenia”. Aby ponowić niewysłany szkic, zamknij okno, wróć do weryfikacji i zatwierdź ponownie.
+4. Aplikacja klika „Zgłoś” raz, po uzupełnieniu formularza i potwierdzeniu załączników. Jeśli Chrome pokaże dodatkową weryfikację lub wynik jest niepewny, sprawdź okno i „Moje zgłoszenia” przed ponowieniem.
 
 ## GPS i podpowiedzi zatok
 
@@ -78,7 +78,7 @@ Panel nasłuchuje tylko na 127.0.0.1:8876, baza na 127.0.0.1:55432. Panel nie ma
 
 Szczegóły techniczne i reguły rozwoju znajdują się w [CONTEXT.md](CONTEXT.md) i [AGENTS.md](AGENTS.md).
 
-Po ręcznym wysłaniu zostaw okno Chrome otwarte. Co 30 sekund aplikacja
+Po uruchomieniu wysyłki zostaw okno Chrome otwarte. Co 30 sekund aplikacja
 sprawdza listę zgłoszeń GCK. Wymaga nowego numeru zgłoszenia oraz zgodnego
 numeru rejestracyjnego w szczegółach. Po potwierdzeniu przenosi wszystkie
 zdjęcia tej sprawy z albumu źródłowego do albumu

@@ -241,19 +241,23 @@ def attach(page, files):
     except PlaywrightTimeoutError:
         raise AttachmentError("Załączniki · nie udało się wybrać plików") from None
     try:
-        outcome = page.wait_for_function("""n => {
+        outcome = page.wait_for_function("""names => {
             const visible = element => element.getClientRects().length > 0;
             const errors = document.querySelectorAll('.dz-error, .file-error-message');
             if ([...errors].some(visible)) return 'rejected';
-            const previews = [...document.querySelectorAll('.dz-preview')].filter(visible);
-            if (previews.length) {
-                if (previews.length === n && previews.every(e => e.classList.contains('dz-success')))
-                    return 'accepted';
-                return false;
-            }
-            return [...document.querySelectorAll('input[type=file]')].some(e => e.files.length === n)
-                ? 'selected' : false;
-        }""", arg=len(files), timeout=60000).json_value()
+            // The preview links can appear before the portal finishes uploading.
+            const completed = [...document.querySelectorAll('form *')].some(node =>
+                node.textContent.trim() === 'Wgrywanie ukończone' && visible(node));
+            if (!completed) return false;
+            const links = [...document.querySelectorAll('a[href^="blob:"]')].filter(visible);
+            const linked = name => links.some(link => {
+                const labels = [link.textContent, link.getAttribute('aria-label'), link.title,
+                    ...Array.from(link.querySelectorAll('img[alt]'), img => img.alt)];
+                return labels.some(label => [name, 'Załącznik ' + name].includes(label?.trim()));
+            });
+            if (names.every(linked)) return 'accepted';
+            return false;
+        }""", arg=[Path(file).name for file in files], timeout=100000).json_value()
     except PlaywrightTimeoutError:
         raise AttachmentError("Załączniki · portal nie potwierdził wszystkich zdjęć") from None
     if outcome == "rejected":
@@ -286,7 +290,14 @@ def main():
             stage = "załączniki"
             attach(page, row["files"])
             Path(sys.argv[1], "ready").touch()
-            # Read account history in a separate tab. Never submit the draft here.
+            # Once submission is attempted, leave the case in DRAFT until verified.
+            # Do not retry the click if its outcome is uncertain.
+            try:
+                gck.check_page(page, FORM)
+                page.get_by_role("button", name="Zgłoś", exact=True).click(timeout=10000)
+            except Exception:
+                print("GCK: nie udało się potwierdzić kliknięcia Zgłoś; sprawdź Chrome", file=sys.stderr)
+            # Read account history in a separate tab to confirm acceptance.
             while not page.is_closed():
                 try:
                     page.wait_for_event("close", timeout=30000)

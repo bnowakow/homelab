@@ -58,6 +58,8 @@ class PortalTest(unittest.TestCase):
         page.wait_for_function.return_value.json_value.return_value = "accepted"
         attach(page, ["photo.jpg"])
         page.get_by_role.assert_called_once_with("button", name="wybierz", exact=True)
+        self.assertEqual(page.wait_for_function.call_args.kwargs["arg"], ["photo.jpg"])
+        self.assertEqual(page.wait_for_function.call_args.kwargs["timeout"], 100000)
         chooser = page.expect_file_chooser.return_value.__enter__.return_value
         chooser.value.set_files.assert_called_once_with(["photo.jpg"], timeout=15000)
         page.wait_for_function.return_value.json_value.return_value = "rejected"

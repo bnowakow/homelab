@@ -1,6 +1,6 @@
 function queueStatus(row, active) {
     switch (row.state) {
-        case 'DRAFT': return 'Szkic w Chrome · sprawdź i potwierdź wysłanie'
+        case 'DRAFT': return 'Formularz w Chrome · oczekuje na potwierdzenie GCK'
         case 'OPENING': return 'Przygotowywanie szkicu w Chrome'
         case 'ERROR': return 'Błąd przygotowania'+(row.failureStage ? ' · '+row.failureStage : '')+' · otwórz sprawę, aby ponowić'
         case 'REVIEW': return 'Do weryfikacji'

@@ -282,7 +282,7 @@ async function show() {
                     caseHeading().setAttribute('role','status')
                     renderOverview(rows)
                     add(box,'p',body.brand+' · '+body.plate+' · Zatoka '+body.bay+' · Opacka '+body.building)
-                    add(box,'p','Sprawa jest w kolejce. Wysłanie wymaga ręcznego potwierdzenia w GCK.')
+                    add(box,'p','Sprawa jest w kolejce. Po wgraniu zdjęć aplikacja kliknie „Zgłoś” i sprawdzi wynik w GCK.')
                     add(box,'a','Sprawdź pozycję w kolejce').href = '/kolejka.html#sprawa-'+row.id
                     footer.replaceChildren()
                     box.append(footer)
