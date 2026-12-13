@@ -123,10 +123,23 @@ async function show() {
         box.id = 'sprawa-'+row.id
         add(box,'h2','#'+row.id+' · '+states[row.state])
         if (row.state === 'ERROR') {
-            const message = row.failureStage
-                ? 'GCK · etap: '+row.failureStage+'.'
-                : 'Nie udało się przygotować formularza GCK.'
-            add(box,'p',message+' Kliknij „Ponów przygotowanie”, aby spróbować w następnym cyklu.')
+            const reason = row.failureStage
+            const history = ['czas ostatniego zgłoszenia','Brak zgłoszeń do sprawdzenia',
+                'Nieczytelna data w historii GCK','Historia GCK nie jest posortowana od najnowszych']
+            if (history.includes(reason)) {
+                add(box,'p','GCK nie pozwoliło potwierdzić, kiedy wysłano ostatnie zgłoszenie. Szkic zatrzymano, żeby zachować limit 65 minut.')
+                if (reason !== history[0]) add(box,'p',reason+'.')
+                add(box,'p','Otwórz „Moje zgłoszenia” w GCK. Napisz, czy widzisz listę i w jakim formacie jest data pierwszego wpisu. Jeśli lista jest pusta, napisz „lista pusta”. Wystarczy sama data, bez danych zgłoszenia.')
+                const historyLink = add(box,'a','Otwórz Moje zgłoszenia w GCK')
+                historyLink.href = 'https://zglos.gdansk.pl/mcity/incidents/list/user'
+                historyLink.target = '_blank'
+                historyLink.rel = 'noopener noreferrer'
+            } else if (reason === 'logowanie') {
+                add(box,'p','Nie udało się zalogować do GCK. Sprawdź, czy możesz zalogować się samodzielnie w Chrome. Jeśli GCK pokazuje dodatkowy krok logowania, podaj jego nazwę. Nie podawaj hasła.')
+            } else {
+                add(box,'p',reason ? 'Przygotowanie zatrzymało się na etapie „'+reason+'”.' : 'Nie udało się przygotować formularza GCK.')
+                add(box,'p','Kliknij „Ponów przygotowanie”. Jeśli błąd wróci, podaj komunikat z tej karty i informację, czy formularz otworzył się w Chrome.')
+            }
         }
         const review = row.state === 'REVIEW'
         const grid = review ? add(box,'div') : box

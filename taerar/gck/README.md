@@ -85,3 +85,25 @@ zdjęcia tej sprawy z albumu źródłowego do albumu
 „Parkownie Harmonia ORO AWF” i je ukrywa. macOS wymaga pełnego dostępu do
 Zdjęć. Ukryte zdjęcia można znaleźć w albumie „Ukryte”. Ręczne oznaczenie
 sprawy jako zgłoszonej samo nie uruchamia przenoszenia.
+
+### Jenkins po pushu
+
+Jenkins działa w k3s. Konfiguracja serwera jest w `rancher/fleet/apps/jenkins`,
+a zadania są przechowywane przez Jenkinsa. Skrypt pobiera ustawienia zadania
+`cozadzban.pl`, zachowuje mechanizm skanowania gałęzi i ustawia osobne
+zadanie `gck` dla repozytorium homelab z plikiem `taerar/gck/Jenkinsfile`.
+
+Z hosta z dostępem do Jenkinsa przez Tailscale uruchom w katalogu GCK:
+
+```sh
+export JENKINS_API_TOKEN_FILE=/ścieżka/do/pliku-z-tokenem
+python3 ci/configure-jenkins.py
+python3 ci/configure-jenkins.py --apply
+```
+
+Domyślne konto to `sup`. Można je zmienić przez `JENKINS_API_USER`.
+Jeśli klonowanie homelab wymaga autoryzacji, podaj identyfikator istniejącego
+poświadczenia odczytu przez `GCK_GIT_CREDENTIALS_ID`. Testy używają
+`.env.sample`, więc poświadczenia GCK i Docker Hub nie są potrzebne.
+Po pushu sprawdź skan i pierwszy build pod adresem
+https://jenkins.rancher.tailscale.bnowakowski.pl/job/gck/.

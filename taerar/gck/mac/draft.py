@@ -34,9 +34,15 @@ def login(page):
     gck.open_report_list(page)
 
 
+class HistoryError(ValueError):
+    pass
+
+
 def cooldown_active(dates, minutes, now):
-    if minutes <= 0 or not dates:
-        raise ValueError("Invalid GCK interval or history")
+    if minutes <= 0:
+        raise HistoryError("Nieprawidłowy limit GCK")
+    if not dates:
+        raise HistoryError("Brak zgłoszeń do sprawdzenia")
     timestamps = []
     for value in dates:
         text = " ".join(value.split())
@@ -44,7 +50,10 @@ def cooldown_active(dates, minutes, now):
             parsed = datetime.fromisoformat(text)
         except ValueError:
             fmt = "%d.%m.%Y %H:%M:%S" if len(text) == 19 else "%d.%m.%Y %H:%M"
-            parsed = datetime.strptime(text, fmt)
+            try:
+                parsed = datetime.strptime(text, fmt)
+            except ValueError:
+                raise HistoryError("Nieczytelna data w historii GCK") from None
         if parsed.tzinfo is None:
             # Use the later occurrence of an ambiguous local time in autumn.
             parsed = parsed.replace(tzinfo=ZoneInfo("Europe/Warsaw"), fold=1)
@@ -52,10 +61,10 @@ def cooldown_active(dates, minutes, now):
             # The list hides seconds. Wait until the entire displayed minute has elapsed.
             parsed = parsed.replace(second=59, microsecond=999999)
         elif len(text) < 19:
-            raise ValueError("Missing GCK submission time")
+            raise HistoryError("Nieczytelna data w historii GCK")
         timestamps.append(parsed.astimezone(timezone.utc))
     if timestamps != sorted(timestamps, reverse=True):
-        raise ValueError("Expected newest GCK reports first")
+        raise HistoryError("Historia GCK nie jest posortowana od najnowszych")
     return now < timestamps[0] + timedelta(minutes=minutes)
 
 
@@ -63,7 +72,10 @@ def recent_report(page, minutes):
     gck.check_page(page, "/mcity/incidents/list/user")
     grid = page.locator(gck.REPORT_GRID)
     rows = grid.locator(gck.REPORT_ROWS).filter(has=page.locator(gck.DETAILS_LINK))
-    rows.first.wait_for(state="attached")
+    try:
+        rows.first.wait_for(state="attached", timeout=10000)
+    except PlaywrightTimeoutError:
+        raise HistoryError("Brak zgłoszeń do sprawdzenia") from None
     dates = [gck.read_list_fields(row)["Data zgłoszenia"] for row in rows.all()]
     return cooldown_active(dates, minutes, datetime.now(timezone.utc))
 
@@ -228,7 +240,9 @@ def main():
                     history.close()
             if not page.is_closed():
                 page.wait_for_event("close", timeout=0)
-    except Exception:
+    except Exception as error:
+        if isinstance(error, HistoryError):
+            stage = str(error)
         if sys.argv[1] != "--login" and Path(sys.argv[1], "ready").exists():
             return
         if sys.argv[1] != "--login":
