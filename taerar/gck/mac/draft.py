@@ -157,11 +157,20 @@ def choose_street(page, street):
             "input.select2-input:visible, input.select2-search__field:visible, input[type=search]:visible"
         ).first
         search.fill("", timeout=10000)
-        search.press_sequentially(street, delay=80)
+        search.fill(street, timeout=10000)
         detail = "wynik wyszukiwania"
         name = re.compile(r"^\s*(?:ul\.\s*)?" + re.escape(street) + r"\s*$", re.I)
         options = page.locator("[role=option]:visible, .select2-result-selectable:visible").filter(has_text=name)
-        options.first.click(timeout=15000)
+        selected = box.get_by_text(name, exact=False).filter(visible=True)
+        selected.or_(options).first.wait_for(state="visible", timeout=15000)
+        if not selected.count():
+            try:
+                options.first.click(timeout=3000)
+            except PlaywrightTimeoutError:
+                # A sole result can be selected while the click is waiting.
+                if not selected.count():
+                    raise
+        selected.first.wait_for(state="visible", timeout=5000)
     except Exception:
         raise FormFieldError("Ulica w GCK · nie udało się: " + detail) from None
 

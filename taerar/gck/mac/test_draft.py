@@ -10,12 +10,22 @@ class PortalTest(unittest.TestCase):
         search = page.locator.return_value.first
         option = page.locator.return_value.filter.return_value.first
         steps = Mock()
-        steps.attach_mock(search.press_sequentially, "type")
+        steps.attach_mock(search.fill, "type")
+        selected = page.get_by_text.return_value.locator.return_value.locator.return_value.first.get_by_text.return_value.filter.return_value
+        selected.count.return_value = 0
         steps.attach_mock(option.click, "select")
         choose_street(page, "Opacka")
-        self.assertEqual([call[0] for call in steps.mock_calls], ["type", "select"])
-        search.press_sequentially.assert_called_once_with("Opacka", delay=80)
+        self.assertEqual([call[0] for call in steps.mock_calls], ["type", "type", "select"])
+        search.fill.assert_called_with("Opacka", timeout=10000)
         self.assertTrue(page.locator.return_value.filter.call_args.kwargs["has_text"].fullmatch("ul. Opacka"))
+
+    def test_street_already_selected_automatically(self):
+        page = Mock()
+        selected = page.get_by_text.return_value.locator.return_value.locator.return_value.first.get_by_text.return_value.filter.return_value
+        selected.count.return_value = 1
+        choose_street(page, "Opacka")
+        page.locator.return_value.filter.return_value.first.click.assert_not_called()
+        selected.first.wait_for.assert_called_once_with(state="visible", timeout=5000)
 
     def test_login_uses_shared_verification(self):
         page = Mock()
