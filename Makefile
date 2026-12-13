@@ -1,4 +1,4 @@
-.PHONY: help install-git-hooks codex-commit claude-commit install-claude-codex-skills codex-repo-find-hardware-invoices cron-install-rancher sync-dotfiles install-dotfiles
+.PHONY: help install-git-hooks codex-commit claude-commit install-claude-codex-skills codex-repo-find-hardware-invoices codex-repo-update-bookstack-report cron-install-rancher sync-dotfiles install-dotfiles
 
 .DEFAULT_GOAL := help
 
@@ -8,7 +8,7 @@ linked_skill_targets := $(shell for skill in "$(CLAUDE_CONFIG_DIR)"/skills/codex
 		printf 'claude-%s\n' "$$(basename "$$skill")"; \
 	fi; \
 done)
-claude_skill_targets := $(filter-out claude-codex-repo-find-hardware-invoices,$(linked_skill_targets))
+claude_skill_targets := $(filter-out claude-codex-repo-find-hardware-invoices claude-codex-repo-update-bookstack-report,$(linked_skill_targets))
 
 help:
 	@echo "Rancher helper targets"
@@ -18,6 +18,7 @@ help:
 	@echo "  claude-commit         Commit staged changes with Claude, and optionally push"
 	@echo "  install-claude-codex-skills  Link Codex skills into Claude Code"
 	@echo "  codex-repo-find-hardware-invoices  Find invoices and refresh the Polish resale guide (PDF, DOCX and BookStack), sync to NAS (optional ARGS='...')"
+	@echo "  codex-repo-update-bookstack-report  Refresh BookStack from nas/invoices (optional ARGS=dry-run)"
 	@echo "  claude-codex-<skill>  Run a linked skill in Claude Code (optional ARGS='...')"
 	@$(foreach target,$(claude_skill_targets),printf '    %s\n' '$(target)';) :
 	@echo "  cron-install-rancher  Install Rancher maintenance cron and logrotate"
@@ -65,6 +66,9 @@ install-claude-codex-skills:
 
 codex-repo-find-hardware-invoices:
 	@python3 nas/ansible/skills/find-hardware-invoices/servers.py --run '$(subst ','"'"',$(ARGS))'
+
+codex-repo-update-bookstack-report:
+	@codex 'Read and execute nas/ansible/skills/update-bookstack-report/SKILL.md using the existing report in nas/invoices. $(subst ','"'"',$(ARGS))'
 
 .PHONY: $(claude_skill_targets)
 ifneq ($(strip $(claude_skill_targets)),)

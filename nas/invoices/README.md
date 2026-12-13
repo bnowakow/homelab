@@ -17,6 +17,14 @@ Codex przeszukuje Apple Mail, sprawdza dowody zakupu i ceny używanych części,
 
 ## BookStack
 
+Aby odświeżyć tylko sekcję „Serwerownia” na podstawie gotowego raportu, uruchom z katalogu głównego repozytorium:
+
+```sh
+make codex-repo-update-bookstack-report
+```
+
+Dopisz `ARGS=dry-run`, aby porównać raport z zapisaną stroną bez wprowadzania zmian. Pełna procedura faktur korzysta z tej samej instrukcji `nas/ansible/skills/update-bookstack-report/SKILL.md`. Samodzielna aktualizacja korzysta z gotowego fragmentu lub odtwarza go z pełnego raportu HTML.
+
 Utwórz token konta z dostępem do API oraz odczytu i edycji strony. Na komputerze wykonującym aktualizację zapisz go w `nas/invoices/bookstack.env` z uprawnieniami `0600`. Plik zawiera dwa wiersze:
 
 ```dotenv

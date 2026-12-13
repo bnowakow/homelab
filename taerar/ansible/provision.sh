@@ -4,15 +4,18 @@
 set -euo pipefail
 
 auto_approve=false
+claude_login=false
 for argument in "$@"; do
   case "$argument" in
     --automatically-approve) auto_approve=true ;;
+    --claude-login) claude_login=true ;;
     --help|-h)
-      echo "Usage: $0 [--automatically-approve]"
+      echo "Usage: $0 [--automatically-approve] [--claude-login]"
       echo 'Without --automatically-approve, installation confirmations remain interactive.'
+      echo 'Use --claude-login to enable Claude desktop and CLI sign-in for this run.'
       exit 0
       ;;
-    *) echo "Usage: $0 [--automatically-approve]" >&2; exit 2 ;;
+    *) echo "Usage: $0 [--automatically-approve] [--claude-login]" >&2; exit 2 ;;
   esac
 done
 
@@ -270,7 +273,7 @@ ansible-playbook -i localhost, -c local \
 playbook_status=0
 ansible-playbook -i localhost, -c local \
   "$repo_dir/taerar/ansible/provision_playbook.yml" \
-  --extra-vars "{\"provision_auto_approve\": $auto_approve, \"via_provision_prompt\": true, \"provision_env\": \"$provision_env\", \"provision_location\": \"$provision_location\", \"nas_domain\": \"$nas_domain\"}" \
+  --extra-vars "{\"provision_auto_approve\": $auto_approve, \"provision_claude_login\": $claude_login, \"via_provision_prompt\": true, \"provision_env\": \"$provision_env\", \"provision_location\": \"$provision_location\", \"nas_domain\": \"$nas_domain\"}" \
   || playbook_status=$?
 
 # The Dock was restarted when its settings were restored, before Dropbox synced its folders,

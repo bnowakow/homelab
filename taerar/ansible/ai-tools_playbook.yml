@@ -1,4 +1,4 @@
-- name: Install Claude and Codex desktop apps and CLIs, then sign in to each
+- name: Install Claude and Codex desktop apps and CLIs, then handle optional sign-ins
   hosts: localhost
   connection: local
   gather_facts: false
@@ -119,6 +119,7 @@
 
     - name: Sign in to each tool, one by one
       ansible.builtin.include_tasks: tasks/ai-tool-signin.yml
+      when: ai_tool.id not in ['claude_desktop', 'claude_cli'] or (provision_claude_login | default(false) | bool)
       loop: "{{ ai_tools }}"
       loop_control:
         loop_var: ai_tool

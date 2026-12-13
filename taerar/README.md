@@ -26,7 +26,8 @@ clones this repository into `~/code/homelab` over HTTPS if missing, and installs
 Homebrew and Ansible if needed, then uses Ansible to install 1Password for Mac and
 1Password for Safari, then run `make install-dotfiles` through Ansible to copy
 dotfiles into `~/`. It then installs the Claude and Codex desktop apps (and
-their CLIs when missing) and signs in to each one at a time, then installs the Dia browser. It installs Prezto and Powerlevel10k using the shared Linux/macOS
+their CLIs when missing). Claude sign-in is opt-in with `--claude-login`.
+After Codex sign-in, provisioning installs the Dia browser. It installs Prezto and Powerlevel10k using the shared Linux/macOS
 role, then installs GitHub CLI, opens browser login, switches
 origin to SSH, and installs missing tools used by the root Makefile targets.
 Ansible then guides Finder connection to the NAS Time Machine share and computer/

@@ -243,8 +243,7 @@ undo. Older snapshots are handled when restoring this shared file.
 Standalone `make install-dotfiles` retains its usual `~/.homelab-dotfiles-backup.*`
 backups and does not participate in provisioning rollback.
 
-Next, `ai-tools_playbook.yml` installs the Claude and Codex tools and signs in
-to each, one at a time. It runs right after dotfiles (which must directly
+Next, `ai-tools_playbook.yml` installs the Claude and Codex tools. It runs right after dotfiles (which must directly
 follow 1Password), so 1Password and its SSH setup are already done.
 
 1. **Desktop apps:** the Homebrew casks `claude` (Claude) and `codex-app`
@@ -258,8 +257,10 @@ follow 1Password), so 1Password and its SSH setup are already done.
    a Codex CLI bundled in the new app is used instead). Claude Desktop's bundled
    Claude Code lives under `~/Library/Application Support/Claude` and is not on
    `PATH`, so it does not count.
-3. **Sign-in, in this order:** Claude desktop, Claude CLI, Codex desktop,
-   Codex CLI. Each tool is checked **first**, live on every run, and nothing is
+3. **Sign-in** skips Claude desktop and Claude Code CLI by default, even with
+   `--automatically-approve`. Run `./provision.sh --claude-login` to include
+   both before Codex desktop and Codex CLI. Each enabled tool is checked
+   **first**, live on every run, and nothing is
    asked or opened when it is already signed in:
    - Claude CLI: `claude auth status`; Codex CLI: `codex login status`.
    - Claude desktop: whether its `config.json` in
