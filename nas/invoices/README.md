@@ -35,3 +35,7 @@ bash nas/ansible/skills/find-hardware-invoices/upload-invoices.sh
 ```
 
 Wymagane są rsync po obu stronach, działające logowanie kluczem SSH, zweryfikowany klucz hosta i kopia repozytorium w `~/code/homelab` na NAS. Pliki trafiają do `~/code/homelab/nas/invoices/` konta `sup` na `nas.localdomain.bnowakowski.pl`. Transfer aktualizuje zgodne ścieżki i zachowuje pliki występujące wyłącznie na serwerze. Pomija pliki środowiskowe, kopie strony i stan API, README oraz pliki tymczasowe. Drugi przebieg sprawdza sumy kontrolne. W razie błędu sprawdź log i dostęp SSH.
+
+## Otwieranie dokumentów z BookStack
+
+W sekcji „Serwerownia” pod tytułem raportu znajduje się adres dokumentów zakupu. Na Macu połącz się z Tailscale, otwórz Finder, naciśnij ⌘K i wklej adres widoczny na stronie. Jeśli przeglądarka blokuje link SMB, użyj jego tekstu.
