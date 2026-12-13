@@ -1,4 +1,4 @@
-.PHONY: help install-git-hooks codex-commit claude-commit cron-install-rancher sync-dotfiles install-dotfiles
+.PHONY: help install-git-hooks codex-commit claude-commit install-claude-codex-skills cron-install-rancher sync-dotfiles install-dotfiles
 
 .DEFAULT_GOAL := help
 
@@ -8,6 +8,7 @@ help:
 	@echo "  install-git-hooks  Configure repository git hooks"
 	@echo "  codex-commit          Commit staged changes with Codex, and optionally push"
 	@echo "  claude-commit         Commit staged changes with Claude, and optionally push"
+	@echo "  install-claude-codex-skills  Link Codex skills into Claude Code"
 	@echo "  cron-install-rancher  Install Rancher maintenance cron and logrotate"
 	@echo "  sync-dotfiles         Copy this host's dotfiles from ~ into the repo and stage them"
 	@echo "  install-dotfiles      Copy repo dotfiles into ~, backing up existing files"
@@ -47,6 +48,9 @@ codex-commit:
 # Same flow as codex-commit, with Claude Code writing the message and resolving pull conflicts.
 claude-commit:
 	utilities/claude-commit.sh
+
+install-claude-codex-skills:
+	python3 utilities/install-codex-skills-for-claude.py
 
 cron-install-rancher:
 	rancher/install-cron-rancher.sh
