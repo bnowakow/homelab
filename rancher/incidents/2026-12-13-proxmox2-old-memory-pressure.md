@@ -156,5 +156,36 @@ SSH host-key checking. These environment restrictions are not evidence of a
 k3s failure.
 
 Next investigator: append the cause, evidence paths, any authorized actions
-and their exact timestamps, and post-action verification here. No remediation
-has been performed or claimed by this handoff. No commit or push was made.
+and their exact timestamps, and post-action verification here. No commit or
+push was made.
+
+## Authorized VM-601 action and monitoring — 2026-12-13
+
+At approximately 20:27 CET, the owner stopped VM 601 (`transmission`) on
+proxmox2-old and began migrating it to another node. This was an authorized
+host-VM action, not a PVC migration. No Kubernetes workloads, PVCs, Longhorn
+settings, k3s services or configuration were changed by the investigator.
+
+Read-only monitoring recorded:
+
+- 20:27:40 CET: VM 601 still reported `running`; proxmox2-old had about 5.7
+  GiB available memory. Short-term memory PSI was already improving
+  (`some avg10=0`, `full avg10=0`), but recent OOM events included Fleet and
+  Longhorn processes.
+- 20:27:52–20:28:10 CET: VM 601 remained `running`; available memory was
+  approximately 5.8 GiB and then 5.7 GiB. VM 601 was not present on
+  proxmox3 during these checks.
+- 20:28:29 CET: VM 601 reported `stopped` on proxmox2-old. Available memory
+  increased to approximately 13.4 GiB; memory PSI remained at zero over the
+  latest 10 seconds (`some=0`, `full=0`).
+- 20:28:48 CET: VM 601 remained stopped; available memory was approximately
+  13.4 GiB. VM 601 was still not visible on proxmox3 during the final poll, so
+  destination placement and migration completion were not confirmed here.
+
+The immediate host memory pressure improved substantially after VM 601 was
+stopped. This is a strong mitigation signal, but not proof that VM 601 alone
+caused the incident: the host had concurrent k3s, Longhorn, application and
+Java/build memory demand, and had already recorded repeated global OOM kills.
+After migration, verify the VM on its destination and separately recheck k3s,
+etcd latency, Longhorn manager/engine health, node events and application
+probes. Do not treat `Ready` alone as sufficient recovery evidence.
