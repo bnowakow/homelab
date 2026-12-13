@@ -39,6 +39,11 @@ class PortalTest(unittest.TestCase):
         self.assertTrue(cooldown_active(dates, 65, now.replace(minute=4, second=59)))
         self.assertTrue(cooldown_active(dates, 90, now))
 
+    def test_portal_date_with_comma_preserves_full_minute(self):
+        dates = ["04.12.2026, 20:58 "]
+        self.assertTrue(cooldown_active(dates, 65, datetime(2026,12,4,21,3,59,tzinfo=timezone.utc)))
+        self.assertFalse(cooldown_active(dates, 65, datetime(2026,12,4,21,4,tzinfo=timezone.utc)))
+
     def test_hidden_seconds_and_invalid_dates(self):
         now = datetime(2026, 12, 13, 22, 5, tzinfo=timezone.utc)
         self.assertTrue(cooldown_active(["2026-12-13 22:00"], 65, now))

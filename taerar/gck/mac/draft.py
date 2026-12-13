@@ -45,7 +45,8 @@ def cooldown_active(dates, minutes, now):
         raise HistoryError("Brak zgłoszeń do sprawdzenia")
     timestamps = []
     for value in dates:
-        text = " ".join(value.split())
+        # The portal puts a comma between the date and time.
+        text = " ".join(value.split()).replace(", ", " ", 1)
         try:
             parsed = datetime.fromisoformat(text)
         except ValueError:
