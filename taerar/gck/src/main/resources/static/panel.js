@@ -122,6 +122,7 @@ async function show() {
     for (const row of rows) {
         const box = add(cases,'article')
         box.id = 'sprawa-'+row.id
+        box.dataset.state = row.state
         function caseHeading() {
             const heading = add(box,'div')
             heading.className = 'case-heading'
@@ -277,6 +278,7 @@ async function show() {
                     row.revision++
                     box.replaceChildren()
                     row.state = 'READY'
+                    box.dataset.state = row.state
                     caseHeading().setAttribute('role','status')
                     renderOverview(rows)
                     add(box,'p',body.brand+' · '+body.plate+' · Zatoka '+body.bay+' · Opacka '+body.building)
@@ -302,6 +304,7 @@ async function show() {
         if (row.state === 'DRAFT') button('Oznacz jako zgłoszone','SENT','Czy GCK potwierdziło przyjęcie zgłoszenia?')
         if (['ERROR','READY','DRAFT'].includes(row.state)) button('Wróć do weryfikacji','REVIEW','Upewnij się, że nie wysłano zgłoszenia. Zamknij poprzedni szkic.')
     }
+    applyStatusFilter()
     document.getElementById(location.hash.slice(1))?.scrollIntoView()
 }
 show().catch(()=>cases.textContent='Błąd odczytu kolejki. Odśwież stronę.')

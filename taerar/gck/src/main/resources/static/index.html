@@ -22,32 +22,32 @@
     <h1>Przegląd spraw</h1>
     <section aria-labelledby="overview-title">
         <h2 id="overview-title" class="overview-title">Statusy spraw</h2>
-        <dl class="overview" aria-label="Statusy spraw">
-            <div data-group="review">
-                <dt>Do weryfikacji</dt>
-                <dd><span id="count-review">—</span>
+        <div class="overview" role="group" aria-label="Filtruj według kafla">
+            <button type="button" aria-pressed="false" data-group="review">
+                <span class="metric-label">Do weryfikacji</span>
+                <span class="metric-value"><span id="count-review">—</span>
                     <span class="metric-track" aria-hidden="true"><span></span></span>
-                </dd>
-            </div>
-            <div data-group="ready">
-                <dt>Gotowe do przygotowania</dt>
-                <dd><span id="count-ready">—</span>
+                </span>
+            </button>
+            <button type="button" aria-pressed="false" data-group="ready">
+                <span class="metric-label">Gotowe do przygotowania</span>
+                <span class="metric-value"><span id="count-ready">—</span>
                     <span class="metric-track" aria-hidden="true"><span></span></span>
-                </dd>
-            </div>
-            <div data-group="chrome">
-                <dt>Przygotowywane lub otwarte w Chrome</dt>
-                <dd><span id="count-chrome">—</span>
+                </span>
+            </button>
+            <button type="button" aria-pressed="false" data-group="chrome">
+                <span class="metric-label">Przygotowywane lub otwarte w Chrome</span>
+                <span class="metric-value"><span id="count-chrome">—</span>
                     <span class="metric-track" aria-hidden="true"><span></span></span>
-                </dd>
-            </div>
-            <div data-group="error">
-                <dt>Błędy przygotowania</dt>
-                <dd><span id="count-error">—</span>
+                </span>
+            </button>
+            <button type="button" aria-pressed="false" data-group="error">
+                <span class="metric-label">Błędy przygotowania</span>
+                <span class="metric-value"><span id="count-error">—</span>
                     <span class="metric-track" aria-hidden="true"><span></span></span>
-                </dd>
-            </div>
-        </dl>
+                </span>
+            </button>
+        </div>
     </section>
     <section class="cycle-controls" aria-labelledby="schedule-title">
         <h2 id="schedule-title">Harmonogram</h2>
@@ -63,6 +63,18 @@
     </section>
     <section aria-labelledby="cases-title">
         <h2 id="cases-title">Aktywne sprawy</h2>
+        <label class="status-filter">Filtruj po statusie
+            <select id="status-filter">
+                <option value="">Wszystkie statusy</option>
+                <option value="REVIEW">Do weryfikacji</option>
+                <option value="READY">Gotowe do przygotowania</option>
+                <option value="chrome">Przygotowywane lub otwarte w Chrome</option>
+                <option value="OPENING">Przygotowywane</option>
+                <option value="DRAFT">Szkic w Chrome</option>
+                <option value="ERROR">Błędy przygotowania</option>
+            </select>
+        </label>
+        <p id="filter-empty" role="status" hidden>Brak spraw o wybranym statusie.</p>
         <div id="cases">Wczytuję sprawy…</div>
     </section>
 </main>

@@ -182,10 +182,11 @@ input[aria-invalid=true],.bay-picker select[aria-invalid=true]{
     gap:1rem;
     margin:0 0 1.5rem;
 }
-.overview > div{
+.overview > button{
     position:relative;
     display:grid;
     grid-template-rows:auto 1fr;
+    text-align:left;
     gap:.25rem;
     min-width:0;
     padding:1rem 1.15rem 1.75rem;
@@ -193,8 +194,8 @@ input[aria-invalid=true],.bay-picker select[aria-invalid=true]{
     border:1px solid var(--border);
     border-radius:var(--radius);
 }
-.overview dt{grid-row:2;color:var(--metric);font-weight:600;font-size:.9rem}
-.overview dd{
+.overview .metric-label{grid-row:2;color:var(--metric);font-weight:600;font-size:.9rem}
+.overview .metric-value{
     grid-row:1;
     margin:0;
     font-size:clamp(1.55rem,3vw,2.15rem);
@@ -307,7 +308,7 @@ article footer{padding-top:.85rem;margin-bottom:0;border-top:1px solid var(--bor
 article:target{border-color:var(--accent)}
 @media(max-width:700px){
     .overview{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
-    .overview > div{padding:.8rem .8rem 1.55rem}
+    .overview > button{padding:.8rem .8rem 1.55rem}
     .metric-track{inset-inline:.8rem}
     .cycle-controls{grid-template-columns:minmax(0,1fr);row-gap:.75rem}
     .cycle-controls h2{margin:0}
@@ -326,3 +327,9 @@ article:target{border-color:var(--accent)}
     .cycle-action button{width:100%}
     .fields label{min-width:min(180px,100%)}
 }
+
+.overview > button:hover,.overview > button[aria-pressed=true]{border-color:var(--accent)}
+.overview > button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--accent)}
+.status-filter{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem}
+.status-filter select{width:auto;max-width:100%}
+#cases > [hidden],#queue > [hidden]{display:none}
