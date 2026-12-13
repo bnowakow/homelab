@@ -1,8 +1,10 @@
-# Faktura za RAM ECC i inwentarz sprzętu NAS-a
+# Zakupy i identyfikacja sprzętu NAS-a
+
+Zbiorczy [inwentarz serwerów do sprzedaży](server-hardware-inventory-for-selling.md) jest tworzony przez playbook i skrypt w `ansible/`. Ten dokument zachowuje szczegóły identyfikacji NAS-a oraz tropy dotyczące faktur. [Instrukcja wyszukiwania faktur w Apple Mail](ansible/skills/find-hardware-invoices/SKILL.md) zapisuje prywatne kopie wyłącznie w ignorowanym przez Git katalogu `nas/invoices/`.
 
 ## Dotychczasowe wyszukiwanie
 
-13 grudnia 2026 r. przeszukano wszystkie skrzynki dostępne w Apple Mail. Nie znaleziono faktury ani potwierdzenia zakupu odpowiadającego pamięci w NAS-ie. Sprawdzono m.in. ECC, RDIMM, UDIMM, DDR4, pojemności 128 GB i 32 GB, zapis 4x32 oraz połączenia ECC z „faktura” i „zamówienie”. Pojawiło się potwierdzenie zakupu procesora Ryzen 5 PRO 4650G i wiadomości o innych komputerach. Producent, konfiguracja modułów i numery części pozostają do ustalenia.
+13 grudnia 2026 r. przeszukano wszystkie skrzynki dostępne w Apple Mail. Nie znaleziono faktury ani potwierdzenia zakupu odpowiadającego pamięci w NAS-ie. Sprawdzono m.in. ECC, RDIMM, UDIMM, DDR4, pojemności 128 GB i 32 GB, zapis 4x32 oraz połączenia ECC z „faktura” i „zamówienie”. Pojawiło się potwierdzenie zakupu procesora Ryzen 5 PRO 4650G i wiadomości o innych komputerach. Producent, konfiguracja modułów i numery części zostały później odczytane z SPD poniżej, lecz faktura nadal nie jest ustalona.
 
 ## Odczyt sprzętu z fizycznego NAS-a
 

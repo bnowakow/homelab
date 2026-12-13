@@ -1,0 +1,20 @@
+- name: Collect read-only hardware details for resale
+  hosts: all
+  gather_facts: false
+  become: "{{ hardware_inventory_become | default(true) | bool }}"
+  tasks:
+    - name: Collect hardware without serial numbers or network identifiers
+      ansible.builtin.script:
+        cmd: files/collect-server-hardware-for-selling.py
+        executable: /usr/bin/python3
+      register: hardware_inventory_result
+      changed_when: false
+      check_mode: false
+
+    - name: Save this host's inventory on the controller
+      ansible.builtin.copy:
+        content: "{{ hardware_inventory_result.stdout }}"
+        dest: "{{ hardware_inventory_output_dir }}/{{ inventory_hostname | regex_replace('[^A-Za-z0-9_.-]', '_') }}.json"
+        mode: '0600'
+      delegate_to: localhost
+      become: false
