@@ -45,6 +45,14 @@ Keep invoice data, personal details, serial numbers and network identifiers out 
 
 Stage and render both files. Inspect the pages, check DOCX editability and links, verify totals and compare server coverage against the inventory in both versions. Replace the previous pair only after both pass. Restore the prior pair if either replacement fails. Report any missing or failed format explicitly and return both local paths and coverage on success. Do not publish listings or send the report.
 
+## BookStack editor copies
+
+On every report run, also generate `nas/invoices/sprzedaz-serwerow.html` for rich-text copy and paste. Use self-contained UTF-8 HTML with native headings, paragraphs, tables and clickable source links. Include no scripts or remote assets. Compare text, table counts and links with the DOCX.
+
+Render each final PDF page at 144 dpi as a separate RGB PNG in `nas/invoices/bookstack-png/`, numbered `serwery-01.png` onwards for dragging into the page body. Check that each image opens and the count matches the PDF. Stage these copies privately and refresh them with the matching report, avoiding stale pages. Report the HTML path and image directory. Keep these copies local and Git-ignored.
+
+After validating the matching HTML, DOCX and PDF, run `python3 nas/ansible/skills/find-hardware-invoices/bookstack_export.py` from the repository root. Use a literal `<body>` wrapper for the HTML. Verify the resulting private `nas/invoices/sprzedaz-serwerow-bookstack.zip` contains the editable page and both attachments. Recommend Books → Import for this archive. Report the archive path and any packaging failure. Leave import to the user.
+
 ## Diagnostic log
 
 When the launcher supplies a log path, append timestamped progress there at the start and end of each server search, document verification, export and generation of each report format. Include the server, stage, counts, outcome and specific blocker or reason for skipping a document. Exclude message contents, personal information, order identifiers, links and credentials. Preserve earlier entries. The launcher independently audits the checklist and files before and after the session.
