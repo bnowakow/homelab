@@ -20,8 +20,20 @@ class Portal(private val db: NamedParameterJdbcTemplate, private val json: Objec
     private var browser: Process? = null
     private var confirmation: Pair<Long,File>? = null
 
+    @Volatile final var nextArchive: java.time.Instant? = null
+        private set
+
     @org.springframework.scheduling.annotation.Scheduled(fixedDelay = 15000)
-    fun archiveConfirmed() {
+    fun archiveOnSchedule() {
+        nextArchive = null
+        try {
+            archiveConfirmed()
+        } finally {
+            nextArchive = java.time.Instant.now().plusSeconds(15)
+        }
+    }
+
+    private fun archiveConfirmed() {
         confirmation?.let { (id, directory) ->
             val marker = File(directory,"confirmed")
             val number = if (marker.isFile) marker.readText().trim().toLongOrNull() else null

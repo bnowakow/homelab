@@ -19,6 +19,11 @@ import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Component
 import java.io.File
 import java.util.UUID
+import java.time.Instant
+import java.util.concurrent.atomic.AtomicBoolean
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RestController
 
 val config by lazy {
     File(".env").readLines().filter { '=' in it && !it.startsWith("#") }
@@ -53,9 +58,44 @@ class Application {
 }
 
 @Component
-class Clock(private val operator: JobOperator, private val hourly: Job) {
+class Clock(private val operator: JobOperator, private val hourly: Job, private val portal: Portal) {
+    @Volatile final var nextCycle: Instant? = null
+        private set
+    private val manualRequested = AtomicBoolean()
+    private val manualRunning = AtomicBoolean()
+
+    fun requestPreparation() {
+        if (!manualRunning.get()) manualRequested.set(true)
+    }
+
+    fun manualPending(): Boolean = manualRequested.get() || manualRunning.get()
+
+    @Scheduled(fixedDelay = 1000)
+    fun prepareRequested() {
+        if (!manualRequested.getAndSet(false)) return
+        manualRunning.set(true)
+        try {
+            portal.prepare()
+        } finally {
+            manualRunning.set(false)
+        }
+    }
+
     @Scheduled(fixedRate = 3600000, initialDelay = 5000)
     fun run() {
+        nextCycle = (nextCycle ?: Instant.now()).plusSeconds(3600)
         operator.start(hourly, JobParametersBuilder().addString("run", UUID.randomUUID().toString()).toJobParameters())
+    }
+}
+
+@RestController
+class CyclePanel(private val clock: Clock, private val portal: Portal) {
+    @GetMapping("/cycle")
+    fun status() = mapOf("cycle" to clock.nextCycle?.toEpochMilli(),
+        "archive" to portal.nextArchive?.toEpochMilli(), "pending" to clock.manualPending())
+
+    @PostMapping("/cycle/prepare")
+    fun prepare() {
+        clock.requestPreparation()
     }
 }

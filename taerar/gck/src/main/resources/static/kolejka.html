@@ -7,6 +7,14 @@
 </nav><label>Motyw <select id="theme">
 <option value="system">Systemowy</option><option value="light">Jasny</option><option value="dark">Ciemny</option>
 </select></label></header>
+<section class="cycle-controls" aria-label="Harmonogram GCK">
+    <p>Import zdjęć, powiadomienia i przygotowanie GCK · <strong id="next-cycle">—</strong></p>
+    <p>Sprawdzenie potwierdzeń i archiwizacja zdjęć · <strong id="next-archive">—</strong></p>
+    <button id="prepare-now" type="button">Wyślij do GCK</button>
+    <small>Otwiera szkic następnej gotowej sprawy. Wysłanie potwierdzasz w Chrome.</small>
+    <p id="prepare-feedback" role="status"></p>
+</section>
+<script defer src="/cycles.js"></script>
 <main>
     <div class="queue-heading"><h2>Kolejka zgłoszeń</h2><button id="refresh">Odśwież</button></div>
     <p id="updated" role="status">Wczytuję kolejkę…</p>

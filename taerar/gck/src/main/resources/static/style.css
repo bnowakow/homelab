@@ -139,3 +139,9 @@ header nav [aria-current=page]{background:var(--primary);color:white}
     header h1{font-size:1.3rem}
     #queue a{grid-template-columns:1fr;gap:.35rem}
 }
+.cycle-controls{margin:0 0 1rem;padding:1rem;background:var(--card);border:1px solid var(--border);border-radius:12px}
+.cycle-controls p{margin:0 0 .5rem}
+.cycle-controls small{display:block;margin-top:.3rem;color:var(--subtle)}
+.cycle-controls button{background:var(--primary);color:white}
+.cycle-controls [role=status]:empty{display:none}
+.cycle-controls [role=status]{margin:.5rem 0 0}
