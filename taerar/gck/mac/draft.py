@@ -143,6 +143,27 @@ def choose(page, name, text):
     page.get_by_role("option", name=re.compile(r"^\s*" + re.escape(text) + r"\s*$", re.I)).click()
 
 
+def choose_street(page, street):
+    field = control(page, "Ulica", "select, input:not([type=hidden])")
+    if field.evaluate("element => element.tagName === 'INPUT'"):
+        search = field
+    else:
+        # The native select is backed by an interactive Select2 widget.
+        box = field.locator("xpath=following-sibling::*[contains(@class, 'select2-container')][1]").get_by_role("combobox")
+        if not box.count():
+            box = field.locator("xpath=..").get_by_role("combobox").filter(visible=True)
+        box.click(timeout=10000)
+        search = page.locator(
+            ".select2-container--open input.select2-search__field:visible, input[role=searchbox]:visible"
+        ).first
+    search.fill("", timeout=10000)
+    search.press_sequentially(street, delay=80)
+    option = page.get_by_role("option", name=re.compile(
+        r"^\s*(?:ul\.\s*)?" + re.escape(street) + r"\s*$", re.I
+    ))
+    option.click(timeout=15000)
+
+
 def date_value(iso, hint):
     current = date.fromisoformat(iso)
     hint = hint.lower()
@@ -152,29 +173,39 @@ def date_value(iso, hint):
     return iso
 
 
+class FormFieldError(ValueError):
+    pass
+
+
 def fill(page, row, cfg):
     gck.check_page(page, FORM)
-    choose(page, "Ulica", cfg["STREET"])
-    for label, value in [
-        ("Numer budynku", row["building"]), ("Opis", cfg["DESCRIPTION"]),
-        ("Adres korespondencyjny", cfg["ADDRESS"]), ("Marka pojazdu", row["brand"]),
-        ("Numer rejestracyjny", row["plate"]), ("Godzina wykroczenia", row["hours"])
-    ]:
-        if not value:
+    label = "Ulica"
+    try:
+        choose_street(page, cfg["STREET"])
+        for label, value in [
+            ("Numer budynku", row["building"]), ("Opis", cfg["DESCRIPTION"]),
+            ("Adres korespondencyjny", cfg["ADDRESS"]), ("Marka pojazdu", row["brand"]),
+            ("Numer rejestracyjny", row["plate"]), ("Godzina wykroczenia", row["hours"])
+        ]:
+            if not value:
+                raise ValueError(label)
+            control(page, label, "input:not([type=hidden]), textarea").fill(value, timeout=10000)
+        if row["side"]:
+            label = "Szczegóły lokalizacji"
+            control(page, label).fill(row["side"], timeout=10000)
+        label = "Data wykroczenia"
+        field = control(page, label)
+        hint = field.get_attribute("data-date-format") or field.get_attribute("placeholder") or ""
+        value = date_value(row["date"], "" if field.get_attribute("type") == "date" else hint)
+        field.fill(value, timeout=10000)
+        field.blur()
+        if field.input_value() != value:
             raise ValueError(label)
-        control(page, label, "input:not([type=hidden]), textarea").fill(value)
-    if row["side"]:
-        control(page, "Szczegóły lokalizacji").fill(row["side"])
-    field = control(page, "Data wykroczenia")
-    hint = field.get_attribute("data-date-format") or field.get_attribute("placeholder") or ""
-    value = date_value(row["date"], "" if field.get_attribute("type") == "date" else hint)
-    field.fill(value)
-    field.blur()
-    if field.input_value() != value:
-        raise ValueError("date")
-    choose(page, "Rodzaj wykroczenia", cfg["OFFENCE"])
-    choose(page, "Czy o zdarzeniu", cfg["POLICE"])
-    choose(page, "Załączone zdjęcie", cfg["PERSONAL"])
+        for label, key in [("Rodzaj wykroczenia", "OFFENCE"), ("Czy o zdarzeniu", "POLICE"),
+                           ("Załączone zdjęcie", "PERSONAL")]:
+            choose(page, label, cfg[key])
+    except Exception:
+        raise FormFieldError("Pole formularza GCK: " + label) from None
 
 
 def attach(page, files):
@@ -242,7 +273,7 @@ def main():
             if not page.is_closed():
                 page.wait_for_event("close", timeout=0)
     except Exception as error:
-        if isinstance(error, HistoryError):
+        if isinstance(error, (HistoryError, FormFieldError)):
             stage = str(error)
         if sys.argv[1] != "--login" and Path(sys.argv[1], "ready").exists():
             return

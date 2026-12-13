@@ -122,18 +122,35 @@ class Worker(private val db: NamedParameterJdbcTemplate, manager: PlatformTransa
     fun save(asset: Asset, car: Car, bytes: ByteArray) = tx.executeWithoutResult {
         val args = mutableMapOf<String,Any>("asset" to asset.asset, "taken" to asset.taken.atOffset(ZoneOffset.UTC),
             "brand" to car.brand, "plate" to car.plate, "jpeg" to bytes)
-        val match = db.query("""select id,brand,plate,taken from incident
-            where state='REVIEW' and plate=:plate and taken between :taken - interval '10 minutes' and :taken
-            order by taken desc for update""",args) { rs,_ ->
-            val seconds = Duration.between(rs.getTimestamp("taken").toInstant(),asset.taken).seconds
-            rs.getLong("id").takeIf { compatible(car,Car(rs.getString("brand"),rs.getString("plate")),seconds) }
-        }.firstOrNull { it != null }
+        val gps = asset.gps?.takeIf { it.valid() }
+        val candidates = db.query("""select i.id,i.brand,i.plate,i.taken as started,
+            p.taken,p.latitude,p.longitude from incident i
+            join photo p on p.incident_id=i.id
+            where i.state='REVIEW' and i.taken between :taken - interval '10 minutes' and :taken + interval '10 minutes'
+            and not exists (select 1 from photo later where later.incident_id=i.id
+                and later.taken > :taken + interval '10 minutes')
+            order by i.taken desc,i.id for update of i""",args) { rs,_ ->
+            val started = rs.getTimestamp("started").toInstant()
+            val taken = rs.getTimestamp("taken").toInstant()
+            val existing = Car(rs.getString("brand"),rs.getString("plate"))
+            val seconds = Duration.between(minOf(started,asset.taken),maxOf(started,asset.taken)).seconds
+            val samePlate = compatible(car,existing,seconds)
+            val nearby = (car.plate.isBlank() || existing.plate.isBlank()) &&
+                (car.brand.isBlank() || existing.brand.isBlank() || car.brand.equals(existing.brand,true)) &&
+                Duration.between(taken,asset.taken).abs() <= Duration.ofSeconds(15) &&
+                taken.atZone(warsaw).toLocalDate() == asset.taken.atZone(warsaw).toLocalDate() &&
+                gps != null && rs.gps()?.let { gps.metres(it) <= 20 } == true
+            Triple(rs.getLong("id"),samePlate,nearby)
+        }
+        val match = candidates.firstOrNull { it.second }?.first ?:
+            candidates.filter { it.third }.map { it.first }.distinct().singleOrNull()
         args["id"] = match ?: db.queryForObject(
             "insert into incident(taken,brand,plate) values(:taken,:brand,:plate) returning id",args,Long::class.java)!!
-        val gps = asset.gps?.takeIf { it.valid() }
         db.update("""insert into photo(asset,incident_id,taken,jpeg,latitude,longitude)
             values(:asset,:id,:taken,:jpeg,:lat,:lon)""",args + mapOf("lat" to gps?.lat,"lon" to gps?.lon))
-        db.update("update incident set revision=revision+1,brand=coalesce(nullif(brand,''),:brand) where id=:id",args)
+        db.update("""update incident set revision=revision+1,taken=least(taken,:taken),
+            brand=coalesce(nullif(brand,''),:brand),plate=coalesce(nullif(plate,''),:plate)
+            where id=:id""",args)
     }
 
     fun notifyPending() {

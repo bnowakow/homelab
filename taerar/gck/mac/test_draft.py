@@ -1,10 +1,23 @@
 import unittest
 from unittest.mock import Mock, patch
 from datetime import datetime, timezone
-from draft import cooldown_active, FORM, date_value, gck, login, attach
+from draft import cooldown_active, FORM, date_value, gck, login, attach, choose_street
 
 
 class PortalTest(unittest.TestCase):
+    def test_street_is_typed_before_selecting_suggestion(self):
+        page = Mock()
+        field = Mock()
+        field.evaluate.return_value = True
+        steps = Mock()
+        steps.attach_mock(field.press_sequentially, "type")
+        steps.attach_mock(page.get_by_role.return_value.click, "select")
+        with patch("draft.control", return_value=field):
+            choose_street(page, "Opacka")
+        self.assertEqual([call[0] for call in steps.mock_calls], ["type", "select"])
+        field.press_sequentially.assert_called_once_with("Opacka", delay=80)
+        self.assertTrue(page.get_by_role.call_args.kwargs["name"].fullmatch("ul. Opacka"))
+
     def test_login_uses_shared_verification(self):
         page = Mock()
         with patch.object(gck, "read_credentials", return_value=("example","test")), \

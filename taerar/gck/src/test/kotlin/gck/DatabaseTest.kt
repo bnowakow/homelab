@@ -51,6 +51,32 @@ class DatabaseTest {
             db.jdbcTemplate.update("update incident set sent_at=current_timestamp - interval '65 minutes' where state='SENT'")
             assertNull(portal.claim(90))
             assertEquals(nextId,portal.claim(65)?.get("id"))
+
+            val session = t.plusSeconds(3600)
+            val gps = Gps(54.4,18.55)
+            val nearby = Gps(54.40013,18.55)
+            fun importPhoto(asset: String, seconds: Long, point: Gps?, recognized: Car = Car()) =
+                worker.save(Asset(asset,session.plusSeconds(seconds),point),recognized,byteArrayOf(1))
+            fun incidentOf(asset: String) = db.queryForObject(
+                "select incident_id from photo where asset=:asset",mapOf("asset" to asset),Long::class.java)
+            importPhoto("overview",7,nearby)
+            importPhoto("front",0,gps)
+            assertEquals(incidentOf("overview"),incidentOf("front"))
+            importPhoto("plate",12,gps,car)
+            assertEquals(incidentOf("front"),incidentOf("plate"))
+            assertEquals(car.plate,db.queryForObject("select plate from incident where id=:id",
+                mapOf("id" to incidentOf("front")),String::class.java))
+            importPhoto("other-car",13,gps,car.copy(plate="GD12346"))
+            assertNotEquals(incidentOf("front"),incidentOf("other-car"))
+            importPhoto("ambiguous",14,gps)
+            assertNotEquals(incidentOf("front"),incidentOf("ambiguous"))
+            assertNotEquals(incidentOf("other-car"),incidentOf("ambiguous"))
+            importPhoto("without-gps",15,null)
+            assertNotEquals(incidentOf("ambiguous"),incidentOf("without-gps"))
+            importPhoto("far-away",16,Gps(54.401,18.55))
+            assertNotEquals(incidentOf("ambiguous"),incidentOf("far-away"))
+            importPhoto("later",40,gps)
+            assertNotEquals(incidentOf("front"),incidentOf("later"))
         }
     }
 }
