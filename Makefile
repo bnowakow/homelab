@@ -1,4 +1,4 @@
-.PHONY: help install-git-hooks codex-commit claude-commit install-claude-codex-skills claude-codex-repo-find-hardware-invoices cron-install-rancher sync-dotfiles install-dotfiles
+.PHONY: help install-git-hooks codex-commit claude-commit install-claude-codex-skills codex-repo-find-hardware-invoices cron-install-rancher sync-dotfiles install-dotfiles
 
 .DEFAULT_GOAL := help
 
@@ -17,7 +17,7 @@ help:
 	@echo "  codex-commit          Commit staged changes with Codex, and optionally push"
 	@echo "  claude-commit         Commit staged changes with Claude, and optionally push"
 	@echo "  install-claude-codex-skills  Link Codex skills into Claude Code"
-	@echo "  claude-codex-repo-find-hardware-invoices  Find invoices and refresh the Polish resale guide (PDF, DOCX and BookStack), sync to NAS (optional ARGS='...')"
+	@echo "  codex-repo-find-hardware-invoices  Find invoices and refresh the Polish resale guide (PDF, DOCX and BookStack), sync to NAS (optional ARGS='...')"
 	@echo "  claude-codex-<skill>  Run a linked skill in Claude Code (optional ARGS='...')"
 	@$(foreach target,$(claude_skill_targets),printf '    %s\n' '$(target)';) :
 	@echo "  cron-install-rancher  Install Rancher maintenance cron and logrotate"
@@ -63,7 +63,7 @@ claude-commit:
 install-claude-codex-skills:
 	python3 utilities/install-codex-skills-for-claude.py
 
-claude-codex-repo-find-hardware-invoices:
+codex-repo-find-hardware-invoices:
 	@python3 nas/ansible/skills/find-hardware-invoices/servers.py --run '$(subst ','"'"',$(ARGS))'
 
 .PHONY: $(claude_skill_targets)

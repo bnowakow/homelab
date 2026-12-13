@@ -3,7 +3,7 @@
 Z głównego katalogu repozytorium uruchom:
 
 ```sh
-make claude-codex-repo-find-hardware-invoices
+make codex-repo-find-hardware-invoices
 ```
 
 Codex przeszukuje Apple Mail, sprawdza dowody zakupu i ceny używanych części, przygotowuje polski poradnik, aktualizuje istniejącą sekcję w BookStack i kopiuje pliki na NAS. Aby przygotować wyłącznie lokalne pliki, dodaj `ARGS='local-only'`. Przed aktualizacją zapisz stronę w BookStack i zamknij edytor.
