@@ -4,7 +4,7 @@
 
 Generated from live, read-only host collection. Models and capacities are system-reported; inspect the actual hardware before advertising it. Serial numbers, MAC addresses, IP addresses, UUIDs and asset tags are intentionally omitted.
 
-**Coverage:** 1 inventory host of 10 configured hosts. A VM section describes virtual resources, not independently sellable physical parts.
+**Coverage:** 1 inventory host of 9 selected hosts (including Aeonus Ubuntu; excluding the OVH VPS). A VM section describes virtual resources, not independently sellable physical parts.
 
 | Inventory host | Type | Privileged scan | Collected UTC |
 | --- | --- | --- | --- |

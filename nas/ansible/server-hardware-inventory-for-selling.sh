@@ -12,7 +12,7 @@ usage() {
   cat <<'EOF'
 Usage: ./server-hardware-inventory-for-selling.sh [--inventory FILE]... [--output FILE] [--no-commit] [--no-become]
 
-Default: collect every host in proxmox-vms, nas-local, ovh and aeonus inventories,
+Default: collect every host in proxmox-vms, nas-local and aeonus inventories,
 publish nas/server-hardware-inventory-for-selling.md, and commit only that report.
 Use ANSIBLE_BECOME_PASSWORD_FILE for unattended sudo; an interactive run prompts.
 --no-become requires --no-commit and is only for diagnostic scans.
@@ -33,7 +33,7 @@ while (($#)); do
 done
 
 if ((${#inventories[@]} == 0)); then
-  inventories=(inventory/proxmox-vms.yml inventory/nas-local.yml inventory/ovh.yml inventory/aeonus.yml)
+  inventories=(inventory/proxmox-vms.yml inventory/nas-local.yml inventory/aeonus.yml)
 fi
 if [[ "$become" == false && "$commit_report" == true ]]; then
   echo 'A scan without sudo cannot be committed. Add --no-commit.' >&2
