@@ -1,6 +1,6 @@
 # Server hardware inventory for selling
 
-**Initial baseline, incomplete:** This file currently contains only a nonprivileged local NAS scan. The other configured hosts have not been scanned in this session, and SMART and SMBIOS details require a privileged run. Run `cd nas/ansible && ./server-hardware-inventory-for-selling.sh` on a host with sudo and SSH access to replace this baseline with the complete report and commit it. The detailed NAS [purchase and hardware notes](nas-hardware-purchase-notes.md) include earlier physical-device identification.
+**Initial baseline, incomplete:** This file currently contains only a nonprivileged local NAS scan. The other configured hosts have not been scanned in this session, and SMART and SMBIOS details require a privileged run. Run `cd nas/ansible && ./server-hardware-inventory-for-selling.sh` on a host with sudo and SSH access to replace this baseline. The script commits available results and marks unreachable hosts as failed. The detailed NAS [purchase and hardware notes](nas-hardware-purchase-notes.md) include earlier physical-device identification.
 
 Generated from live, read-only host collection. Models and capacities are system-reported; inspect the actual hardware before advertising it. Serial numbers, MAC addresses, IP addresses, UUIDs and asset tags are intentionally omitted.
 
