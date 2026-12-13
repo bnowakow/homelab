@@ -1,5 +1,5 @@
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import MagicMock, Mock, patch
 from datetime import datetime, timezone
 from draft import cooldown_active, FORM, date_value, gck, login, attach, choose_street
 
@@ -11,7 +11,7 @@ class PortalTest(unittest.TestCase):
         option = page.locator.return_value.filter.return_value.first
         steps = Mock()
         steps.attach_mock(search.fill, "type")
-        selected = page.get_by_text.return_value.locator.return_value.locator.return_value.first.get_by_text.return_value.filter.return_value
+        selected = page.get_by_text.return_value.locator.return_value.locator.return_value.first.filter.return_value
         selected.count.return_value = 0
         steps.attach_mock(option.click, "select")
         choose_street(page, "Opacka")
@@ -21,11 +21,14 @@ class PortalTest(unittest.TestCase):
 
     def test_street_already_selected_automatically(self):
         page = Mock()
-        selected = page.get_by_text.return_value.locator.return_value.locator.return_value.first.get_by_text.return_value.filter.return_value
-        selected.count.return_value = 1
+        selected = page.get_by_text.return_value.locator.return_value.locator.return_value.first.filter.return_value
+        selected.count.side_effect = [0, 1]
         choose_street(page, "Opacka")
         page.locator.return_value.filter.return_value.first.click.assert_not_called()
         selected.first.wait_for.assert_called_once_with(state="visible", timeout=5000)
+        box = page.get_by_text.return_value.locator.return_value.locator.return_value.first
+        self.assertTrue(box.filter.call_args.kwargs["has_text"].fullmatch("×\nOpacka"))
+        self.assertFalse(box.filter.call_args.kwargs["has_text"].fullmatch("Opacka Dolna"))
 
     def test_login_uses_shared_verification(self):
         page = Mock()
@@ -49,6 +52,17 @@ class PortalTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 attach(page, files)
         page.locator.assert_not_called()
+
+    def test_attachments_use_the_portals_file_chooser(self):
+        page = MagicMock(url=gck.ORIGIN + FORM)
+        page.wait_for_function.return_value.json_value.return_value = "accepted"
+        attach(page, ["photo.jpg"])
+        page.get_by_role.assert_called_once_with("button", name="wybierz", exact=True)
+        chooser = page.expect_file_chooser.return_value.__enter__.return_value
+        chooser.value.set_files.assert_called_once_with(["photo.jpg"], timeout=15000)
+        page.wait_for_function.return_value.json_value.return_value = "rejected"
+        with self.assertRaisesRegex(ValueError, "odrzucił"):
+            attach(page, ["photo.jpg"])
 
     def test_date(self):
         self.assertEqual(date_value("2026-12-13","dd.mm.yyyy"),"13.12.2026")

@@ -149,8 +149,12 @@ def choose_street(page, street):
         "xpath=ancestor::*[.//*[@role='combobox'] or .//*[contains(@class,'select2-choice')]][1]"
     )
     box = group.locator("[role=combobox]:visible, .select2-choice:visible").first
+    street_text = r"(?:ul\.\s*)?" + re.escape(street)
+    selected = box.filter(has_text=re.compile(r"^\s*(?:[×✕]\s*)?" + street_text + r"\s*$", re.I))
     detail = "otwarcie listy"
     try:
+        if selected.count():
+            return
         box.click(timeout=10000)
         detail = "pole wyszukiwania"
         search = page.locator(
@@ -159,9 +163,8 @@ def choose_street(page, street):
         search.fill("", timeout=10000)
         search.fill(street, timeout=10000)
         detail = "wynik wyszukiwania"
-        name = re.compile(r"^\s*(?:ul\.\s*)?" + re.escape(street) + r"\s*$", re.I)
+        name = re.compile(r"^\s*" + street_text + r"\s*$", re.I)
         options = page.locator("[role=option]:visible, .select2-result-selectable:visible").filter(has_text=name)
-        selected = box.get_by_text(name, exact=False).filter(visible=True)
         selected.or_(options).first.wait_for(state="visible", timeout=15000)
         if not selected.count():
             try:
@@ -170,6 +173,7 @@ def choose_street(page, street):
                 # A sole result can be selected while the click is waiting.
                 if not selected.count():
                     raise
+        detail = "potwierdzenie wybranej ulicy"
         selected.first.wait_for(state="visible", timeout=5000)
     except Exception:
         raise FormFieldError("Ulica w GCK · nie udało się: " + detail) from None
@@ -221,20 +225,39 @@ def fill(page, row, cfg):
         raise FormFieldError("Pole formularza GCK: " + label) from None
 
 
+class AttachmentError(ValueError):
+    pass
+
+
 def attach(page, files):
     gck.check_page(page, FORM)
     if not 1 <= len(files) <= 5:
-        raise ValueError("files")
-    upload = page.locator('input[type="file"]')
-    upload.set_input_files(files)
-    page.wait_for_function("""n => {
-        const previews = document.querySelectorAll('.dz-preview');
-        if (previews.length) return previews.length === n &&
-            [...previews].every(e => e.classList.contains('dz-success'));
-        return [...document.querySelectorAll('input[type=file]')].some(e => e.files.length === n);
-    }""", arg=len(files), timeout=60000)
-    if page.locator(".dz-error, .file-error-message:visible").count():
-        raise ValueError("upload")
+        raise AttachmentError("Załączniki · wymagane od jednego do pięciu zdjęć")
+    picker = page.get_by_role("button", name="wybierz", exact=True)
+    try:
+        with page.expect_file_chooser(timeout=10000) as chooser:
+            picker.click(timeout=10000)
+        chooser.value.set_files(files, timeout=15000)
+    except PlaywrightTimeoutError:
+        raise AttachmentError("Załączniki · nie udało się wybrać plików") from None
+    try:
+        outcome = page.wait_for_function("""n => {
+            const visible = element => element.getClientRects().length > 0;
+            const errors = document.querySelectorAll('.dz-error, .file-error-message');
+            if ([...errors].some(visible)) return 'rejected';
+            const previews = [...document.querySelectorAll('.dz-preview')].filter(visible);
+            if (previews.length) {
+                if (previews.length === n && previews.every(e => e.classList.contains('dz-success')))
+                    return 'accepted';
+                return false;
+            }
+            return [...document.querySelectorAll('input[type=file]')].some(e => e.files.length === n)
+                ? 'selected' : false;
+        }""", arg=len(files), timeout=60000).json_value()
+    except PlaywrightTimeoutError:
+        raise AttachmentError("Załączniki · portal nie potwierdził wszystkich zdjęć") from None
+    if outcome == "rejected":
+        raise AttachmentError("Załączniki · portal odrzucił co najmniej jedno zdjęcie")
 
 
 def main():
@@ -286,7 +309,7 @@ def main():
             if not page.is_closed():
                 page.wait_for_event("close", timeout=0)
     except Exception as error:
-        if isinstance(error, (HistoryError, FormFieldError)):
+        if isinstance(error, (HistoryError, FormFieldError, AttachmentError)):
             stage = str(error)
         if sys.argv[1] != "--login" and Path(sys.argv[1], "ready").exists():
             return
