@@ -1,0 +1,109 @@
+package gck
+
+import jakarta.servlet.FilterChain
+import jakarta.servlet.http.HttpServletRequest
+import jakarta.servlet.http.HttpServletResponse
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate
+import org.springframework.stereotype.Component
+import org.springframework.transaction.annotation.Transactional
+import org.springframework.web.bind.annotation.*
+import org.springframework.web.filter.OncePerRequestFilter
+import org.springframework.web.server.ResponseStatusException
+import org.springframework.http.HttpStatus
+import java.time.Instant
+import java.time.format.DateTimeFormatter
+
+val bays = mapOf(1 to listOf("33","31"), 2 to listOf("35"), 3 to listOf("37"),
+    4 to listOf("21"), 5 to listOf("19"), 6 to listOf("19"))
+fun side(bay: Int) = when(bay) { 5 -> "od wschodu"; 6 -> "od południa"; else -> "" }
+fun local(t: Instant, pattern: String) = DateTimeFormatter.ofPattern(pattern).withZone(warsaw).format(t)
+
+@Component
+class LocalOnly : OncePerRequestFilter() {
+    override fun doFilterInternal(req: HttpServletRequest, res: HttpServletResponse, chain: FilterChain) {
+        val host = "127.0.0.1:8876"
+        if (req.getHeader("Host") != host || (req.method != "GET" && req.getHeader("Origin") != "http://$host")) {
+            res.sendError(403)
+            return
+        }
+        res.setHeader("Content-Security-Policy","default-src 'self'; frame-ancestors 'none'; base-uri 'none'")
+        res.setHeader("Cache-Control","no-store")
+        chain.doFilter(req,res)
+    }
+}
+
+data class Decision(val revision: Long, val action: String, val brand: String="", val plate: String="",
+                    val bay: Int=0, val building: String="", val hours: String="", val photos: List<String> = emptyList(),
+                    val confirmed: Boolean=false, val target: Long=0)
+
+fun valid(d: Decision) = d.confirmed && d.building in bays[d.bay].orEmpty() &&
+    d.brand.trim().length in 1..60 && normalize(d.plate).length in 1..16 &&
+    d.hours.isNotBlank() && d.hours.length <= 60 && d.photos.distinct().size in 1..5 && d.photos.distinct()==d.photos
+
+@RestController
+class Panel(private val db: NamedParameterJdbcTemplate) {
+    @GetMapping("/queue")
+    fun list(): Map<String,Any> {
+        val rows = db.query("""select * from incident where state not in ('SENT','SKIP')
+            order by taken,id""",emptyMap<String,Any>()) { rs,_ ->
+            val id = rs.getLong("id")
+            val photos = db.query("select asset,taken,selected from photo where incident_id=:id order by taken,asset",mapOf("id" to id)) { p,_ ->
+                val t = p.getTimestamp("taken").toInstant()
+                mapOf("asset" to p.getString("asset"),"date" to local(t,"dd.MM.yyyy HH:mm:ss"),"selected" to p.getBoolean("selected"))
+            }
+            mapOf("id" to id,"state" to rs.getString("state"),"revision" to rs.getLong("revision"),
+                "brand" to rs.getString("brand"),"plate" to rs.getString("plate"),"bay" to rs.getInt("bay"),
+                "building" to rs.getString("building"),"hours" to rs.getString("hours"),"photos" to photos)
+        }
+        return mapOf("rows" to rows, "bays" to bays.flatMap { (bay, numbers) -> numbers.map {
+            mapOf("bay" to bay,"building" to it,"side" to side(bay))
+        } }, "defaults" to config.filterKeys { it in setOf("CATEGORY","SUBCATEGORY","STREET","DESCRIPTION","ADDRESS","OFFENCE","POLICE","PERSONAL") })
+    }
+
+    @GetMapping("/image",produces=["image/jpeg"])
+    fun image(@RequestParam asset: String) =
+        db.queryForObject("select jpeg from photo where asset=:asset",mapOf("asset" to asset),ByteArray::class.java)
+
+    @Transactional
+    @PostMapping("/queue/{id}")
+    fun decide(@PathVariable id: Long, @RequestBody d: Decision) {
+        val args = mutableMapOf<String,Any>("id" to id,"revision" to d.revision)
+        fun conflict(): Nothing = throw ResponseStatusException(HttpStatus.CONFLICT)
+        val state = db.queryForList("select state from incident where id=:id and revision=:revision for update",args,String::class.java)
+            .singleOrNull() ?: conflict()
+        when {
+            d.action=="MOVE" && state=="REVIEW" && d.target!=id && d.photos.isNotEmpty() -> {
+                args["assets"] = d.photos
+                val count = db.queryForObject("select count(*) from photo where incident_id=:id",args,Int::class.java)!!
+                if (d.target == 0L && count <= d.photos.size) conflict()
+                args["target"] = if (d.target == 0L) {
+                    db.queryForObject("insert into incident(taken,brand,plate) select taken,'','' from incident where id=:id returning id",args,Long::class.java)!!
+                } else d.target
+                if (db.update("""update incident set revision=revision+1 where id=:target and state='REVIEW'""",args)!=1) conflict()
+                if (db.update("""update photo set incident_id=:target,selected=true
+                    where incident_id=:id and asset in (:assets)""",args)!=d.photos.size) conflict()
+                db.update("""update incident i set taken=(select min(taken) from photo where incident_id=i.id),
+                    revision=revision+1 where id in (:id,:target) and exists(select 1 from photo where incident_id=i.id)""",args)
+                db.update("delete from incident where id=:id and not exists(select 1 from photo where incident_id=:id)",args)
+                return
+            }
+            d.action=="READY" && state=="REVIEW" && valid(d) -> {
+                args.putAll(mapOf("brand" to d.brand.trim(),"plate" to normalize(d.plate),"bay" to d.bay,
+                    "building" to d.building,"hours" to d.hours,"assets" to d.photos))
+                val dates = db.query("""select taken from photo where incident_id=:id and asset in (:assets)
+                    and octet_length(jpeg)<=200000000 order by taken""",args) { rs,_ -> rs.getTimestamp(1).toInstant() }
+                if (dates.size != d.photos.size || dates.map { local(it,"yyyy-MM-dd") }.distinct().size!=1) conflict()
+                db.update("update photo set selected=(asset in (:assets)) where incident_id=:id",args)
+                args["taken"] = dates.first().atOffset(java.time.ZoneOffset.UTC)
+                db.update("""update incident set brand=:brand,plate=:plate,bay=:bay,building=:building,
+                    hours=:hours,taken=:taken where id=:id""",args)
+            }
+            d.action=="SENT" && state=="DRAFT" -> Unit
+            d.action=="REVIEW" && state in setOf("DRAFT","ERROR","READY") -> Unit
+            d.action=="SKIP" && state=="REVIEW" -> Unit
+            else -> conflict()
+        }
+        args["next"] = d.action
+        db.update("update incident set state=:next,revision=revision+1 where id=:id",args)
+    }
+}

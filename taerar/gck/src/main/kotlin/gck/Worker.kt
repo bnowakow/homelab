@@ -1,0 +1,133 @@
+package gck
+
+import org.slf4j.LoggerFactory
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate
+import org.springframework.stereotype.Component
+import org.springframework.transaction.PlatformTransactionManager
+import org.springframework.transaction.support.TransactionTemplate
+import tools.jackson.databind.ObjectMapper
+import java.io.File
+import java.net.URI
+import java.net.URLEncoder
+import java.net.http.HttpClient
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
+import java.nio.file.Files
+import java.time.*
+import java.util.Base64
+import java.util.concurrent.TimeUnit
+
+val warsaw = ZoneId.of("Europe/Warsaw")
+data class Asset(val asset: String, val taken: Instant)
+data class Car(val brand: String = "", val plate: String = "")
+
+fun normalize(value: String) = value.uppercase().filter { it.isLetterOrDigit() }
+fun compatible(a: Car, b: Car, seconds: Long) =
+    seconds in 0..600 && a.plate.isNotBlank() && a.plate == b.plate &&
+        (a.brand.isBlank() || b.brand.isBlank() || a.brand.equals(b.brand, true))
+
+fun command(vararg args: String): String {
+    val output = Files.createTempFile("gck", ".out").toFile()
+    try {
+        val process = ProcessBuilder(*args).redirectOutput(output).redirectError(ProcessBuilder.Redirect.DISCARD).start()
+        if (!process.waitFor(180, TimeUnit.SECONDS)) {
+            process.destroyForcibly()
+            error("Timeout")
+        }
+        check(process.exitValue() == 0)
+        return output.readText()
+    } finally { output.delete() }
+}
+
+@Component
+class Worker(private val db: NamedParameterJdbcTemplate, manager: PlatformTransactionManager, private val json: ObjectMapper) {
+    private val tx = TransactionTemplate(manager)
+    private val log = LoggerFactory.getLogger(javaClass)
+    private val http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build()
+
+    fun scan() {
+        val known = db.queryForList("select asset from photo", emptyMap<String,Any>(), String::class.java).toSet()
+        val album = config.getValue("ALBUM")
+        val assets = try {
+            json.readValue(command("osascript","-l","JavaScript","mac/photos.js",album), Array<Asset>::class.java)
+        } catch (e: Exception) {
+            log.error("Nie można odczytać albumu Photos lub dat. Sprawdź uprawnienia Automatyzacji.")
+            throw e
+        }
+        var failed = false
+        for (asset in assets.filterNot { it.asset in known }.sortedBy { it.taken }) {
+            val dir = Files.createTempDirectory("gck-photos").toFile()
+            try {
+                command("osascript","-l","JavaScript","mac/photos.js",album,asset.asset,dir.path)
+                val image = dir.listFiles()!!.single { it.extension.lowercase() in listOf("jpg","jpeg","png","heic") }
+                val jpeg = if (image.extension.lowercase() in listOf("jpg","jpeg")) image else {
+                    File(dir,"converted.jpg").also { command("sips","-s","format","jpeg",image.path,"--out",it.path) }
+                }
+                val preview = File(dir,"preview.jpg")
+                command("sips","-Z","1600",jpeg.path,"--out",preview.path)
+                val car = runCatching { recognize(preview) }.getOrElse {
+                    log.warn("Ollama niedostępna. Próbuję lokalnego OCR.")
+                    Car()
+                }
+                val ocr = if (car.plate.isEmpty() || car.brand.isEmpty()) runCatching {
+                    json.readValue(command("build/ocr",jpeg.path),Car::class.java)
+                }.getOrDefault(Car()) else Car()
+                save(asset, Car(car.brand.ifBlank { ocr.brand },car.plate.ifBlank { ocr.plate }), jpeg.readBytes())
+            } catch (_: Exception) {
+                failed = true
+                log.error("Nie udało się zaimportować zdjęcia. Kolejna próba za godzinę.")
+            } finally { dir.deleteRecursively() }
+        }
+        check(!failed)
+    }
+
+    private fun post(url: String, type: String, body: String): String {
+        val req = HttpRequest.newBuilder(URI(url)).timeout(Duration.ofMinutes(2))
+            .header("Content-Type", type).POST(HttpRequest.BodyPublishers.ofString(body)).build()
+        val response = http.send(req, HttpResponse.BodyHandlers.ofString())
+        check(response.statusCode() in 200..299)
+        return response.body()
+    }
+
+    private fun recognize(file: File): Car {
+        val payload = mapOf("model" to config.getValue("OLLAMA_MODEL"), "stream" to false, "format" to "json",
+            "images" to listOf(Base64.getEncoder().encodeToString(file.readBytes())),
+            "prompt" to """Return JSON {"brand":"","plate":""} for the main parked car. Leave unknown or ambiguous fields empty. Never guess characters.""")
+        val result = post("http://127.0.0.1:11434/api/generate","application/json",json.writeValueAsString(payload))
+        val car = json.readValue(json.readTree(result).path("response").asString(),Car::class.java)
+        return Car(car.brand.trim().take(60),normalize(car.plate).takeIf { it.length in 4..12 }.orEmpty())
+    }
+
+    fun save(asset: Asset, car: Car, bytes: ByteArray) = tx.executeWithoutResult {
+        val args = mutableMapOf<String,Any>("asset" to asset.asset, "taken" to asset.taken.atOffset(ZoneOffset.UTC),
+            "brand" to car.brand, "plate" to car.plate, "jpeg" to bytes)
+        val match = db.query("""select id,brand,plate,taken from incident
+            where state='REVIEW' and plate=:plate and taken between :taken - interval '10 minutes' and :taken
+            order by taken desc for update""",args) { rs,_ ->
+            val seconds = Duration.between(rs.getTimestamp("taken").toInstant(),asset.taken).seconds
+            rs.getLong("id").takeIf { compatible(car,Car(rs.getString("brand"),rs.getString("plate")),seconds) }
+        }.firstOrNull { it != null }
+        args["id"] = match ?: db.queryForObject(
+            "insert into incident(taken,brand,plate) values(:taken,:brand,:plate) returning id",args,Long::class.java)!!
+        db.update("insert into photo(asset,incident_id,taken,jpeg) values(:asset,:id,:taken,:jpeg)",args)
+        db.update("update incident set revision=revision+1,brand=coalesce(nullif(brand,''),:brand) where id=:id",args)
+    }
+
+    fun notifyPending() {
+        val ids = db.queryForList("select id from incident where state='REVIEW' and not notified",emptyMap<String,Any>(),Long::class.java)
+        if (ids.isEmpty()) return
+        val token = config.getValue("PUSHOVER_TOKEN")
+        val user = config.getValue("PUSHOVER_USER")
+        if (token.isBlank() || user.isBlank()) {
+            log.warn("Uzupełnij PUSHOVER_TOKEN i PUSHOVER_USER. Powiadomienia czekają.")
+            return
+        }
+        for (id in ids) try {
+            val body = mapOf("token" to token,"user" to user,"message" to "GCK #$id • Nowe auto do przypisania do zatoki. Otwórz panel na Macu.")
+                .entries.joinToString("&") { it.key + "=" + URLEncoder.encode(it.value,Charsets.UTF_8) }
+            val result = post("https://api.pushover.net/1/messages.json","application/x-www-form-urlencoded",body)
+            check(json.readTree(result).path("status").asInt() == 1)
+            db.update("update incident set notified=true where id=:id",mapOf("id" to id))
+        } catch (_: Exception) { log.error("Pushover #$id nie powiódł się. Ponowię.") }
+    }
+}

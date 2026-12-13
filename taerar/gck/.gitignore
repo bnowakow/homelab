@@ -1,0 +1,8 @@
+.env
+.env.*
+!.env.sample
+.gradle/
+.kotlin/
+build/
+run/
+*.dump

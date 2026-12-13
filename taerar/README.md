@@ -134,3 +134,7 @@ content is added, updated, or deleted.
 Pi-hole and AdGuard Home, plus malware and phishing lists, are also blocked in Little
 Snitch, and which of them this Mac contacts. See
 [the Little Snitch documentation](little-snitch/README.md).
+
+## GCK
+
+[Parking reports for Opacka](gck/README.md) — local Photos import, review and Chrome drafts.
