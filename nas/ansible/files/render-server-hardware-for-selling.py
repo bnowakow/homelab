@@ -29,6 +29,8 @@ def detail(data, kind, key, fallback=None):
 
 def report_host(host, data):
     lines = [f"## {host}", ""]
+    if data is None:
+        return "\n".join(lines + ["**Collection failed:** no usable hardware record was returned for this host. Retry when it is reachable.", ""])
     virtual = data.get("virtualization", "none") != "none"
     lines.append(f"**Type:** {'Virtual machine (' + data['virtualization'] + ')' if virtual else 'Physical or virtualization not detected'}; **collected:** {data.get('collected_at_utc', 'unknown')}; **privileged scan:** {'yes' if data.get('privileged') else 'no'}.")
     if virtual:
@@ -91,12 +93,17 @@ def main():
     for host in hosts:
         path = args.input_dir / (re.sub(r"[^A-Za-z0-9_.-]", "_", host) + ".json")
         if not path.is_file():
-            raise SystemExit(f"Missing inventory for {host}: {path}")
-        data = json.loads(path.read_text())
-        if data.get("schema") != 1:
-            raise SystemExit(f"Unsupported inventory schema for {host}")
+            records.append((host, None))
+            continue
+        try:
+            data = json.loads(path.read_text())
+        except (OSError, ValueError):
+            data = None
+        if data is not None and (not isinstance(data, dict) or data.get("schema") != 1):
+            data = None
         records.append((host, data))
-    content = ["# Server hardware inventory for selling", "", "Generated from live, read-only host collection. Models and capacities are system-reported; inspect the actual hardware before advertising it. Serial numbers, MAC addresses, IP addresses, UUIDs and asset tags are intentionally omitted.", "", f"**Coverage:** {len(records)} inventory hosts. A VM section describes virtual resources, not independently sellable physical parts.", "", table(["Inventory host", "Type", "Privileged scan", "Collected UTC"], [(host, data.get("virtualization", "unknown"), "yes" if data.get("privileged") else "no", data.get("collected_at_utc")) for host, data in records]), ""]
+    completed = sum(data is not None for _, data in records)
+    content = ["# Server hardware inventory for selling", "", "Generated from live, read-only host collection. Models and capacities are system-reported; inspect the actual hardware before advertising it. Serial numbers, MAC addresses, IP addresses, UUIDs and asset tags are intentionally omitted.", "", f"**Coverage:** {completed} of {len(records)} selected hosts returned usable hardware data. Failed hosts are listed below and must be retried. A VM section describes virtual resources, not independently sellable physical parts.", "", table(["Inventory host", "Status", "Type", "Privileged scan", "Collected UTC"], [(host, "collected" if data is not None else "failed", data.get("virtualization", "unknown") if data is not None else "—", "yes" if data is not None and data.get("privileged") else "no", data.get("collected_at_utc") if data is not None else "—") for host, data in records]), ""]
     content.extend(report_host(host, data) for host, data in records)
     args.output.write_text("\n".join(content).rstrip() + "\n")
 

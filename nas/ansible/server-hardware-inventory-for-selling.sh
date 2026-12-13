@@ -14,6 +14,7 @@ Usage: ./server-hardware-inventory-for-selling.sh [--inventory FILE]... [--outpu
 
 Default: collect every host in proxmox-vms, nas-local and aeonus inventories,
 publish nas/server-hardware-inventory-for-selling.md, and commit only that report.
+Unreachable hosts are marked failed in the committed report; the script then exits 1.
 Use ANSIBLE_BECOME_PASSWORD_FILE for unattended sudo; an interactive run prompts.
 --no-become requires --no-commit and is only for diagnostic scans.
 EOF
@@ -52,6 +53,7 @@ export ANSIBLE_LOCAL_TEMP="$work/ansible-local"
 export ANSIBLE_REMOTE_TMP=/tmp
 hosts="$work/hosts.txt"
 : > "$hosts"
+had_failures=false
 
 for inventory in "${inventories[@]}"; do
   if [[ "$inventory" != /* ]]; then inventory="$here/$inventory"; fi
@@ -78,10 +80,15 @@ for inventory in "${inventories[@]}"; do
   echo "Collecting $inventory"
   args=(-i "$inventory" "$here/server-hardware-inventory-for-selling_playbook.yml" -e "hardware_inventory_output_dir=$work/records" -e "hardware_inventory_become=$become")
   if [[ "$become" == true && -z "$password_file" ]]; then args+=(--ask-become-pass); fi
+  inventory_failed=false
   if [[ -n "$password_file" ]]; then
-    ANSIBLE_BECOME_PASSWORD_FILE="$password_file" ansible-playbook "${args[@]}"
+    if ! ANSIBLE_BECOME_PASSWORD_FILE="$password_file" ansible-playbook "${args[@]}"; then inventory_failed=true; fi
   else
-    ansible-playbook "${args[@]}"
+    if ! ansible-playbook "${args[@]}"; then inventory_failed=true; fi
+  fi
+  if [[ "$inventory_failed" == true ]]; then
+    had_failures=true
+    echo "Collection failed for one or more hosts in $inventory; available results will still be published." >&2
   fi
   rm -f -- "$work/become-password"
 done
@@ -91,6 +98,7 @@ python3 "$here/files/render-server-hardware-for-selling.py" --hosts "$hosts" --i
 mkdir -p -- "$(dirname -- "$output")"
 if [[ -f "$output" ]] && cmp -s -- "$draft" "$output"; then
   echo "Report unchanged: $output"
+  if [[ "$had_failures" == true ]]; then exit 1; fi
   exit 0
 fi
 published_tmp=$(mktemp "$(dirname -- "$output")/.hardware-report.XXXXXXXX")
@@ -100,4 +108,8 @@ echo "Wrote $output"
 if [[ "$commit_report" == true ]]; then
   git -C "$repo" add -- "$output"
   git -C "$repo" commit --only -m 'Update server hardware inventory for selling' -- "$output"
+fi
+if [[ "$had_failures" == true ]]; then
+  echo 'Report committed with failed hosts marked; rerun after they are reachable.' >&2
+  exit 1
 fi
