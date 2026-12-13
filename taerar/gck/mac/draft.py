@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import re
 import sys
+from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
 ROOT = Path(__file__).resolve().parents[1]
 PRIVATE = ROOT.parents[2] / "cozadzban_non-public"
@@ -39,7 +40,11 @@ def cooldown_active(dates, minutes, now):
     timestamps = []
     for value in dates:
         text = " ".join(value.split())
-        parsed = datetime.fromisoformat(text)
+        try:
+            parsed = datetime.fromisoformat(text)
+        except ValueError:
+            fmt = "%d.%m.%Y %H:%M:%S" if len(text) == 19 else "%d.%m.%Y %H:%M"
+            parsed = datetime.strptime(text, fmt)
         if parsed.tzinfo is None:
             # Use the later occurrence of an ambiguous local time in autumn.
             parsed = parsed.replace(tzinfo=ZoneInfo("Europe/Warsaw"), fold=1)
@@ -61,6 +66,34 @@ def recent_report(page, minutes):
     rows.first.wait_for(state="attached")
     dates = [gck.read_list_fields(row)["Data zgłoszenia"] for row in rows.all()]
     return cooldown_active(dates, minutes, datetime.now(timezone.utc))
+
+
+def report_rows(page):
+    gck.check_page(page, "/mcity/incidents/list/user")
+    rows = page.locator(gck.REPORT_GRID).locator(gck.REPORT_ROWS).filter(has=page.locator(gck.DETAILS_LINK))
+    rows.first.wait_for(state="attached", timeout=10000)
+    return [gck.read_list_fields(row) for row in rows.all()]
+
+
+def confirmed_report(page, baseline, plate):
+    gck.open_report_list(page)
+    reports = report_rows(page)
+    matches = []
+    for report in reports:
+        number = report["Numer"]
+        if int(number) <= baseline:
+            continue
+        path = f"/mcity/incidents/preview/id.{number}/view.horizontal"
+        gck.navigate(page, gck.ORIGIN + path)
+        gck.check_page(page, path)
+        page.get_by_text(f"Podgląd zgłoszenia #{number}", exact=True).first.wait_for(timeout=10000)
+        tables = page.locator("table:visible").evaluate_all(gck.TABLE_ROWS)
+        values = [value for table in tables for label, value in gck.table_fields(table).items()
+                  if label.rstrip(":").strip().casefold() == "numer rejestracyjny"]
+        normalize = lambda value: re.sub(r"[^A-Z0-9]", "", value.upper())
+        if any(normalize(value) == normalize(plate) for value in values):
+            matches.append(number)
+    return matches[0] if len(matches) == 1 else None
 
 
 def control(page, name, selector="input:not([type=hidden]), textarea, select"):
@@ -161,6 +194,7 @@ def main():
             stage = "czas ostatniego zgłoszenia"
             if recent_report(page, row.get("minutes", int(cfg.get("GCK_MIN_INTERVAL_MINUTES", "65")))):
                 sys.exit(75)
+            baseline = max(int(report["Numer"]) for report in report_rows(page))
             stage = "kategoria"
             gck.navigate(page, gck.ORIGIN + "/mcity/incidents/category")
             gck.check_page(page, "/mcity/incidents/category")
@@ -172,11 +206,33 @@ def main():
             stage = "załączniki"
             attach(page, row["files"])
             Path(sys.argv[1], "ready").touch()
-            # Keep Chrome alive until the operator closes the draft.
-            page.wait_for_event("close", timeout=0)
+            # Read account history in a separate tab. Never submit the draft here.
+            while not page.is_closed():
+                try:
+                    page.wait_for_event("close", timeout=30000)
+                except PlaywrightTimeoutError:
+                    pass
+                if page.is_closed():
+                    break
+                history = page.context.new_page()
+                try:
+                    number = confirmed_report(history, baseline, row["plate"])
+                    if number:
+                        marker = Path(sys.argv[1], "confirmed.tmp")
+                        marker.write_text(number)
+                        marker.replace(Path(sys.argv[1], "confirmed"))
+                        break
+                except Exception:
+                    pass
+                finally:
+                    history.close()
+            if not page.is_closed():
+                page.wait_for_event("close", timeout=0)
     except Exception:
         if sys.argv[1] != "--login" and Path(sys.argv[1], "ready").exists():
             return
+        if sys.argv[1] != "--login":
+            Path(sys.argv[1], "failed-stage").write_text(stage)
         print("GCK: błąd etapu " + stage, file=sys.stderr)
         sys.exit(1)
 

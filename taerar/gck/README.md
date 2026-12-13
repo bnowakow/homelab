@@ -77,3 +77,11 @@ Jeśli budowanie i uruchomienie PostgreSQL zakończyło się pomyślnie, ale rej
 Panel nasłuchuje tylko na 127.0.0.1:8876, baza na 127.0.0.1:55432. Panel nie ma logowania. Nie wystawiaj go do sieci ani przez tunel. Zdjęcia i dane pozostają w bazie także po pominięciu lub zgłoszeniu. Zadbaj o ochronę wolumenu i kopii. Zmiana hasła w .env nie zmienia hasła już utworzonej roli PostgreSQL.
 
 Szczegóły techniczne i reguły rozwoju znajdują się w [CONTEXT.md](CONTEXT.md) i [AGENTS.md](AGENTS.md).
+
+Po ręcznym wysłaniu zostaw okno Chrome otwarte. Co 30 sekund aplikacja
+sprawdza listę zgłoszeń GCK. Wymaga nowego numeru zgłoszenia oraz zgodnego
+numeru rejestracyjnego w szczegółach. Po potwierdzeniu przenosi wszystkie
+zdjęcia tej sprawy z albumu źródłowego do albumu
+„Parkownie Harmonia ORO AWF” i je ukrywa. macOS wymaga pełnego dostępu do
+Zdjęć. Ukryte zdjęcia można znaleźć w albumie „Ukryte”. Ręczne oznaczenie
+sprawy jako zgłoszonej samo nie uruchamia przenoszenia.

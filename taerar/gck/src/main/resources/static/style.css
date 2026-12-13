@@ -118,3 +118,24 @@ input[aria-invalid=true],.bay-picker select[aria-invalid=true]{
 }
 .gallery:has([aria-invalid=true]) .field-error{grid-row:1}
 [aria-invalid=true]:focus-visible{outline:2px solid var(--error);outline-offset:4px}
+
+header nav,.queue-heading{display:flex;align-items:center;gap:.5rem}
+header nav a{padding:.5rem 1rem;border-radius:.5rem;text-decoration:none;font-weight:600}
+header nav a:hover{background:var(--surface);text-decoration:underline}
+header nav [aria-current=page]{background:var(--primary);color:white}
+.queue-heading{justify-content:space-between;margin-top:1rem}
+.queue-heading h2{margin:0}
+#updated,#queue small,#queue+p{color:var(--subtle)}
+#queue{display:grid;gap:.7rem}
+#queue a{display:grid;grid-template-columns:8rem 1fr 1.4fr;align-items:center;gap:1rem;padding:1rem;background:var(--card);border:1px solid var(--border);border-radius:12px;color:var(--ink);text-decoration:none;overflow-wrap:anywhere}
+#queue a:hover,#queue a:target,article:target{border-color:var(--accent)}
+#queue a:hover b{text-decoration:underline}
+#queue small{display:block}
+#queue strong{color:var(--accent)}
+#queue [data-state=ERROR] span{color:var(--error)}
+@media(max-width:700px){
+    header nav{order:3;flex:1 0 100%;margin-bottom:1rem}
+    header nav a{flex:1;text-align:center}
+    header h1{font-size:1.3rem}
+    #queue a{grid-template-columns:1fr;gap:.35rem}
+}

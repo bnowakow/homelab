@@ -1,0 +1,53 @@
+import Foundation
+import Photos
+
+let arguments = Array(CommandLine.arguments.dropFirst())
+guard arguments.count >= 2 else { exit(2) }
+let albumName = "Parkownie Harmonia ORO AWF"
+let authorization = DispatchSemaphore(value: 0)
+PHPhotoLibrary.requestAuthorization(for: .readWrite) { _ in authorization.signal() }
+guard authorization.wait(timeout: .now() + 60) == .success,
+      PHPhotoLibrary.authorizationStatus(for: .readWrite) == .authorized else { exit(3) }
+
+func albums(_ name: String) -> [PHAssetCollection] {
+    let options = PHFetchOptions()
+    options.predicate = NSPredicate(format: "title == %@", name)
+    let result = PHAssetCollection.fetchAssetCollections(with: .album, subtype: .any, options: options)
+    return (0..<result.count).map { result.object(at: $0) }
+}
+
+let source = albums(arguments[0])
+let destination = albums(albumName)
+guard source.count == 1, destination.count <= 1, arguments[0] != albumName,
+      source[0].canPerform(.removeContent),
+      destination.first?.canPerform(.addContent) != false else { exit(4) }
+let ids = Set(arguments.dropFirst())
+let options = PHFetchOptions()
+options.includeHiddenAssets = true
+let found = PHAsset.fetchAssets(withLocalIdentifiers: Array(ids), options: options)
+let assets = (0..<found.count).map { found.object(at: $0) }
+guard assets.count == ids.count else { exit(5) }
+
+var requested = false
+do {
+    try PHPhotoLibrary.shared().performChangesAndWait {
+        guard let original = PHAssetCollectionChangeRequest(for: source[0]) else { return }
+        let archive: PHAssetCollectionChangeRequest
+        if let existing = destination.first {
+            guard let request = PHAssetCollectionChangeRequest(for: existing) else { return }
+            archive = request
+        } else {
+            archive = PHAssetCollectionChangeRequest.creationRequestForAssetCollection(withTitle: albumName)
+        }
+        archive.addAssets(assets as NSArray)
+        original.removeAssets(assets as NSArray)
+        requested = true
+        for asset in assets {
+            PHAssetChangeRequest(for: asset).isHidden = true
+        }
+    }
+} catch {
+    exit(6)
+}
+
+guard requested else { exit(7) }

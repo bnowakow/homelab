@@ -42,6 +42,25 @@ fun valid(d: Decision) = d.confirmed && d.building in bays[d.bay].orEmpty() &&
 
 @RestController
 class Panel(private val db: NamedParameterJdbcTemplate) {
+    @GetMapping("/queue/status")
+    fun status(): List<Map<String,Any?>> = db.query("""
+        with throttle as (
+            select max(sent_at) + make_interval(mins => :minutes) as until_at from incident
+        )
+        select id, state, brand, plate, bay, taken, failure_stage,
+            case when state='READY' then row_number() over (partition by state order by taken,id) end as position,
+            case when state='READY' and until_at > current_timestamp then until_at end as blocked_until
+        from incident cross join throttle where state not in ('SENT','SKIP')
+        order by case state when 'DRAFT' then 0 when 'OPENING' then 1 when 'READY' then 2
+            when 'ERROR' then 3 else 4 end, taken,id
+    """, mapOf("minutes" to minimumMinutes(config))) { rs,_ ->
+        mapOf("id" to rs.getLong("id"), "state" to rs.getString("state"),
+            "brand" to rs.getString("brand"), "plate" to rs.getString("plate"), "bay" to rs.getObject("bay"),
+            "taken" to local(rs.getTimestamp("taken").toInstant(),"dd.MM.yyyy HH:mm"),
+            "failureStage" to rs.getString("failure_stage"), "position" to rs.getObject("position"),
+            "blockedUntil" to rs.getTimestamp("blocked_until")?.let { local(it.toInstant(),"dd.MM.yyyy HH:mm:ss") })
+    }
+
     @GetMapping("/queue")
     fun list(): Map<String,Any> {
         val rows = db.query("""select * from incident where state not in ('SENT','SKIP')
@@ -52,7 +71,7 @@ class Panel(private val db: NamedParameterJdbcTemplate) {
                 mapOf("asset" to p.getString("asset"),"date" to local(t,"dd.MM.yyyy HH:mm:ss"),"selected" to p.getBoolean("selected"),"gps" to p.gps(),"oversized" to p.getBoolean("oversized"))
             }
             mapOf("id" to id,"state" to rs.getString("state"),"revision" to rs.getLong("revision"),
-                "brand" to rs.getString("brand"),"plate" to rs.getString("plate"),"bay" to rs.getInt("bay"),
+                "failureStage" to (rs.getString("failure_stage") ?: ""), "brand" to rs.getString("brand"),"plate" to rs.getString("plate"),"bay" to rs.getInt("bay"),
                 "building" to rs.getString("building"),"hours" to rs.getString("hours"),"photos" to photos)
         }
         return mapOf("rows" to rows, "bays" to bays.flatMap { (bay, numbers) -> numbers.map {
@@ -106,6 +125,10 @@ class Panel(private val db: NamedParameterJdbcTemplate) {
             d.action=="SENT" && state=="DRAFT" -> {
                 db.update("""update incident set state='SENT', sent_at=clock_timestamp(),
                     revision=revision+1 where id=:id""",args)
+                return
+            }
+            d.action=="RETRY" && state=="ERROR" -> {
+                db.update("update incident set state='READY', failure_stage=null, revision=revision+1 where id=:id",args)
                 return
             }
             d.action=="REVIEW" && state in setOf("DRAFT","ERROR","READY") -> Unit

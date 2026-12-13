@@ -114,13 +114,20 @@ function bayPicker(grid, select, bays, row, checks) {
 }
 
 const states = {REVIEW:'Do weryfikacji', READY:'Gotowe do przygotowania w GCK', OPENING:'Otwieram Chrome',
-    DRAFT:'Szkic w Chrome · sprawdź wynik', ERROR:'Błąd przygotowania · sprawdź log'}
+    DRAFT:'Szkic w Chrome · sprawdź wynik', ERROR:'Nie udało się przygotować szkicu'}
 async function show() {
     const {rows,bays,defaults} = await (await fetch('/queue')).json()
     main.textContent = rows.length ? '' : 'Brak spraw do weryfikacji.'
     for (const row of rows) {
         const box = add(main,'article')
+        box.id = 'sprawa-'+row.id
         add(box,'h2','#'+row.id+' · '+states[row.state])
+        if (row.state === 'ERROR') {
+            const message = row.failureStage
+                ? 'GCK · etap: '+row.failureStage+'.'
+                : 'Nie udało się przygotować formularza GCK.'
+            add(box,'p',message+' Kliknij „Ponów przygotowanie”, aby spróbować w następnym cyklu.')
+        }
         const review = row.state === 'REVIEW'
         const grid = review ? add(box,'div') : box
         if (review) grid.className = 'review-grid'
@@ -241,7 +248,7 @@ async function show() {
                 }
                 const res = await fetch('/queue/'+row.id,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
                 if (!res.ok) return alert('Nie zapisano. Sprawdź daty, dane i aktualność kolejki.')
-                if (action === 'MOVE') return location.reload()
+                if (['MOVE','RETRY'].includes(action)) return location.reload()
                 if (action === 'READY') {
                     row.revision++
                     box.replaceChildren()
@@ -249,6 +256,7 @@ async function show() {
                     title.setAttribute('role','status')
                     add(box,'p',body.brand+' · '+body.plate+' · Zatoka '+body.bay+' · Opacka '+body.building)
                     add(box,'p','Sprawa jest w kolejce. Wysłanie wymaga ręcznego potwierdzenia w GCK.')
+                    add(box,'a','Sprawdź pozycję w kolejce').href = '/kolejka.html#sprawa-'+row.id
                     footer.replaceChildren()
                     box.append(footer)
                     button('Wróć do weryfikacji','REVIEW','Wycofać sprawę z kolejki?')
@@ -263,8 +271,10 @@ async function show() {
             button('Przenieś zaznaczone','MOVE','Przenieść zdjęcia do wybranej sprawy? Odświeżenie usunie niezapisane zmiany pól.')
             button('Pomiń','SKIP','Usunąć tę sprawę z kolejki?')
         }
+        if (row.state === 'ERROR') button('Ponów przygotowanie','RETRY')
         if (row.state === 'DRAFT') button('Oznacz jako zgłoszone','SENT','Czy GCK potwierdziło przyjęcie zgłoszenia?')
         if (['ERROR','READY','DRAFT'].includes(row.state)) button('Wróć do weryfikacji','REVIEW','Upewnij się, że nie wysłano zgłoszenia. Zamknij poprzedni szkic.')
     }
+    document.getElementById(location.hash.slice(1))?.scrollIntoView()
 }
 show().catch(()=>main.textContent='Błąd odczytu kolejki. Odśwież stronę.')

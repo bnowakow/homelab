@@ -9,7 +9,10 @@ help:
 build/ocr: mac/ocr.swift
 	@mkdir -p build
 	swiftc -module-cache-path build/swift-cache $< -o $@
-check-mac: build/ocr
+build/archive: mac/archive.swift
+	@mkdir -p build
+	swiftc -module-cache-path build/swift-cache $< -o $@
+check-mac: build/ocr build/archive
 	$(PYTHON) -B -m unittest discover -s mac
 	for script in src/main/resources/static/*.js; do node --check "$$script" || exit 1; done
 	node --test src/test/js/*.test.cjs
@@ -18,7 +21,7 @@ check-mac: build/ocr
 	docker compose config -q
 test: check-mac
 	./gradlew test
-build: build/ocr
+build: build/ocr build/archive
 	./gradlew bootJar
 clean:
 	./gradlew clean

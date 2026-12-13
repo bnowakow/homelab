@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/theme.js"></script>
+<title>Kolejka · GCK</title><link rel="stylesheet" href="/style.css">
+<header><h1>Opacka · GCK</h1><nav aria-label="Menu główne">
+<a href="/">Sprawy</a><a href="/kolejka.html" aria-current="page">Kolejka</a>
+</nav><label>Motyw <select id="theme">
+<option value="system">Systemowy</option><option value="light">Jasny</option><option value="dark">Ciemny</option>
+</select></label></header>
+<main>
+    <div class="queue-heading"><h2>Kolejka zgłoszeń</h2><button id="refresh">Odśwież</button></div>
+    <p id="updated" role="status">Wczytuję kolejkę…</p>
+    <section id="queue" aria-label="Aktywne sprawy"></section>
+    <p>Numer pozycji dotyczy gotowych spraw, od najstarszego parkowania. Wysyłkę potwierdzasz ręcznie w GCK.</p>
+</main>
+<script src="/queue.js"></script></html>
