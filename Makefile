@@ -1,6 +1,14 @@
-.PHONY: help install-git-hooks codex-commit claude-commit install-claude-codex-skills cron-install-rancher sync-dotfiles install-dotfiles
+.PHONY: help install-git-hooks codex-commit claude-commit install-claude-codex-skills claude-codex-repo-find-hardware-invoices cron-install-rancher sync-dotfiles install-dotfiles
 
 .DEFAULT_GOAL := help
+
+CLAUDE_CONFIG_DIR ?= $(HOME)/.claude
+linked_skill_targets := $(shell for skill in "$(CLAUDE_CONFIG_DIR)"/skills/codex-*; do \
+	if [ -L "$$skill" ] && [ -f "$$skill/SKILL.md" ]; then \
+		printf 'claude-%s\n' "$$(basename "$$skill")"; \
+	fi; \
+done)
+claude_skill_targets := $(filter-out claude-codex-repo-find-hardware-invoices,$(linked_skill_targets))
 
 help:
 	@echo "Rancher helper targets"
@@ -9,6 +17,9 @@ help:
 	@echo "  codex-commit          Commit staged changes with Codex, and optionally push"
 	@echo "  claude-commit         Commit staged changes with Claude, and optionally push"
 	@echo "  install-claude-codex-skills  Link Codex skills into Claude Code"
+	@echo "  claude-codex-repo-find-hardware-invoices  Find hardware invoices by machine in Codex (optional ARGS='...')"
+	@echo "  claude-codex-<skill>  Run a linked skill in Claude Code (optional ARGS='...')"
+	@$(foreach target,$(claude_skill_targets),printf '    %s\n' '$(target)';) :
 	@echo "  cron-install-rancher  Install Rancher maintenance cron and logrotate"
 	@echo "  sync-dotfiles         Copy this host's dotfiles from ~ into the repo and stage them"
 	@echo "  install-dotfiles      Copy repo dotfiles into ~, backing up existing files"
@@ -51,6 +62,15 @@ claude-commit:
 
 install-claude-codex-skills:
 	python3 utilities/install-codex-skills-for-claude.py
+
+claude-codex-repo-find-hardware-invoices:
+	codex 'Use the find-hardware-invoices skill at nas/ansible/skills/find-hardware-invoices/SKILL.md. Follow its workflow and save verified invoices under nas/invoices/<server>/ using the hardware source server name, never localhost.$(if $(ARGS), $(subst ','"'"',$(ARGS)))'
+
+.PHONY: $(claude_skill_targets)
+ifneq ($(strip $(claude_skill_targets)),)
+$(claude_skill_targets):
+	CLAUDE_CONFIG_DIR="$(CLAUDE_CONFIG_DIR)" claude '/$(patsubst claude-%,%,$@)$(if $(ARGS), $(subst ','"'"',$(ARGS)))'
+endif
 
 cron-install-rancher:
 	rancher/install-cron-rancher.sh
