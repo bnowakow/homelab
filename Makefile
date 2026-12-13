@@ -17,7 +17,7 @@ help:
 	@echo "  codex-commit          Commit staged changes with Codex, and optionally push"
 	@echo "  claude-commit         Commit staged changes with Claude, and optionally push"
 	@echo "  install-claude-codex-skills  Link Codex skills into Claude Code"
-	@echo "  claude-codex-repo-find-hardware-invoices  Find hardware invoices by machine in Codex (optional ARGS='...')"
+	@echo "  claude-codex-repo-find-hardware-invoices  Find invoices and generate a Polish resale PDF for all servers (optional ARGS='...')"
 	@echo "  claude-codex-<skill>  Run a linked skill in Claude Code (optional ARGS='...')"
 	@$(foreach target,$(claude_skill_targets),printf '    %s\n' '$(target)';) :
 	@echo "  cron-install-rancher  Install Rancher maintenance cron and logrotate"
@@ -64,7 +64,8 @@ install-claude-codex-skills:
 	python3 utilities/install-codex-skills-for-claude.py
 
 claude-codex-repo-find-hardware-invoices:
-	codex 'Use the find-hardware-invoices skill at nas/ansible/skills/find-hardware-invoices/SKILL.md. Follow its workflow and save verified invoices under nas/invoices/<server>/ using the hardware source server name, never localhost.$(if $(ARGS), $(subst ','"'"',$(ARGS)))'
+	@servers=$$(python3 nas/ansible/skills/find-hardware-invoices/servers.py) || exit 1; \
+	codex --search "Read and follow nas/ansible/skills/find-hardware-invoices/SKILL.md. Default scope: $$servers plus any additional physical servers in the inventory. Research used prices online and generate the private Polish resale PDF for every physical server even if Mail is unavailable. Report results per server."'$(if $(ARGS), $(subst ','"'"',$(ARGS)))'
 
 .PHONY: $(claude_skill_targets)
 ifneq ($(strip $(claude_skill_targets)),)
