@@ -1,2 +1,5 @@
-/invoices/
+# Private hardware records and BookStack credentials. Only the general README travels with Git.
+/invoices/*
+!/invoices/README.md
+/invoices/bookstack.env
 /invoices/logs/

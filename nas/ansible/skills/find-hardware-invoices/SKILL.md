@@ -1,11 +1,11 @@
 ---
 name: find-hardware-invoices
-description: Match physical hardware across all homelab servers to missing purchase invoices in Apple Mail, research used prices online and create a private Polish resale guide in PDF and editable DOCX.
+description: Match physical hardware across all homelab servers to missing purchase invoices in Apple Mail, research used prices online and create a private Polish resale guide and refresh its existing BookStack section.
 ---
 
 # Find hardware invoices
 
-Read `nas/invoices/AGENTS.md` if present. Read `nas/server-hardware-inventory-for-selling.md` and `nas/nas-hardware-purchase-notes.md` in the homelab repository. Build a checklist of identifiable physical parts, including systems, motherboards, CPUs, RAM part numbers, PCI cards, drives, chassis and power supplies. Treat virtual devices as descriptions of guests, not purchased hardware. Read the notes for already searched parts and existing evidence.
+Read `nas/invoices/README.md`, `nas/invoices/AGENTS.md` and `nas/invoices/CONTEXT.md` when present. Read `nas/server-hardware-inventory-for-selling.md` and `nas/nas-hardware-purchase-notes.md` in the homelab repository. Build a checklist of identifiable physical parts, including systems, motherboards, CPUs, RAM part numbers, PCI cards, drives, chassis and power supplies. Treat virtual devices as descriptions of guests, not purchased hardware. Read the notes for already searched parts and existing evidence.
 
 ## Server coverage
 
@@ -43,7 +43,7 @@ Create one private A4 guide in clear Polish for a nontechnical spouse. Deliver b
 
 Keep invoice data, personal details, serial numbers and network identifiers out of both documents and their metadata. Store drafts and pricing evidence only inside the ignored directory. Confirm both paths are Git-ignored and untracked. Use private permissions (0700 directories, 0600 files). Use a font supporting Polish glyphs and embed it in the PDF. Wrap long models and repeat table headers.
 
-Stage and render both files. Inspect the pages, check DOCX editability and links, verify totals and compare server coverage against the inventory in both versions. Replace the previous pair only after both pass. Restore the prior pair if either replacement fails. Report any missing or failed format explicitly and return both local paths and coverage on success. Do not publish listings or send the report.
+Stage and render both files. Inspect the pages, check DOCX editability and links, verify totals and compare server coverage against the inventory in both versions. Replace the previous pair only after both pass. Restore the prior pair if either replacement fails. Report any missing or failed format explicitly and return both local paths and coverage on success. The private BookStack update and NAS copy below are authorized. Do not publish listings or distribute the report elsewhere.
 
 ## BookStack editor copies
 
@@ -51,7 +51,19 @@ On every report run, also generate `nas/invoices/sprzedaz-serwerow.html` for ric
 
 Render each final PDF page at 144 dpi as a separate RGB PNG in `nas/invoices/bookstack-png/`, numbered `serwery-01.png` onwards for dragging into the page body. Check that each image opens and the count matches the PDF. Stage these copies privately and refresh them with the matching report, avoiding stale pages. Report the HTML path and image directory. Keep these copies local and Git-ignored.
 
-After validating the matching HTML, DOCX and PDF, run `python3 nas/ansible/skills/find-hardware-invoices/bookstack_export.py` from the repository root. Use a literal `<body>` wrapper for the HTML. Verify the resulting private `nas/invoices/sprzedaz-serwerow-bookstack.zip` contains the editable page and both attachments. Recommend Books → Import for this archive. Report the archive path and any packaging failure. Leave import to the user.
+After validating the matching HTML, DOCX and PDF, run `python3 nas/ansible/skills/find-hardware-invoices/bookstack_export.py` from the repository root. Use a literal `<body>` wrapper for the HTML. Verify the resulting private `nas/invoices/sprzedaz-serwerow-bookstack.zip` contains the editable page and both attachments. Keep the archive as a local export. Never import it to update the existing page.
+
+## Refresh the existing BookStack page
+
+After a successful full report run, update the editable report in [30 dzień](https://bookstack.rancher.tailscale.bnowakowski.pl/books/otworzyc-po-mojej-smierci/page/30-dzien) under **Serwerownia**. Follow `rancher/bookstack-embed-report.md` from this checkout. Use the freshly validated HTML to regenerate `nas/invoices/serwerownia-bookstack.txt` before the merge. Never reuse a stale fragment. Skip the write for incomplete, explicitly partial or local-only runs. Preserve the existing block markers, user notes and page permissions. Never create a second page.
+
+Log the page ID, stage, outcome and revision counts without credentials, HTML or private URLs. Report whether the update was verified, unchanged, skipped or blocked. Keep local outputs on API failure and describe the precise blocker. Refresh the private context file with the last verified revision, backup location and any pending follow-up, preserving user notes.
+
+## Upload the private invoice directory to the NAS
+
+At the end of each run, after saving evidence, checklist, reports and context, execute `bash nas/ansible/skills/find-hardware-invoices/upload-invoices.sh` from the repository root. This is a separate step even if BookStack is unavailable. Skip network writes for local-only or dry runs. The target is `sup@nas.localdomain.bnowakowski.pl:code/homelab/nas/invoices/` relative to the remote home. When already running from that same directory on the NAS, skip the self-copy.
+
+The helper performs a one-way SSH transfer with checksum verification. Preserve destination-only files and the script's credential and backup exclusions. Do not copy the directory with a fallback that bypasses these exclusions. Log start and outcome, with a specific failure reason and no credentials. Report NAS status separately from the page update. Retry the helper alone after a connection problem.
 
 ## Diagnostic log
 

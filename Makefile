@@ -17,7 +17,7 @@ help:
 	@echo "  codex-commit          Commit staged changes with Codex, and optionally push"
 	@echo "  claude-commit         Commit staged changes with Claude, and optionally push"
 	@echo "  install-claude-codex-skills  Link Codex skills into Claude Code"
-	@echo "  claude-codex-repo-find-hardware-invoices  Find invoices and generate a Polish resale guide for all servers (PDF and DOCX) (optional ARGS='...')"
+	@echo "  claude-codex-repo-find-hardware-invoices  Find invoices and refresh the Polish resale guide (PDF, DOCX and BookStack), sync to NAS (optional ARGS='...')"
 	@echo "  claude-codex-<skill>  Run a linked skill in Claude Code (optional ARGS='...')"
 	@$(foreach target,$(claude_skill_targets),printf '    %s\n' '$(target)';) :
 	@echo "  cron-install-rancher  Install Rancher maintenance cron and logrotate"

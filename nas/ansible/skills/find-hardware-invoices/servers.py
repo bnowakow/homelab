@@ -88,6 +88,8 @@ def main():
             f"Default scope: {hosts} plus any additional physical servers in the inventory. "
             "Save invoices and alternative purchase evidence. Research used prices online and "
             "generate the private Polish resale guide in both PDF and editable DOCX even if Mail is unavailable. "
+            "Refresh the existing BookStack report as specified in the skill after full validation. "
+            "Run the NAS upload step and report its verification status separately. "
             f"Append timestamped progress and failure reasons per server to {log}. "
             f"Report results per server. {args.run}"
         )
