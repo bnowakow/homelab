@@ -255,6 +255,7 @@ async function show() {
         }
         function button(text,action,question) {
             const btn = add(footer,'button',text)
+            if (action === 'READY' || action === 'SENT') btn.className = 'primary-action'
             btn.onclick = async () => {
                 if (action === 'READY' && !validate()) return
                 if (question && !confirm(question)) return
