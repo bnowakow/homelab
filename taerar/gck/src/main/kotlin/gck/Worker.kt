@@ -18,7 +18,7 @@ import java.util.Base64
 import java.util.concurrent.TimeUnit
 
 val warsaw = ZoneId.of("Europe/Warsaw")
-data class Asset(val asset: String, val taken: Instant)
+data class Asset(val asset: String, val taken: Instant, val gps: Gps? = null)
 data class Car(val brand: String = "", val plate: String = "")
 
 data class TextReading(val labels: List<String> = emptyList(), val plate: String = "")
@@ -48,14 +48,17 @@ class Worker(private val db: NamedParameterJdbcTemplate, manager: PlatformTransa
     private val http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build()
 
     fun scan() {
-        val known = db.queryForList("select asset from photo", emptyMap<String,Any>(), String::class.java).toSet()
+        val known = db.query("select asset,latitude,longitude from photo",emptyMap<String,Any>()) { rs,_ ->
+            rs.getString("asset") to rs.gps()
+        }.toMap()
         val album = config.getValue("ALBUM")
         val assets = try {
-            json.readValue(command("osascript","-l","JavaScript","mac/photos.js",album), Array<Asset>::class.java)
+            json.readValue(command("osascript","-l","JavaScript","mac/photos.js",album,"--gps"), Array<Asset>::class.java)
         } catch (e: Exception) {
             log.error("Nie można odczytać albumu Photos lub dat. Sprawdź uprawnienia Automatyzacji.")
             throw e
         }
+        backfillGps(assets.filter { it.asset in known && known[it.asset] == null })
         var failed = false
         for (asset in assets.filterNot { it.asset in known }.sortedBy { it.taken }) {
             val dir = Files.createTempDirectory("gck-photos").toFile()
@@ -82,6 +85,18 @@ class Worker(private val db: NamedParameterJdbcTemplate, manager: PlatformTransa
             } finally { dir.deleteRecursively() }
         }
         check(!failed)
+    }
+
+    fun backfillGps(assets: List<Asset>) {
+        val fixes = assets.mapNotNull { item ->
+            item.gps?.takeIf { it.valid() }?.let {
+                mapOf("asset" to item.asset,"lat" to it.lat,"lon" to it.lon)
+            }
+        }
+        if (fixes.isEmpty()) return
+        val updated = db.batchUpdate("""update photo set latitude=:lat,longitude=:lon
+            where asset=:asset and latitude is null""",fixes.toTypedArray())
+        log.info("Uzupełniono GPS dla {} zdjęć",updated.count { it > 0 })
     }
 
     private fun post(url: String, type: String, body: String): String {
@@ -115,7 +130,9 @@ class Worker(private val db: NamedParameterJdbcTemplate, manager: PlatformTransa
         }.firstOrNull { it != null }
         args["id"] = match ?: db.queryForObject(
             "insert into incident(taken,brand,plate) values(:taken,:brand,:plate) returning id",args,Long::class.java)!!
-        db.update("insert into photo(asset,incident_id,taken,jpeg) values(:asset,:id,:taken,:jpeg)",args)
+        val gps = asset.gps?.takeIf { it.valid() }
+        db.update("""insert into photo(asset,incident_id,taken,jpeg,latitude,longitude)
+            values(:asset,:id,:taken,:jpeg,:lat,:lon)""",args + mapOf("lat" to gps?.lat,"lon" to gps?.lon))
         db.update("update incident set revision=revision+1,brand=coalesce(nullif(brand,''),:brand) where id=:id",args)
     }
 

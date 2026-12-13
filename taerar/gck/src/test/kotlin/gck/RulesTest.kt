@@ -28,6 +28,21 @@ class RulesTest {
         }
     }
 
+    @Test fun gpsHints() {
+        val here = Gps(54.4,18.55)
+        fun known(id: Long, bay: Int = 2, delta: Double = 0.0) =
+            ConfirmedLocation(id,bay,here.copy(lat=here.lat+delta))
+        val history = (1L..3L).map { known(it) }
+        assertEquals(2,suggestBay(listOf(here),history).bay)
+        assertEquals("learning",suggestBay(listOf(here),List(5) { known(1) }).reason)
+        assertEquals("learning",suggestBay(listOf(here),history.take(2)+known(4,2,.001)).reason)
+        assertEquals("ambiguous",suggestBay(listOf(here),history+known(4,3)).reason)
+        assertEquals("spread",suggestBay(listOf(here,here.copy(lat=54.41)),history).reason)
+        assertEquals("missing",suggestBay(emptyList(),history).reason)
+        assertFalse(Gps(0.0,0.0).valid())
+        assertFalse(Gps(Double.NaN,18.0).valid())
+    }
+
     @Test fun grouping() {
         assertTrue(compatible(car,Car("",normalize("gd 12-345")),600))
         assertFalse(compatible(car,car,601))

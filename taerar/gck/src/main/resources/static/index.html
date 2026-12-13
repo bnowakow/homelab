@@ -1,7 +1,10 @@
 <!doctype html>
 <html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="/theme.js"></script>
 <title>GCK · Opacka</title><link rel="stylesheet" href="/style.css">
-<header><h1>Opacka · GCK</h1><a href="/">Odśwież kolejkę</a></header>
+<header><h1>Opacka · GCK</h1><a href="/">Odśwież kolejkę</a><label>Motyw <select id="theme">
+<option value="system">Systemowy</option><option value="light">Jasny</option><option value="dark">Ciemny</option>
+</select></label></header>
 <main>Wczytuję sprawy…</main>
 <template id="bay-map">
     <section class="bay-picker" aria-label="Wybór zatoki">
@@ -20,4 +23,6 @@
         <div class="building-choice" role="group" aria-label="Wybierz numer budynku" hidden></div>
     </section>
 </template>
+<script src="/plate.js"></script>
+<script src="/validation.js"></script>
 <script src="/panel.js"></script></html>

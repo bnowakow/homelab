@@ -11,6 +11,16 @@ Projekt w repozytorium homelab, uruchamiany lokalnie na taerar. Kotlin 2.3.21, S
 - mac/draft.py importuje bezpośrednio `wspolne/skills/archiwizuj-zgloszenia-gck/scripts/refresh_gck.py` z sąsiedniego checkoutu. Używa open_portal, read_credentials, navigate, submit_login, open_report_list i check_page. W tym procesie SECRETS wskazuje lokalny .env. Sesja archiwum pozostaje bez zmian. Zmianę współdzielonego modułu sprawdź przed uruchomieniem.
 - Formularz sprawdzony 13.12.2026 w zalogowanym Chrome. Ścieżka kategorii /mcity/incidents/category, formularz /mcity/incidents/add-problem/category.107. Przy zmianie adresu formularza adapter przerywa pracę. Pełny przebieg z rzeczywistymi załącznikami wymaga weryfikacji. Nie ma połączenia z interaktywną sesją ChatGPT. Automatyzacja pulpitu działa lokalnie przez JXA i Playwright.
 
+## Dane GPS
+
+V4 dodaje do photo opcjonalną parę latitude i longitude. Odczyt przez właściwość location w Zdjęciach korzysta z identyfikatora zasobu, a nie z czasu modyfikacji pliku. Synchronizacja uzupełnia wyłącznie brakujące pary. Zmiana grupowania przenosi zdjęcie razem ze współrzędnymi. Aplikacja nie wysyła osobno tych danych do usług mapowych ani do Pushover. Załącznik pozostaje niezmieniony i może zawierać metadane.
+
+POST /queue/{id}/bay-hint przyjmuje wybrane identyfikatory zdjęć. Każde potwierdzone parkowanie z READY, OPENING, DRAFT, ERROR lub SENT wnosi jeden punkt z median szerokości i długości. Większość punktów sprawy musi mieścić się w promieniu 15 m od jej mediany. W promieniu 25 m głosuje do pięciu najbliższych spraw. Najbliższa zatoka potrzebuje minimum trzech głosów i co najmniej 80% poparcia. Konkurencyjna zatoka w odległości różniącej się od najbliższej o najwyżej 5 m blokuje sugestię. Powrót do REVIEW wycofuje przykład z historii.
+
+## Podgląd rejestracji
+
+GET /plate-regions analizuje JPEG z bazy przez lokalne Apple Vision w trybie --regions. Współrzędne są znormalizowane względem lewego górnego rogu po uwzględnieniu orientacji EXIF. Pamięć procesu przechowuje do 128 wyników OCR. Panel dopasowuje kandydatów do numeru z tolerancją jednego błędu i rysuje wycinek w canvas z pełnego zdjęcia. Wycinek nie trafia do bazy ani do GCK. W localStorage zapisuje się tylko preferencja gck.theme.
+
 ## Stany
 
 REVIEW → READY → OPENING → DRAFT → SENT. SKIP ukrywa pominiętą sprawę. ERROR wymaga sprawdzenia portalu i powrotu do REVIEW. Po przerwaniu procesu OPENING przechodzi w ERROR przy kolejnym cyklu. DRAFT blokuje kolejne szkice. SENT jest ręcznym potwierdzeniem. Nie wolno wywnioskować wysłania z zamknięcia karty. Używaj pojedynczej instancji aplikacji.

@@ -5,10 +5,67 @@ function add(parent, tag, text = '') {
     parent.append(node)
     return node
 }
-function bayPicker(grid, select, bays) {
+function locationInfo(picker,row,checks) {
+    const section = add(picker,'section')
+    section.className = 'location-info'
+    const result = add(section,'div')
+    result.setAttribute('role','status')
+    const coordinates = add(section,'details')
+    const summary = add(coordinates,'summary')
+    const lines = row.photos.map((p,i) => {
+        const gps = p.gps ? p.gps.lat.toFixed(6)+', '+p.gps.lon.toFixed(6) : 'Brak GPS'
+        return add(coordinates,'div','Zdjęcie '+(i+1)+' · '+gps)
+    })
+    let request = 0
+    async function update() {
+        const version = ++request
+        const photos = row.photos.filter((p,i) => checks[i].checked)
+        const fixes = photos.filter(p => p.gps)
+        lines.forEach((line,i) => line.hidden = !checks[i].checked)
+        summary.textContent = 'GPS · '+fixes.length+' z '+photos.length+' zdjęć'
+        result.replaceChildren()
+        if (!photos.length || photos.length > 5) {
+            result.textContent = 'Wybierz od 1 do 5 zdjęć.'
+            return
+        }
+        if (!fixes.length) {
+            result.textContent = 'Brak GPS na wybranych zdjęciach. Wybierz zatokę ręcznie.'
+            return
+        }
+        const {lat,lon} = fixes[0].gps
+        summary.textContent += ' · '+lat.toFixed(6)+', '+lon.toFixed(6)
+        try {
+            const response = await fetch('/queue/'+row.id+'/bay-hint',{
+                method:'POST',headers:{'Content-Type':'application/json'},
+                body:JSON.stringify(photos.map(p=>p.asset))
+            })
+            if (!response.ok) throw Error()
+            const hint = await response.json()
+            if (version !== request) return
+            if (hint.bay) {
+                add(result,'span','Zatoka '+hint.bay+' · '+hint.votes+' z '+hint.nearby+' najbliższych potwierdzeń')
+                const use = add(result,'button','Wybierz zatokę '+hint.bay)
+                use.onclick = () => picker.querySelector('[data-bay="'+hint.bay+'"]').click()
+            } else if (hint.reason === 'learning') {
+                result.textContent = 'Potwierdzone parkowania w promieniu 25 m: '+hint.nearby+' z 3 potrzebnych do podpowiedzi.'
+            } else if (hint.reason === 'spread') {
+                result.textContent = 'Lokalizacje zdjęć są zbyt rozproszone. Sprawdź grupowanie.'
+            } else {
+                result.textContent = 'GPS nie wskazuje jednoznacznie zatoki. Wybierz ją ręcznie.'
+            }
+        } catch {
+            if (version === request) result.textContent = 'Podpowiedź GPS jest niedostępna. Wybierz zatokę ręcznie.'
+        }
+    }
+    checks.forEach(check => check.addEventListener('change',update))
+    update()
+}
+
+function bayPicker(grid, select, bays, row, checks) {
     const picker = document.querySelector('#bay-map').content.firstElementChild.cloneNode(true)
     grid.append(picker)
     picker.append(select.parentElement)
+    locationInfo(picker,row,checks)
     const markers = picker.querySelectorAll('[data-bay]')
     const buildings = picker.querySelector('.building-choice')
     const options = bays.map((b,i) => ({...b,index:String(i)}))
@@ -34,7 +91,7 @@ function bayPicker(grid, select, bays) {
         }
     }
     const selectedNumber = () => options.find(b => b.index === select.value)?.bay
-    select.onchange = () => highlight(selectedNumber())
+    select.onchange = event => highlight(selectedNumber() ?? event.detail)
     for (const marker of markers) {
         const number = Number(marker.dataset.bay)
         const choices = options.filter(b => b.bay === number)
@@ -49,14 +106,14 @@ function bayPicker(grid, select, bays) {
         marker.onclick = () => {
             if (choices.length === 1) select.value = choices[0].index
             else if (selectedNumber() !== number) select.value = ''
-            highlight(number)
+            select.dispatchEvent(new CustomEvent('change',{detail:number}))
             if (choices.length > 1) buildings.querySelector('button').focus()
         }
     }
     highlight(selectedNumber())
 }
 
-const states = {REVIEW:'Do weryfikacji', READY:'W kolejce do Chrome', OPENING:'Otwieram Chrome',
+const states = {REVIEW:'Do weryfikacji', READY:'Gotowe do przygotowania w GCK', OPENING:'Otwieram Chrome',
     DRAFT:'Szkic w Chrome · sprawdź wynik', ERROR:'Błąd przygotowania · sprawdź log'}
 async function show() {
     const {rows,bays,defaults} = await (await fetch('/queue')).json()
@@ -83,7 +140,7 @@ async function show() {
             check.type = 'checkbox'
             check.checked = p.selected
             check.disabled = !review
-            label.append(p.date)
+            label.append(p.date + (p.oversized ? ' · ponad 200 MB' : ''))
             return check
         })
         const fields = add(details,'div')
@@ -97,13 +154,24 @@ async function show() {
         const brand = input('Marka',row.brand)
         brand.placeholder = 'Sam producent'
         brand.maxLength = 60
+        brand.addEventListener('input',()=>{
+            if (brand.value.trim()) showFieldError(brand,null,'error-'+row.id+'-brand')
+        })
         if (review) {
-            const save = add(fields,'button','Zapisz markę')
-            const message = add(fields,'span')
+            const rowControls = add(fields,'div')
+            rowControls.className = 'brand-row'
+            rowControls.append(brand.parentElement)
+            const save = add(rowControls,'button','Zapisz markę')
+            const message = add(rowControls,'span')
             message.setAttribute('role','status')
             save.onclick = async () => {
                 const value = brand.value.trim()
-                if (!value) return alert('Wpisz producenta.')
+                if (!value) {
+                    showFieldError(brand,'Wpisz markę pojazdu.','error-'+row.id+'-brand')
+                    brand.focus()
+                    brand.scrollIntoView({block:'center'})
+                    return
+                }
                 save.disabled = true
                 try {
                     const res = await fetch('/queue/'+row.id,{method:'POST',headers:{'Content-Type':'application/json'},
@@ -118,6 +186,7 @@ async function show() {
             }
         }
         const plate = input('Rejestracja',row.plate)
+        if (review) platePreview(fields,plate,row,gallery)
         const bay = input('Zatoka · Opacka',null,'select')
         add(bay,'option','Wybierz…').value = ''
         bays.forEach((b,i) => {
@@ -125,7 +194,7 @@ async function show() {
             opt.value = i
             opt.selected = row.bay === b.bay && row.building === b.building
         })
-        if (review) bayPicker(grid,bay,bays)
+        if (review) bayPicker(grid,bay,bays,row,checks)
         const hours = input('Godzina / zakres',row.hours)
         const selected = () => row.photos.filter((p,i) => checks[i].checked)
         function times() {
@@ -140,6 +209,10 @@ async function show() {
             add(details,'p',defaults.OFFENCE+' · Policja: '+defaults.POLICE+' · Zdjęcia własne: '+defaults.PERSONAL)
             add(details,'p','Adres korespondencyjny: '+defaults.ADDRESS)
         }
+        const validate = review && validateReview({
+            id:row.id,fields:{photos:checks[0],brand,plate,hours,bay},gallery,selected,
+            buildingChoice:grid.querySelector('.building-choice')
+        })
         const footer = add(box,'footer')
         let target
         if (review) {
@@ -153,6 +226,7 @@ async function show() {
         function button(text,action,question) {
             const btn = add(footer,'button',text)
             btn.onclick = async () => {
+                if (action === 'READY' && !validate()) return
                 if (question && !confirm(question)) return
                 const body = {action,revision:row.revision}
                 if (action === 'MOVE') {
@@ -162,15 +236,24 @@ async function show() {
                         return alert('Aby rozdzielić sprawę, wybierz część zdjęć.')
                 }
                 if (action === 'READY') {
-                    if (!brand.value.trim() || !plate.value.trim() || !hours.value.trim() || !bay.value ||
-                        selected().length < 1 || selected().length > 5)
-                        return alert('Sprawdź markę, numer, zatokę, czas i liczbę zdjęć.')
                     Object.assign(body,bays[bay.value],{brand:brand.value,plate:plate.value,hours:hours.value,
                         photos:selected().map(p=>p.asset),confirmed:true})
                 }
                 const res = await fetch('/queue/'+row.id,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
                 if (!res.ok) return alert('Nie zapisano. Sprawdź daty, dane i aktualność kolejki.')
                 if (action === 'MOVE') return location.reload()
+                if (action === 'READY') {
+                    row.revision++
+                    box.replaceChildren()
+                    const title = add(box,'h2','#'+row.id+' · '+states.READY)
+                    title.setAttribute('role','status')
+                    add(box,'p',body.brand+' · '+body.plate+' · Zatoka '+body.bay+' · Opacka '+body.building)
+                    add(box,'p','Sprawa jest w kolejce. Wysłanie wymaga ręcznego potwierdzenia w GCK.')
+                    footer.replaceChildren()
+                    box.append(footer)
+                    button('Wróć do weryfikacji','REVIEW','Wycofać sprawę z kolejki?')
+                    return
+                }
                 box.remove()
                 if (!main.children.length) location.reload()
             }

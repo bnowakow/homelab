@@ -1,0 +1,118 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 https://bnowakowski.pl
+// Multibranch Pipeline gck. Jenkins checks out the homelab repository.
+pipeline {
+  agent {
+    kubernetes {
+      defaultContainer 'jdk'
+      yaml '''
+apiVersion: v1
+kind: Pod
+spec:
+  # Use k3s DNS without the host Tailscale search suffixes.
+  dnsPolicy: None
+  dnsConfig:
+    nameservers:
+    - 10.43.0.10
+    searches:
+    - apps-jenkins.svc.cluster.local
+    - svc.cluster.local
+    - cluster.local
+    options:
+    - name: ndots
+      value: "5"
+  containers:
+  - name: jdk
+    image: eclipse-temurin:17-jdk-jammy
+    command: ["sleep"]
+    args: ["infinity"]
+    env:
+    - name: DOCKER_HOST
+      value: tcp://127.0.0.1:2375
+    - name: TESTCONTAINERS_HOST_OVERRIDE
+      value: 127.0.0.1
+    # The whole pod is deleted after the build; Ryuk cleanup is unnecessary.
+    - name: TESTCONTAINERS_RYUK_DISABLED
+      value: "true"
+    - name: TZ
+      value: Europe/Warsaw
+    resources:
+      requests:
+        cpu: "1"
+        memory: 3Gi
+      limits:
+        cpu: "4"
+        memory: 6Gi
+  - name: node
+    image: node:22-bookworm-slim
+    command: ["sleep", "infinity"]
+  - name: dind
+    image: docker:27.5.1-dind
+    securityContext:
+      privileged: true
+    env:
+    - name: DOCKER_TLS_CERTDIR
+      value: ""
+    # Pass the full dockerd command: if the args start with "--", the image's
+    # entrypoint prepends its default --host=tcp://0.0.0.0:2375.
+    # --tls=false states the intent to run without TLS on loopback.
+    args: ["dockerd", "--host=tcp://127.0.0.1:2375", "--host=unix:///var/run/docker.sock", "--tls=false"]
+    resources:
+      requests:
+        cpu: 250m
+        memory: 512Mi
+      limits:
+        cpu: "4"
+        memory: 2Gi
+    volumeMounts:
+    - name: docker-storage
+      mountPath: /var/lib/docker
+  volumes:
+  - name: docker-storage
+    emptyDir: {}
+'''
+    }
+  }
+
+  options {
+    buildDiscarder(logRotator(numToKeepStr: '30', artifactNumToKeepStr: '5'))
+    disableConcurrentBuilds()
+    timeout(time: 45, unit: 'MINUTES')
+  }
+
+  stages {
+    stage('Panel') {
+      steps {
+        container('node') {
+          dir('taerar/gck') {
+            sh '''
+              set -eu
+              for script in src/main/resources/static/*.js; do node --check "$script"; done
+              node --test src/test/js/*.test.cjs
+            '''
+          }
+        }
+      }
+    }
+    stage('Test & bootJar') {
+      steps {
+        dir('taerar/gck') {
+          sh '''
+            set -eu
+            curl -fsS --retry 30 --retry-connrefused --retry-delay 2 http://127.0.0.1:2375/_ping
+            cp .env.sample .env
+            ./gradlew --no-daemon clean test bootJar
+          '''
+        }
+      }
+      post {
+        always {
+          junit 'taerar/gck/build/test-results/test/*.xml'
+        }
+        success {
+          archiveArtifacts artifacts: 'taerar/gck/build/libs/gck.jar', fingerprint: true
+        }
+      }
+    }
+  }
+}

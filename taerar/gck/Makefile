@@ -1,17 +1,18 @@
 .DEFAULT_GOAL := help
 export JAVA_HOME := $(shell /usr/libexec/java_home -v 17)
 PYTHON := ../../../cozadzban_non-public/.venv/bin/python3
-.PHONY: help build test clean run run-local start stop status logs panel docker-up docker-down docker-logs docker-pg-shell docker-pg-backup login-gck check-mac
+.PHONY: help build test clean run run-local start restart stop status logs panel docker-up docker-down docker-logs docker-pg-shell docker-pg-backup login-gck check-mac
 
 help:
-	@echo 'make test | build | run-local | start | stop | status | logs | panel | login-gck'
+	@echo 'make test | build | run-local | start | restart | stop | status | logs | panel | login-gck'
 	@echo 'make docker-up | docker-down | docker-logs | docker-pg-shell | docker-pg-backup'
 build/ocr: mac/ocr.swift
 	@mkdir -p build
 	swiftc -module-cache-path build/swift-cache $< -o $@
 check-mac: build/ocr
 	$(PYTHON) -B -m unittest discover -s mac
-	node --check src/main/resources/static/panel.js
+	for script in src/main/resources/static/*.js; do node --check "$$script" || exit 1; done
+	node --test src/test/js/*.test.cjs
 	@mkdir -p build
 	osacompile -l JavaScript -o build/photos.scpt mac/photos.js
 	docker compose config -q
@@ -35,6 +36,8 @@ run run-local: docker-up build
 	"$(JAVA_HOME)/bin/java" -Duser.timezone=UTC -jar build/libs/gck.jar
 start: docker-up build
 	bash mac/agent.sh start
+restart:
+	$(MAKE) test && $(MAKE) start && $(MAKE) panel
 stop status:
 	bash mac/agent.sh $@
 logs:

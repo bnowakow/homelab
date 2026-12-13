@@ -29,6 +29,20 @@ make panel
 3. „Potwierdź i przygotuj szkic” zezwala na wprowadzenie danych i dodanie zdjęć w GCK w następnym cyklu. Najpierw otworzy się najstarsza gotowa sprawa. Nie zamykaj okna podczas wypełniania.
 4. Sprawdź wszystkie pola i podglądy załączników w Chrome. Po ręcznym wysłaniu poczekaj na potwierdzenie portalu, zamknij okno i w odświeżonym panelu kliknij „Oznacz jako zgłoszone”. Przy niepewnym wyniku najpierw sprawdź „Moje zgłoszenia”. Aby ponowić niewysłany szkic, zamknij okno, wróć do weryfikacji i zatwierdź ponownie.
 
+## GPS i podpowiedzi zatok
+
+Pod listą zatok rozwiń „GPS”, żeby porównać współrzędne wybranych zdjęć. Wiersz podsumowania pokazuje pierwsze zaznaczone ujęcie z lokalizacją. Zmiana zaznaczenia zdjęć przelicza podpowiedź. GPS opisuje pozycję aparatu, która może różnić się od położenia samochodu.
+
+Przy każdej synchronizacji aplikacja uzupełnia brakujące współrzędne zdjęć nadal dostępnych w albumie. Do podpowiedzi potrzeba przynajmniej trzech potwierdzonych parkowań w promieniu 25 m. Kilka zdjęć jednego parkowania to jeden przykład. Przy niejednoznacznych wynikach, braku GPS lub zbyt małej liczbie przykładów wybierz zatokę ręcznie. Kliknięcie podpowiedzi ustawia zatokę na mapie. Dla zatoki 1 nadal trzeba wskazać budynek. Samo kliknięcie nie zatwierdza zgłoszenia.
+
+„Potwierdź i przygotuj szkic” najpierw sprawdza pola. Błędne pola mają czerwone tło, obramowanie i komunikat. Panel przewija się do pierwszego błędu i ustawia tam fokus. Po poprawieniu danych i potwierdzeniu status zmienia się na READY. Sprawa czeka wtedy na przygotowanie formularza w Chrome. „Oznacz jako zgłoszone” jest przeznaczone wyłącznie dla spraw przyjętych przez GCK.
+
+## Zbliżenie tablicy i wygląd panelu
+
+Nad polem rejestracji panel pokazuje wycinek oryginalnego zdjęcia. Porównaj znaki z wpisanym numerem. „Inne ujęcie” przełącza między znalezionymi fragmentami. Jeśli automat ominął tablicę lub pokazał sąsiedni pojazd, kliknij „Zaznacz tablicę”, wybierz zdjęcie i przeciągnij po tablicy od rogu do rogu. Podgląd nie zmienia zdjęcia ani załączników. Ręczne kadrowanie działa do odświeżenia widoku.
+
+W nagłówku wybierz motyw systemowy, jasny albo ciemny. Przeglądarka zapamiętuje motyw. Kolory zdjęć i zbliżeń pozostają takie same.
+
 ## Marka i odstęp między zgłoszeniami
 
 W polu marki wystarczy producent. „Zapisz markę” zapisuje tylko to pole bez wyboru zatoki, zmiany statusu ani otwierania GCK. Model wizyjny dostaje instrukcję sprawdzenia emblematu. OCR odczytuje napisy i może skojarzyć wybrane oznaczenia modelu z producentem. Sprawdź propozycję przed zatwierdzeniem.

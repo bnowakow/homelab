@@ -47,9 +47,9 @@ class Panel(private val db: NamedParameterJdbcTemplate) {
         val rows = db.query("""select * from incident where state not in ('SENT','SKIP')
             order by taken,id""",emptyMap<String,Any>()) { rs,_ ->
             val id = rs.getLong("id")
-            val photos = db.query("select asset,taken,selected from photo where incident_id=:id order by taken,asset",mapOf("id" to id)) { p,_ ->
+            val photos = db.query("select asset,taken,selected,latitude,longitude,octet_length(jpeg)>200000000 as oversized from photo where incident_id=:id order by taken,asset",mapOf("id" to id)) { p,_ ->
                 val t = p.getTimestamp("taken").toInstant()
-                mapOf("asset" to p.getString("asset"),"date" to local(t,"dd.MM.yyyy HH:mm:ss"),"selected" to p.getBoolean("selected"))
+                mapOf("asset" to p.getString("asset"),"date" to local(t,"dd.MM.yyyy HH:mm:ss"),"selected" to p.getBoolean("selected"),"gps" to p.gps(),"oversized" to p.getBoolean("oversized"))
             }
             mapOf("id" to id,"state" to rs.getString("state"),"revision" to rs.getLong("revision"),
                 "brand" to rs.getString("brand"),"plate" to rs.getString("plate"),"bay" to rs.getInt("bay"),
