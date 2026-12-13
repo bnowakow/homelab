@@ -64,8 +64,7 @@ install-claude-codex-skills:
 	python3 utilities/install-codex-skills-for-claude.py
 
 claude-codex-repo-find-hardware-invoices:
-	@servers=$$(python3 nas/ansible/skills/find-hardware-invoices/servers.py) || exit 1; \
-	codex --search "Read and follow nas/ansible/skills/find-hardware-invoices/SKILL.md. Default scope: $$servers plus any additional physical servers in the inventory. Research used prices online and generate the private Polish resale PDF for every physical server even if Mail is unavailable. Report results per server."'$(if $(ARGS), $(subst ','"'"',$(ARGS)))'
+	@python3 nas/ansible/skills/find-hardware-invoices/servers.py --run '$(subst ','"'"',$(ARGS))'
 
 .PHONY: $(claude_skill_targets)
 ifneq ($(strip $(claude_skill_targets)),)
