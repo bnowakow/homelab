@@ -55,8 +55,9 @@ def audit(stage, summarize=False):
             with tempfile.NamedTemporaryFile(mode="w", dir=folder, delete=False) as tmp:
                 tmp.write("\n".join(lines) + "\n")
             os.replace(tmp.name, folder / "stan-dokumentow.md")
-    logging.info("%s checklist=%s resale_pdf=%s", stage, checklist.exists(),
-                 (root / "sprzedaz-serwerow.pdf").is_file())
+    logging.info("%s checklist=%s resale_pdf=%s resale_docx=%s", stage, checklist.exists(),
+                 (root / "sprzedaz-serwerow.pdf").is_file(),
+                 (root / "sprzedaz-serwerow.docx").is_file())
     return ", ".join(hosts) or "all physical servers in the inventory"
 
 
@@ -86,7 +87,7 @@ def main():
             "Read and follow nas/ansible/skills/find-hardware-invoices/SKILL.md. "
             f"Default scope: {hosts} plus any additional physical servers in the inventory. "
             "Save invoices and alternative purchase evidence. Research used prices online and "
-            "generate the private Polish resale PDF even if Mail is unavailable. "
+            "generate the private Polish resale guide in both PDF and editable DOCX even if Mail is unavailable. "
             f"Append timestamped progress and failure reasons per server to {log}. "
             f"Report results per server. {args.run}"
         )

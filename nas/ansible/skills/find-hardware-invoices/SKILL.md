@@ -1,6 +1,6 @@
 ---
 name: find-hardware-invoices
-description: Match physical hardware across all homelab servers to missing purchase invoices in Apple Mail, research used prices online and create a private Polish resale PDF.
+description: Match physical hardware across all homelab servers to missing purchase invoices in Apple Mail, research used prices online and create a private Polish resale guide in PDF and editable DOCX.
 ---
 
 # Find hardware invoices
@@ -25,7 +25,7 @@ Maintain the shared `nas/invoices/hardware-invoice-checklist.json` across runs. 
 
 Use the available computer-use capability to search **Apple Mail** across all mailboxes. Search exact model and part numbers first, then product families and seller/order phrases. Open likely messages and attachments, and verify that each invoice actually names or clearly identifies the matching hardware. A purchase confirmation without an invoice should be recorded as such. Save each verified missing invoice in the matching machine directory. Also preserve the strongest available alternative proof for purchases without invoices. Revisit receipt_evidence and purchase_confirmations from prior runs even if their searches were marked complete. Inspect seller receipt links and original attachments. Save original receipts with prefix paragon- and export purchase or payment emails as PDF with prefix potwierdzenie- in the server directory. Use model and date in filenames. Verify saved documents against the order before recording their relative paths in the corresponding evidence entries. Never count these as invoices. If blocked, record the reason and message locator. Report actual files saved per server, distinguishing invoices, receipts, confirmations and missing documents. Include in the shared private checklist the evidence link or mailbox/message locator, match confidence, and any unresolved candidates. Do not copy personal details into chat or Git.
 
-If computer use or Apple Mail access is unavailable, pause only invoice retrieval, continue valuation and PDF generation, and state that limitation; do not infer that no invoice exists. If an action would send, delete or alter mail, ask before doing it. Report which hardware has a verified invoice and which remains unresolved, without exposing personal invoice data.
+If computer use or Apple Mail access is unavailable, pause only invoice retrieval, continue valuation and generation of both formats, and state that limitation; do not infer that no invoice exists. If an action would send, delete or alter mail, ask before doing it. Report which hardware has a verified invoice and which remains unresolved, without exposing personal invoice data.
 
 ## Used prices and Polish resale guide
 
@@ -35,14 +35,16 @@ Search the live web for each distinct used model and configuration, reusing evid
 
 For each server calculate a parts subtotal from quantities and representative used unit prices. Compare against similar complete used systems. Explain adjustments for condition, missing components and selling as a bundle. Avoid double counting complete systems and components. Recommend one rounded listing price in PLN per complete server with a realistic range and short rationale. Label incomplete estimates and identify exclusions. When evidence cannot support a price, explain the gap.
 
-Create a single private A4 PDF at `nas/invoices/sprzedaz-serwerow.pdf` in clear Polish for a nontechnical spouse. Begin with a dated summary of servers, recommended prices and ranges. Start each server on a new page with:
+Create one private A4 guide in clear Polish for a nontechnical spouse. Deliver both `nas/invoices/sprzedaz-serwerow.docx` and `nas/invoices/sprzedaz-serwerow.pdf` on every report run. Use native editable Word headings, paragraphs, tables and hyperlinks in the DOCX. Export the PDF from that DOCX or generate both from the same data. Keep dates, quantities, prices, listing text and source links identical. Begin with a dated summary of servers, recommended prices and ranges. Start each server on a new page with:
 
 - Source server name for identification and a table of component, exact model, quantity, unit price and line total.
 - A ready-to-copy Polish listing title and description covering configuration, intended use, verified condition, included items and known defects. Omit internal hostnames from public copy. Avoid unsupported promises about testing, warranty or disk erasure.
 - Recommended price, calculation, uncertainties and references to a dated source appendix with clickable links.
 
-Keep invoice data, personal details, serial numbers and network identifiers out of the PDF. Store drafts and pricing evidence only inside the ignored directory. Confirm Git ignores the output and it is untracked. Use private permissions (0700 directories, 0600 files). Embed a font with Polish glyphs, wrap long models and repeat table headers. Render and inspect the pages, verify totals and compare all server sections against the inventory before atomically replacing the prior report. If research or rendering fails, preserve the previous complete PDF and report the gap. Return the local path and coverage. Do not publish listings or send the report.
+Keep invoice data, personal details, serial numbers and network identifiers out of both documents and their metadata. Store drafts and pricing evidence only inside the ignored directory. Confirm both paths are Git-ignored and untracked. Use private permissions (0700 directories, 0600 files). Use a font supporting Polish glyphs and embed it in the PDF. Wrap long models and repeat table headers.
+
+Stage and render both files. Inspect the pages, check DOCX editability and links, verify totals and compare server coverage against the inventory in both versions. Replace the previous pair only after both pass. Restore the prior pair if either replacement fails. Report any missing or failed format explicitly and return both local paths and coverage on success. Do not publish listings or send the report.
 
 ## Diagnostic log
 
-When the launcher supplies a log path, append timestamped progress there at the start and end of each server search, document verification, export and PDF generation. Include the server, stage, counts, outcome and specific blocker or reason for skipping a document. Exclude message contents, personal information, order identifiers, links and credentials. Preserve earlier entries. The launcher independently audits the checklist and files before and after the session.
+When the launcher supplies a log path, append timestamped progress there at the start and end of each server search, document verification, export and generation of each report format. Include the server, stage, counts, outcome and specific blocker or reason for skipping a document. Exclude message contents, personal information, order identifiers, links and credentials. Preserve earlier entries. The launcher independently audits the checklist and files before and after the session.
