@@ -9,6 +9,25 @@ class RulesTest {
     private val car = Car("Ford","GD12345")
     private val validCase = Decision(2,"READY","Ford","GD12345",1,"33","13:00",listOf("a"),true)
 
+    @Test fun manufacturerOnly() {
+        assertEquals("Opel",manufacturer("OPEL Astra H"))
+        assertEquals("Opel",fromLabels(listOf("ASTRA","123","OPEL")))
+        assertEquals("Opel",fromLabels(listOf("ASTRA")))
+        assertEquals("Vauxhall",manufacturer("Vauxhall Astra"))
+        assertEquals("Land Rover",manufacturer("Land Rover Discovery"))
+        assertEquals("Mercedes-Benz",manufacturer("Mercedes-Benz C200"))
+        assertEquals("",fromLabels(listOf("ASTRA","VOLVO")))
+        assertEquals("",manufacturer("unknown"))
+    }
+
+    @Test fun throttleConfiguration() {
+        assertEquals(65,minimumMinutes(emptyMap()))
+        assertEquals(80,minimumMinutes(mapOf("GCK_MIN_INTERVAL_MINUTES" to "80")))
+        for (invalid in listOf("0","-1","bad","")) {
+            assertFails { minimumMinutes(mapOf("GCK_MIN_INTERVAL_MINUTES" to invalid)) }
+        }
+    }
+
     @Test fun grouping() {
         assertTrue(compatible(car,Car("",normalize("gd 12-345")),600))
         assertFalse(compatible(car,car,601))

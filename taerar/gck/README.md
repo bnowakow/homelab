@@ -25,9 +25,27 @@ make panel
 ## Obsługa
 
 1. W [panelu na Macu](http://127.0.0.1:8876/) otwórz zdjęcia w pełnym rozmiarze. Sprawdź grupowanie. Aby połączyć sprawy, wybierz zdjęcia i numer sprawy docelowej. Aby je rozdzielić, wybierz część zdjęć i „Nowa sprawa”. Kliknij „Przenieś zaznaczone” przed edycją pól.
-2. Wybierz 1–5 zdjęć z jednego dnia do 200 MB każde. Sprawdź markę, numer, godzinę lub zakres, zatokę i treść oświadczeń. Godziny wynikają z czasu pierwszego i ostatniego zaznaczonego zdjęcia. Czas obserwacji 2 min pochodzi z opisu użytkownika. Jeśli opis lub odpowiedzi nie pasują, nie potwierdzaj sprawy. Zmień ustawienia i uruchom aplikację ponownie przed weryfikacją.
+2. Wybierz 1–5 zdjęć z jednego dnia do 200 MB każde. Sprawdź markę, numer, godzinę lub zakres i treść oświadczeń. Kliknij zatokę na mapie albo wybierz ją z listy. Zatoka 1 wymaga wskazania numeru 31 lub 33. Przy Opackiej 19 wybierz 5 od wschodu lub 6 od południa. Godziny wynikają z czasu pierwszego i ostatniego zaznaczonego zdjęcia. Czas obserwacji 2 min pochodzi z opisu użytkownika. Jeśli opis lub odpowiedzi nie pasują, nie potwierdzaj sprawy. Zmień ustawienia i uruchom aplikację ponownie przed weryfikacją.
 3. „Potwierdź i przygotuj szkic” zezwala na wprowadzenie danych i dodanie zdjęć w GCK w następnym cyklu. Najpierw otworzy się najstarsza gotowa sprawa. Nie zamykaj okna podczas wypełniania.
 4. Sprawdź wszystkie pola i podglądy załączników w Chrome. Po ręcznym wysłaniu poczekaj na potwierdzenie portalu, zamknij okno i w odświeżonym panelu kliknij „Oznacz jako zgłoszone”. Przy niepewnym wyniku najpierw sprawdź „Moje zgłoszenia”. Aby ponowić niewysłany szkic, zamknij okno, wróć do weryfikacji i zatwierdź ponownie.
+
+## Marka i odstęp między zgłoszeniami
+
+W polu marki wystarczy producent. „Zapisz markę” zapisuje tylko to pole bez wyboru zatoki, zmiany statusu ani otwierania GCK. Model wizyjny dostaje instrukcję sprawdzenia emblematu. OCR odczytuje napisy i może skojarzyć wybrane oznaczenia modelu z producentem. Sprawdź propozycję przed zatwierdzeniem.
+
+`GCK_MIN_INTERVAL_MINUTES=65` w `.env` określa minimalną przerwę. Zrestartuj aplikację po zmianie. Odstęp liczy się dla całego konta, niezależnie od zatoki i auta. Aplikacja zapisuje czas kliknięcia „Oznacz jako zgłoszone” w bazie. Przed otwarciem nowego formularza sprawdza też najnowszy wpis na pierwszej stronie „Moich zgłoszeń”. Czas bez sekund zaokrągla w górę do końca minuty. Nieczytelna historia lub nieoczekiwana kolejność dat zatrzymuje przygotowanie szkicu.
+
+Jeśli potwierdzisz zgłoszenie o 12.10, kolejny szkic może być przygotowany najwcześniej o 13.15, podczas pierwszego cyklu po upływie limitu. Zdjęcia są importowane nadal co godzinę. Zamykanie okna nie potwierdza wysłania.
+
+## Restart usługi na Macu
+
+`make start` buduje JAR, przygotowuje nową kopię i czeka na zakończenie poprzedniego procesu przez `launchctl bootout --wait`. Usługa używa `run/gck.jar`, aby kolejna kompilacja nie zmieniła pliku uruchomionej JVM. Start kończy się sprawdzeniem odpowiedzi panelu na `/queue`.
+
+Jeśli budowanie i uruchomienie PostgreSQL zakończyło się pomyślnie, ale rejestracja usługi zwróciła `Bootstrap failed: 5`, sprawdź `make status`. W terminalu zalogowanego użytkownika macOS, bez sudo, można ponowić sam start przez `bash mac/agent.sh start && make panel`. W razie powtórzenia błędu sprawdź komunikaty systemu:
+
+```sh
+/usr/bin/log show --last 5m --style compact --predicate 'process == "launchd" AND eventMessage CONTAINS[c] "pl.bnowakowski.gck"'
+```
 
 ## Utrzymanie
 

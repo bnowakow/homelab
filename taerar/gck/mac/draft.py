@@ -1,5 +1,6 @@
 """Open a single, reviewed GCK draft in a separate Chrome window."""
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 import json
 from pathlib import Path
 import re
@@ -30,6 +31,36 @@ def login(page):
     gck.submit_login(page, credentials)
     page.wait_for_url(lambda url: not url.startswith(gck.LOGIN))
     gck.open_report_list(page)
+
+
+def cooldown_active(dates, minutes, now):
+    if minutes <= 0 or not dates:
+        raise ValueError("Invalid GCK interval or history")
+    timestamps = []
+    for value in dates:
+        text = " ".join(value.split())
+        parsed = datetime.fromisoformat(text)
+        if parsed.tzinfo is None:
+            # Use the later occurrence of an ambiguous local time in autumn.
+            parsed = parsed.replace(tzinfo=ZoneInfo("Europe/Warsaw"), fold=1)
+        if len(text) == 16:
+            # The list hides seconds. Wait until the entire displayed minute has elapsed.
+            parsed = parsed.replace(second=59, microsecond=999999)
+        elif len(text) < 19:
+            raise ValueError("Missing GCK submission time")
+        timestamps.append(parsed.astimezone(timezone.utc))
+    if timestamps != sorted(timestamps, reverse=True):
+        raise ValueError("Expected newest GCK reports first")
+    return now < timestamps[0] + timedelta(minutes=minutes)
+
+
+def recent_report(page, minutes):
+    gck.check_page(page, "/mcity/incidents/list/user")
+    grid = page.locator(gck.REPORT_GRID)
+    rows = grid.locator(gck.REPORT_ROWS).filter(has=page.locator(gck.DETAILS_LINK))
+    rows.first.wait_for(state="attached")
+    dates = [gck.read_list_fields(row)["Data zgłoszenia"] for row in rows.all()]
+    return cooldown_active(dates, minutes, datetime.now(timezone.utc))
 
 
 def control(page, name, selector="input:not([type=hidden]), textarea, select"):
@@ -127,6 +158,9 @@ def main():
                 print("GCK OK")
                 return
             row = json.load(sys.stdin)
+            stage = "czas ostatniego zgłoszenia"
+            if recent_report(page, row.get("minutes", int(cfg.get("GCK_MIN_INTERVAL_MINUTES", "65")))):
+                sys.exit(75)
             stage = "kategoria"
             gck.navigate(page, gck.ORIGIN + "/mcity/incidents/category")
             gck.check_page(page, "/mcity/incidents/category")

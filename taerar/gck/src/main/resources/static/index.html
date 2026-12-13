@@ -3,4 +3,21 @@
 <title>GCK · Opacka</title><link rel="stylesheet" href="/style.css">
 <header><h1>Opacka · GCK</h1><a href="/">Odśwież kolejkę</a></header>
 <main>Wczytuję sprawy…</main>
+<template id="bay-map">
+    <section class="bay-picker" aria-label="Wybór zatoki">
+        <h3>Mapa zatok · Opacka</h3>
+        <p>Wybierz zatokę na mapie lub z listy.</p>
+        <div class="bay-plan">
+            <img src="/opacka.svg" alt="Plan ul. Opackiej w Gdańsku">
+            <button type="button" data-bay="1" aria-pressed="false"><strong>1</strong><span></span></button>
+            <button type="button" data-bay="2" aria-pressed="false"><strong>2</strong><span></span></button>
+            <button type="button" data-bay="3" aria-pressed="false"><strong>3</strong><span></span></button>
+            <button type="button" data-bay="4" aria-pressed="false"><strong>4</strong><span></span></button>
+            <button type="button" data-bay="5" aria-pressed="false"><strong>5</strong><span></span></button>
+            <button type="button" data-bay="6" aria-pressed="false"><strong>6</strong><span></span></button>
+        </div>
+        <small>Położenie orientacyjne · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a></small>
+        <div class="building-choice" role="group" aria-label="Wybierz numer budynku" hidden></div>
+    </section>
+</template>
 <script src="/panel.js"></script></html>

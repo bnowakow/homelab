@@ -72,6 +72,11 @@ class Panel(private val db: NamedParameterJdbcTemplate) {
         val state = db.queryForList("select state from incident where id=:id and revision=:revision for update",args,String::class.java)
             .singleOrNull() ?: conflict()
         when {
+            d.action=="BRAND" && state=="REVIEW" && d.brand.trim().length in 1..60 -> {
+                args["brand"] = d.brand.trim()
+                db.update("update incident set brand=:brand, revision=revision+1 where id=:id",args)
+                return
+            }
             d.action=="MOVE" && state=="REVIEW" && d.target!=id && d.photos.isNotEmpty() -> {
                 args["assets"] = d.photos
                 val count = db.queryForObject("select count(*) from photo where incident_id=:id",args,Int::class.java)!!
@@ -98,7 +103,11 @@ class Panel(private val db: NamedParameterJdbcTemplate) {
                 db.update("""update incident set brand=:brand,plate=:plate,bay=:bay,building=:building,
                     hours=:hours,taken=:taken where id=:id""",args)
             }
-            d.action=="SENT" && state=="DRAFT" -> Unit
+            d.action=="SENT" && state=="DRAFT" -> {
+                db.update("""update incident set state='SENT', sent_at=clock_timestamp(),
+                    revision=revision+1 where id=:id""",args)
+                return
+            }
             d.action=="REVIEW" && state in setOf("DRAFT","ERROR","READY") -> Unit
             d.action=="SKIP" && state=="REVIEW" -> Unit
             else -> conflict()

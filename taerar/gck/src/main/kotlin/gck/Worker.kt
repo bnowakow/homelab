@@ -21,6 +21,8 @@ val warsaw = ZoneId.of("Europe/Warsaw")
 data class Asset(val asset: String, val taken: Instant)
 data class Car(val brand: String = "", val plate: String = "")
 
+data class TextReading(val labels: List<String> = emptyList(), val plate: String = "")
+
 fun normalize(value: String) = value.uppercase().filter { it.isLetterOrDigit() }
 fun compatible(a: Car, b: Car, seconds: Long) =
     seconds in 0..600 && a.plate.isNotBlank() && a.plate == b.plate &&
@@ -70,7 +72,8 @@ class Worker(private val db: NamedParameterJdbcTemplate, manager: PlatformTransa
                     Car()
                 }
                 val ocr = if (car.plate.isEmpty() || car.brand.isEmpty()) runCatching {
-                    json.readValue(command("build/ocr",jpeg.path),Car::class.java)
+                    val reading = json.readValue(command("build/ocr",jpeg.path),TextReading::class.java)
+                    Car(fromLabels(reading.labels), reading.plate)
                 }.getOrDefault(Car()) else Car()
                 save(asset, Car(car.brand.ifBlank { ocr.brand },car.plate.ifBlank { ocr.plate }), jpeg.readBytes())
             } catch (_: Exception) {
@@ -92,10 +95,13 @@ class Worker(private val db: NamedParameterJdbcTemplate, manager: PlatformTransa
     private fun recognize(file: File): Car {
         val payload = mapOf("model" to config.getValue("OLLAMA_MODEL"), "stream" to false, "format" to "json",
             "images" to listOf(Base64.getEncoder().encodeToString(file.readBytes())),
-            "prompt" to """Return JSON {"brand":"","plate":""} for the main parked car. Leave unknown or ambiguous fields empty. Never guess characters.""")
+            "prompt" to """Return JSON {"brand":"","plate":""} for the main parked car.
+                Identify its manufacturer from the emblem (e.g. lightning bolt in a circle means Opel),
+                grille or model badge. Output only the make, never model, trim or year.
+                Ignore nearby vehicles. Leave unknown or ambiguous fields empty. Never guess characters.""")
         val result = post("http://127.0.0.1:11434/api/generate","application/json",json.writeValueAsString(payload))
         val car = json.readValue(json.readTree(result).path("response").asString(),Car::class.java)
-        return Car(car.brand.trim().take(60),normalize(car.plate).takeIf { it.length in 4..12 }.orEmpty())
+        return Car(manufacturer(car.brand),normalize(car.plate).takeIf { it.length in 4..12 }.orEmpty())
     }
 
     fun save(asset: Asset, car: Car, bytes: ByteArray) = tx.executeWithoutResult {

@@ -1,6 +1,7 @@
 import unittest
 from unittest.mock import Mock, patch
-from draft import FORM, date_value, gck, login, attach
+from datetime import datetime, timezone
+from draft import cooldown_active, FORM, date_value, gck, login, attach
 
 
 class PortalTest(unittest.TestCase):
@@ -30,3 +31,18 @@ class PortalTest(unittest.TestCase):
     def test_date(self):
         self.assertEqual(date_value("2026-12-13","dd.mm.yyyy"),"13.12.2026")
         self.assertEqual(date_value("2026-12-13","yyyy-mm-dd"),"2026-12-13")
+
+    def test_exact_cooldown(self):
+        dates = ["2026-12-13 22:00:00", "2026-12-12 18:00:00"]
+        now = datetime(2026, 12, 13, 22, 5, tzinfo=timezone.utc)
+        self.assertFalse(cooldown_active(dates, 65, now))
+        self.assertTrue(cooldown_active(dates, 65, now.replace(minute=4, second=59)))
+        self.assertTrue(cooldown_active(dates, 90, now))
+
+    def test_hidden_seconds_and_invalid_dates(self):
+        now = datetime(2026, 12, 13, 22, 5, tzinfo=timezone.utc)
+        self.assertTrue(cooldown_active(["2026-12-13 22:00"], 65, now))
+        self.assertFalse(cooldown_active(["2026-12-13 22:00"], 65, now.replace(minute=6)))
+        for dates in ([], ["unreadable"], ["2026-12-13"], ["2026-12-12 22:00", "2026-12-13 22:00"]):
+            with self.assertRaises(ValueError):
+                cooldown_active(dates, 65, now)

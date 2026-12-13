@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 1040 1230" aria-label="Plan ul. Opackiej w Gdańsku">
+<style>text{font-family:system-ui,sans-serif}
+.park{fill:#cfdfbe;stroke:#9db08a;stroke-width:1.5}
+.grounds{fill:#e8e5e1}
+.parking{fill:#e9e8e6;stroke:#bdbab6;stroke-width:2}
+.road-edge,.road{fill:none;stroke-linejoin:round;stroke-linecap:round}
+.road-edge{stroke:#b9b6b1;stroke-width:19}
+.road{stroke:#fff;stroke-width:15}
+.building{fill:#d4c9bc;stroke:#b7a89a;stroke-width:2}
+.house{fill:#504a41;font-size:20px;text-anchor:middle}
+.street{fill:#4e4b45;font-size:17px;paint-order:stroke;stroke:#fff;stroke-width:4px}
+.park-label{fill:#496238;font-size:21px;font-style:italic}
+</style>
+<g transform="translate(-505 -43)">
+<rect x="505" y="43" width="1040" height="1230" fill="#f2efe9"/>
+<path class="park" d="M1008 70 L1074 62 L1180 139 L1375 119 L1395 218 L1310 229 L1122 320 Z"/>
+<path class="park" d="M1395 230 L1545 250 L1588 279 L1574 449 L1532 670 L1512 1019 L1342 1141 L1230 1140 L1215 1087 L1315 1050 L1217 791 L1185 715 L1226 638 L1200 553 L1121 346 Z"/>
+<path class="park" d="M810 1230 L1165 1089 L1258 1074 L1320 1110 L1475 1048 L1520 1180 L1150 1370 L745 1370 Z"/>
+<path class="grounds" d="M181 335 L688 109 L818 51 L963 49 L1032 86 L1164 420 L1228 634 L1185 733 L1301 1054 L1225 1091 L660 1308 Z"/>
+<path class="grounds" d="M375 105 L711 -26 L1197 -22 L1225 14 L1015 45 L822 47 L665 104 L221 282 Z"/>
+<path class="parking" d="M727 110 L806 79 L829 123 L744 154 Z"/>
+<path class="parking" d="M813 170 L849 156 L864 193 L830 213 Z"/>
+<path class="parking" d="M1047 95 L1070 87 L1168 317 L1145 329 Z"/>
+<path class="parking" d="M1134 396 L1160 382 L1274 621 L1247 631 Z"/>
+<path class="parking" d="M1132 347 L1155 336 L1169 367 L1146 382 Z"/>
+<path class="parking" d="M1200 758 L1225 747 L1304 936 L1276 949 Z"/>
+<path class="parking" d="M1273 971 L1307 958 L1333 1014 L1298 1027 Z"/>
+<path class="parking" d="M1279 1077 L1341 1052 L1356 1089 L1297 1117 Z"/>
+<path class="parking" d="M888 1229 L1199 1099 L1215 1135 L904 1261 Z"/>
+<path class="road-edge" d="M435 209 L670 113 Q744 84 814 55 L966 36 Q1079 12 1130 39 Q1188 76 1241 70 L1363 54 Q1379 56 1380 82 L1388 192 Q1397 269 1479 266 L1550 261"/><path class="road" d="M435 209 L670 113 Q744 84 814 55 L966 36 Q1079 12 1130 39 Q1188 76 1241 70 L1363 54 Q1379 56 1380 82 L1388 192 Q1397 269 1479 266 L1550 261"/>
+<path class="road-edge" d="M689 109 Q688 136 707 156 Q721 174 758 154 L930 83 Q980 62 1006 89 Q1020 103 1043 157 L1211 569 Q1237 630 1217 669 L1193 719 Q1182 742 1195 783 L1304 1056 L1228 1088 Q1260 1137 1242 1187 Q1221 1222 1216 1250 Q1211 1276 1230 1311"/><path class="road" d="M689 109 Q688 136 707 156 Q721 174 758 154 L930 83 Q980 62 1006 89 Q1020 103 1043 157 L1211 569 Q1237 630 1217 669 L1193 719 Q1182 742 1195 783 L1304 1056 L1228 1088 Q1260 1137 1242 1187 Q1221 1222 1216 1250 Q1211 1276 1230 1311"/>
+<path class="road-edge" d="M800 1470 L1550 1148"/><path class="road" d="M800 1470 L1550 1148"/>
+<path class="building" d="M288 326 L382 287 L419 388 L590 397 L615 459 L521 500 L523 509 L386 571 L347 489 L335 454 Z"/><text class="house" x="551" y="433">29</text>
+<path class="building" d="M482 235 L646 166 L685 233 L548 288 L544 280 L502 298 Z"/><text class="house" x="582" y="238">31</text>
+<path class="building" d="M687 233 L758 201 L777 224 L844 376 L768 405 L697 253 L688 259 Z"/><text class="house" x="752" y="299">33</text>
+<path class="building" d="M901 168 L976 135 L1053 319 L984 342 L932 232 L916 234 Z"/><text class="house" x="982" y="282">35</text>
+<path class="building" d="M1038 477 L1104 448 L1178 625 L1152 638 L1157 648 L1096 652 L1054 546 Z"/><text class="house" x="1115" y="589">37</text>
+<path class="building" d="M633 584 L763 522 L797 516 L832 579 L798 595 L800 604 L666 650 Z"/><text class="house" x="730" y="588">27</text>
+<path class="building" d="M839 596 L934 552 L984 674 L971 680 L991 732 L894 759 L860 682 L867 671 Z"/><text class="house" x="904" y="652">25</text>
+<path class="building" d="M439 677 L532 644 L590 785 L741 750 L767 811 L591 891 L539 914 L510 862 Z"/><text class="house" x="699" y="797">23</text>
+<path class="building" d="M787 937 L1004 830 L1049 812 L1091 899 L1017 934 L1011 925 L816 1010 Z"/><text class="house" x="962" y="912">21</text>
+<path class="building" d="M582 1020 L681 982 L720 1079 L706 1088 L734 1123 L1121 985 L1167 1075 L970 1165 L963 1154 L787 1234 L785 1225 L687 1272 L624 1123 Z"/><text class="house" x="911" y="1140">19</text>
+<text class="street" x="533" y="198" transform="rotate(-22 533 198)">Jana i Macieja Kilarskich</text>
+<text class="street" x="1170" y="580" transform="rotate(67 1170 580)">Opacka</text>
+<text class="street" x="1293" y="1263" transform="rotate(-23 1293 1263)">Opacka</text>
+<text class="park-label" x="1384" y="687">Opacka Park</text>
+</g>
+</svg>

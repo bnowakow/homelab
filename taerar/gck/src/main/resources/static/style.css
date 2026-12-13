@@ -1,10 +1,10 @@
 :root{font:16px/1.5 system-ui;color:#172d40;background:#eff4f7}
-body{max-width:980px;margin:auto;padding:1rem}
+body{max-width:1160px;margin:auto;padding:1rem}
 header,.gallery,.fields,footer{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
 header{justify-content:space-between}
 article{background:white;border:1px solid #ccdbe3;border-radius:14px;padding:1.4rem;margin-bottom:1rem}
 h2{margin-top:0;font-size:1.2rem}
-img{width:100%;height:160px;object-fit:contain;background:#142533;border-radius:7px}
+.gallery img{width:100%;height:160px;object-fit:contain;background:#142533;border-radius:7px}
 .gallery label{width:210px}
 a{color:#006558}
 button,input,select{font:inherit;border:1px solid #8da1af;border-radius:6px;padding:.5rem}
@@ -12,4 +12,45 @@ input:not([type=checkbox]),select{display:block;width:100%;box-sizing:border-box
 .fields label{flex:1;min-width:180px}
 footer,.fields,details{margin:1rem 0}
 button,summary{cursor:pointer}
-button:first-child{background:#006558;color:white}
+footer button:first-child{background:#006558;color:white}
+
+.review-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(390px,1fr);gap:1.5rem;align-items:start}
+.review-grid .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,178px),1fr));gap:.75rem}
+.review-grid .gallery label{width:auto;font-size:.86rem}
+.review-grid .gallery img{display:block;height:208px;margin-bottom:.35rem}
+.bay-picker{background:#f5f8fa;border:1px solid #d5e0e6;border-radius:12px;padding:1rem}
+.bay-picker h3,.bay-picker p{margin:0 0 .4rem}
+.bay-picker small{display:block;color:#465c6a;margin:.35rem 0 .8rem}
+.bay-picker select{margin-top:.25rem;background:white;color:inherit}
+.bay-plan{position:relative;isolation:isolate;border:1px solid #bccbd3;border-radius:8px;overflow:hidden}
+.bay-plan img{display:block;width:100%;aspect-ratio:1040/1230}
+.bay-plan button{display:flex;align-items:center;gap:6px;position:absolute;transform:translate(-17px,-50%);background:transparent;border:0;padding:0;min-height:44px;color:#143653}
+.bay-plan strong{display:grid;place-items:center;box-sizing:border-box;width:34px;height:34px;border-radius:50%;border:2px solid white;color:white;background:#075598;box-shadow:0 1px 5px #11233a55}
+.bay-plan span{font-size:.84rem;font-weight:650;line-height:1.25;white-space:pre-line;background:white;border:1px solid #075598;border-radius:6px;padding:3px 6px}
+.bay-plan button[data-bay="5"],.bay-plan button[data-bay="6"]{flex-direction:row-reverse;transform:translate(calc(-100% + 17px),-50%)}
+.bay-plan button:hover span{background:#dceeff}
+.bay-plan button[aria-pressed=true] strong,.bay-plan button[aria-pressed=true] span{background:#006558;color:white;border-color:white;box-shadow:0 0 0 2px #006558}
+.bay-plan button[aria-pressed=true] span::before{content:"✓ "}
+.bay-picker button:focus-visible{outline:3px solid #ab4900;outline-offset:3px}
+.building-choice:not([hidden]){display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin-top:.7rem}
+.building-choice button{background:white;color:#006558;border-color:#006558}
+.building-choice button[aria-pressed=true]{background:#006558;color:white}
+/* Środki znaczników w układzie 1040 × 1230 z zatoki-opacka.html */
+.bay-plan [data-bay="1"]{left:26.4423%;top:6.1789%}
+.bay-plan [data-bay="2"]{left:61.8269%;top:25.2033%}
+.bay-plan [data-bay="3"]{left:67.9808%;top:37.2358%}
+.bay-plan [data-bay="4"]{left:72.8846%;top:66.5041%}
+.bay-plan [data-bay="5"]{left:77.8846%;top:76.8293%}
+.bay-plan [data-bay="6"]{left:57.2115%;top:92.2764%}
+@media(max-width:900px){
+    .review-grid{grid-template-columns:minmax(0,1fr);gap:.5rem}
+    .bay-picker{width:100%;max-width:520px;justify-self:center;box-sizing:border-box}
+}
+@media(max-width:500px){
+    body,article,.bay-picker{padding:.6rem}
+    .review-grid .gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .review-grid .gallery img{height:150px}
+    .bay-plan button{gap:3px}
+    .bay-plan span{font-size:.75rem;padding:2px 3px}
+    .bay-plan button[data-bay="4"]{flex-direction:row-reverse;transform:translate(calc(-100% + 17px),-50%)}
+}

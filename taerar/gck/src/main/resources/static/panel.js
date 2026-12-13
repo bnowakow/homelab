@@ -5,6 +5,57 @@ function add(parent, tag, text = '') {
     parent.append(node)
     return node
 }
+function bayPicker(grid, select, bays) {
+    const picker = document.querySelector('#bay-map').content.firstElementChild.cloneNode(true)
+    grid.append(picker)
+    picker.append(select.parentElement)
+    const markers = picker.querySelectorAll('[data-bay]')
+    const buildings = picker.querySelector('.building-choice')
+    const options = bays.map((b,i) => ({...b,index:String(i)}))
+    function highlight(number) {
+        for (const marker of markers) {
+            marker.setAttribute('aria-pressed',String(Number(marker.dataset.bay) === number))
+        }
+        const choices = options.filter(b => b.bay === number)
+        buildings.hidden = choices.length < 2
+        buildings.replaceChildren()
+        if (!buildings.hidden) {
+            add(buildings,'span','Wybierz numer budynku')
+            for (const choice of choices) {
+                const button = add(buildings,'button','Nr '+choice.building)
+                button.type = 'button'
+                button.setAttribute('aria-pressed',String(select.value === choice.index))
+                button.onclick = () => {
+                    select.value = choice.index
+                    select.dispatchEvent(new Event('change'))
+                    select.focus()
+                }
+            }
+        }
+    }
+    const selectedNumber = () => options.find(b => b.index === select.value)?.bay
+    select.onchange = () => highlight(selectedNumber())
+    for (const marker of markers) {
+        const number = Number(marker.dataset.bay)
+        const choices = options.filter(b => b.bay === number)
+        if (!choices.length) {
+            marker.hidden = true
+            continue
+        }
+        const address = choices.map(b=>b.building).join(' / ')
+        const side = choices[0].side
+        marker.querySelector('span').textContent = 'Nr '+address+(side ? '\n'+side : '')
+        marker.setAttribute('aria-label','Zatoka '+number+', Opacka '+address+' '+side)
+        marker.onclick = () => {
+            if (choices.length === 1) select.value = choices[0].index
+            else if (selectedNumber() !== number) select.value = ''
+            highlight(number)
+            if (choices.length > 1) buildings.querySelector('button').focus()
+        }
+    }
+    highlight(selectedNumber())
+}
+
 const states = {REVIEW:'Do weryfikacji', READY:'W kolejce do Chrome', OPENING:'Otwieram Chrome',
     DRAFT:'Szkic w Chrome · sprawdź wynik', ERROR:'Błąd przygotowania · sprawdź log'}
 async function show() {
@@ -13,9 +64,12 @@ async function show() {
     for (const row of rows) {
         const box = add(main,'article')
         add(box,'h2','#'+row.id+' · '+states[row.state])
-        const gallery = add(box,'div')
-        gallery.className = 'gallery'
         const review = row.state === 'REVIEW'
+        const grid = review ? add(box,'div') : box
+        if (review) grid.className = 'review-grid'
+        const details = review ? add(grid,'div') : box
+        const gallery = add(details,'div')
+        gallery.className = 'gallery'
         const checks = row.photos.map(p => {
             const label = add(gallery,'label')
             const link = add(label,'a')
@@ -32,7 +86,7 @@ async function show() {
             label.append(p.date)
             return check
         })
-        const fields = add(box,'div')
+        const fields = add(details,'div')
         fields.className = 'fields'
         function input(name,value,tag='input') {
             const el = add(add(fields,'label',name),tag)
@@ -41,6 +95,28 @@ async function show() {
             return el
         }
         const brand = input('Marka',row.brand)
+        brand.placeholder = 'Sam producent'
+        brand.maxLength = 60
+        if (review) {
+            const save = add(fields,'button','Zapisz markę')
+            const message = add(fields,'span')
+            message.setAttribute('role','status')
+            save.onclick = async () => {
+                const value = brand.value.trim()
+                if (!value) return alert('Wpisz producenta.')
+                save.disabled = true
+                try {
+                    const res = await fetch('/queue/'+row.id,{method:'POST',headers:{'Content-Type':'application/json'},
+                        body:JSON.stringify({action:'BRAND',revision:row.revision,brand:value})})
+                    if (!res.ok) throw Error()
+                    row.revision++
+                    row.brand = value
+                    message.textContent = 'Zapisano markę: '+value
+                } catch {
+                    message.textContent = 'Sprawdź połączenie i odśwież kolejkę przed ponowieniem.'
+                } finally { save.disabled = false }
+            }
+        }
         const plate = input('Rejestracja',row.plate)
         const bay = input('Zatoka · Opacka',null,'select')
         add(bay,'option','Wybierz…').value = ''
@@ -49,6 +125,7 @@ async function show() {
             opt.value = i
             opt.selected = row.bay === b.bay && row.building === b.building
         })
+        if (review) bayPicker(grid,bay,bays)
         const hours = input('Godzina / zakres',row.hours)
         const selected = () => row.photos.filter((p,i) => checks[i].checked)
         function times() {
@@ -58,10 +135,10 @@ async function show() {
         if (!row.hours) times()
         checks.forEach(c => c.onchange = times)
         if (review) {
-            add(box,'p','Wybierz 1–5 zdjęć z jednego dnia. Kliknij zdjęcie, żeby je powiększyć.')
-            add(box,'p',defaults.DESCRIPTION)
-            add(box,'p',defaults.OFFENCE+' · Policja: '+defaults.POLICE+' · Zdjęcia własne: '+defaults.PERSONAL)
-            add(box,'p','Adres korespondencyjny: '+defaults.ADDRESS)
+            add(details,'p','Wybierz 1–5 zdjęć z jednego dnia. Kliknij zdjęcie, żeby je powiększyć.')
+            add(details,'p',defaults.DESCRIPTION)
+            add(details,'p',defaults.OFFENCE+' · Policja: '+defaults.POLICE+' · Zdjęcia własne: '+defaults.PERSONAL)
+            add(details,'p','Adres korespondencyjny: '+defaults.ADDRESS)
         }
         const footer = add(box,'footer')
         let target

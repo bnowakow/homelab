@@ -24,10 +24,26 @@ class DatabaseTest {
             worker.save(Asset("def",t.plusSeconds(120)),car,byteArrayOf(2))
             assertFails { worker.save(Asset("abc",t),car,byteArrayOf(1)) }
             assertEquals(1,(panel.list()["rows"] as List<*>).size)
-            val review = Decision(2,"READY","Ford","GD12345",1,"31","od 10:00 do 10:02",listOf("abc","def"),true)
+            panel.decide(1, Decision(2,"BRAND",brand="Opel"))
+            assertEquals("Opel",db.jdbcTemplate.queryForObject("select brand from incident",String::class.java))
+            assertEquals("REVIEW",db.jdbcTemplate.queryForObject("select state from incident",String::class.java))
+            assertFails { panel.decide(1, Decision(2,"BRAND",brand="Ford")) }
+            val review = Decision(3,"READY","Ford","GD12345",1,"31","od 10:00 do 10:02",listOf("abc","def"),true)
             panel.decide(1,review)
             assertFails { panel.decide(1,review) }
             assertEquals("READY",db.jdbcTemplate.queryForObject("select state from incident",String::class.java))
+            db.jdbcTemplate.update("update incident set state='DRAFT' where id=1")
+            panel.decide(1,Decision(4,"SENT"))
+            assertEquals(1,db.jdbcTemplate.queryForObject("select count(*) from incident where sent_at is not null",Int::class.java))
+            worker.save(Asset("ghi",t.plusSeconds(600)),car,byteArrayOf(3))
+            val nextId = db.jdbcTemplate.queryForObject("select id from incident where state='REVIEW'",Long::class.java)!!
+            panel.decide(nextId,review.copy(revision=1, photos=listOf("ghi")))
+            val portal = Portal(db,JsonMapper.builder().build())
+            assertNull(portal.claim(65))
+            assertEquals(1,db.jdbcTemplate.queryForObject("select count(*) from incident where state='READY'",Int::class.java))
+            db.jdbcTemplate.update("update incident set sent_at=current_timestamp - interval '65 minutes' where state='SENT'")
+            assertNull(portal.claim(90))
+            assertEquals(nextId,portal.claim(65)?.get("id"))
         }
     }
 }

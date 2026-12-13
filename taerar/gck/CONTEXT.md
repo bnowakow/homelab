@@ -15,9 +15,15 @@ Projekt w repozytorium homelab, uruchamiany lokalnie na taerar. Kotlin 2.3.21, S
 
 REVIEW → READY → OPENING → DRAFT → SENT. SKIP ukrywa pominiętą sprawę. ERROR wymaga sprawdzenia portalu i powrotu do REVIEW. Po przerwaniu procesu OPENING przechodzi w ERROR przy kolejnym cyklu. DRAFT blokuje kolejne szkice. SENT jest ręcznym potwierdzeniem. Nie wolno wywnioskować wysłania z zamknięcia karty. Używaj pojedynczej instancji aplikacji.
 
+## Korekty i limit GCK
+
+- BRAND aktualizuje tylko markę i rewizję sprawy w REVIEW. Przy starcie opcjonalny prywatny plik `run/brand-corrections.json` zawiera tablicę obiektów z id, asset i brand. Korekta uzupełnia tylko pustą markę, po zgodności identyfikatora sprawy i przynależności zdjęcia. Nie dodawaj tego pliku do repozytorium.
+- Migracja V3 dodaje sent_at. Historyczne SENT otrzymują czas migracji z powodu braku dokładnej wcześniejszej daty. Nowe SENT zapisują czas potwierdzenia z zegara bazy.
+- Portal.claim sprawdza GCK_MIN_INTERVAL_MINUTES w tym samym zapytaniu, które rezerwuje szkic. Po zalogowaniu adapter odczytuje daty najnowszych zgłoszeń dostępnym modułem archiwizacji. Kod wyjścia 75 zwraca oczekujący szkic do READY. Nie powtarzaj próby w tym samym cyklu.
+
 ## Zatoki
 
-Źródło stanowi `/Users/sup/code/cozadzban_non-public/01-zazalenie-do-wojewody/dokumenty/zatoki-opacka.md`. Mapa w Panel.kt jest kopią z 13.12.2026.
+Źródło stanowi `/Users/sup/code/cozadzban_non-public/01-zazalenie-do-wojewody/dokumenty/zatoki-opacka.md`. Adresy w Panel.kt pochodzą z 13.12.2026. Tło opacka.svg i położenie znaczników w style.css pochodzą z zatoki-opacka.html w tym samym katalogu. Po zmianie planu sprawdź współrzędne w układzie 1040 × 1230. Panel wiąże znaczniki z numerem zatoki w danych /queue.
 
 | Zatoka | Opacka | Rozróżnienie |
 | --- | --- | --- |
