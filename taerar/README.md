@@ -138,3 +138,10 @@ Snitch, and which of them this Mac contacts. See
 ## GCK
 
 [Parking reports for Opacka](gck/README.md) — local Photos import, review and Chrome drafts.
+
+## Local models
+
+[Local models on this Mac](local-llm/README.md) — every model running on this
+machine: five chat/vision LLMs served by Ollama plus the MiniMax H3
+video+audio stack in ComfyUI, with sizes, sources, strengths and runtimes.
+Machine and runtime details live in [local-llm/context.md](local-llm/context.md).
