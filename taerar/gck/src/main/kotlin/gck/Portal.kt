@@ -139,16 +139,18 @@ class Portal(private val db: NamedParameterJdbcTemplate, private val json: Objec
     @Synchronized
     fun reconcileInterruptedDraft() {
         if (browser?.isAlive == true || confirmation != null) return
-        val draft = db.query("select id,plate,coalesce(draft_at,current_timestamp - interval '12 hours') as since from incident where state='DRAFT' order by id limit 1",
-            emptyMap<String,Any>()) { rs,_ -> Triple(rs.getLong("id"),rs.getString("plate"),rs.getTimestamp("since").toInstant()) }
+        val draft = db.query("select id,coalesce(draft_at,current_timestamp - interval '12 hours') as since from incident where state='DRAFT' order by id limit 1",
+            emptyMap<String,Any>()) { rs,_ -> rs.getLong("id") to rs.getTimestamp("since").toInstant() }
             .firstOrNull() ?: return
-        val (id, plate, since) = draft
+        val (id, since) = draft
+        val hashes = db.queryForList("select encode(sha256(jpeg),'hex') from photo where incident_id=:id and selected",
+            mapOf("id" to id),String::class.java)
         if (notices.has("reconcile-$id")) return
         val output = Files.createTempFile("gck-reconcile",".txt").toFile()
         try {
             val process = ProcessBuilder("../../../cozadzban_non-public/.venv/bin/python3","-B","mac/draft.py","--reconcile")
                 .redirectError(ProcessBuilder.Redirect.INHERIT).redirectOutput(output).start()
-            process.outputStream.bufferedWriter().use { it.write(json.writeValueAsString(mapOf("plate" to plate,"since" to since.toString()))) }
+            process.outputStream.bufferedWriter().use { it.write(json.writeValueAsString(mapOf("hashes" to hashes,"since" to since.toString()))) }
             if (!process.waitFor(5,TimeUnit.MINUTES)) {
                 process.destroyForcibly()
                 error("Timeout")

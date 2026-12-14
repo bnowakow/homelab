@@ -1,10 +1,12 @@
 """Open a single, reviewed GCK draft in a separate Chrome window."""
 from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
+import hashlib
 import json
 from pathlib import Path
 import re
 import sys
+from urllib.parse import urlsplit
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -91,30 +93,50 @@ def report_rows(page):
     return [gck.read_list_fields(row) for row in rows.all()]
 
 
-def report_has_plate(page, number, plate):
+def photos_match(downloaded, expected):
+    """A report is ours when it holds at least one of the exact photos we uploaded."""
+    return bool(set(downloaded) & set(expected))
+
+
+def attachment_hashes(page, number):
+    """SHA-256 of every attachment of a report. The portal serves the uploaded bytes unchanged."""
     path = f"/mcity/incidents/preview/id.{number}/view.horizontal"
     gck.navigate(page, gck.ORIGIN + path)
     gck.check_page(page, path)
     page.get_by_text(f"Podgląd zgłoszenia #{number}", exact=True).first.wait_for(timeout=10000)
-    tables = page.locator("table:visible").evaluate_all(gck.TABLE_ROWS)
-    values = [value for table in tables for label, value in gck.table_fields(table).items()
-              if label.rstrip(":").strip().casefold() == "numer rejestracyjny"]
-    normalize = lambda value: re.sub(r"[^A-Z0-9]", "", value.upper())
-    return any(normalize(value) == normalize(plate) for value in values)
+    urls = dict.fromkeys(page.locator("#attachmentsContainer a.attachment-download")
+                         .evaluate_all("links => links.map(link => link.href)"))
+    hashes = []
+    for url in urls:
+        if urlsplit(url).netloc != "zglos.gdansk.pl":
+            continue
+        response = page.request.get(url, max_redirects=0)
+        try:
+            if response.ok:
+                hashes.append(hashlib.sha256(response.body()).hexdigest())
+        finally:
+            response.dispose()
+    return hashes
 
 
-def confirmed_report(page, baseline, plate):
+def file_hashes(files):
+    return [hashlib.sha256(Path(file).read_bytes()).hexdigest() for file in files]
+
+
+def confirmed_report(page, baseline, hashes):
+    """The preview has no plate field, so a new report is recognised by its photos."""
     gck.open_report_list(page)
     matches = [report["Numer"] for report in report_rows(page)
-               if int(report["Numer"]) > baseline and report_has_plate(page, report["Numer"], plate)]
+               if int(report["Numer"]) > baseline and photos_match(attachment_hashes(page, report["Numer"]), hashes)]
     return matches[0] if len(matches) == 1 else None
 
 
-def report_since(page, plate, since):
-    """Number of the one report for this plate submitted at or after `since`, or None when there is none."""
+def report_since(page, hashes, since):
+    """Number of the one report with these photos submitted at or after `since`, or None when there is none."""
     gck.open_report_list(page)
     matches = [report["Numer"] for report in report_rows(page)
-               if parse_portal_time(report["Data zgłoszenia"]) >= since and report_has_plate(page, report["Numer"], plate)]
+               if parse_portal_time(report["Data zgłoszenia"]) >= since
+               and photos_match(attachment_hashes(page, report["Numer"]), hashes)]
     if len(matches) > 1:
         raise HistoryError("Kilka zgłoszeń pasuje do szkicu")
     return matches[0] if matches else None
@@ -328,7 +350,7 @@ def main():
             if sys.argv[1] == "--reconcile":
                 # Read-only: tells the app whether an interrupted draft was accepted by GCK.
                 since = datetime.fromisoformat(row["since"]).astimezone(timezone.utc).replace(second=0, microsecond=0)
-                print(report_since(page, row["plate"], since) or "")
+                print(report_since(page, row["hashes"], since) or "")
                 return
             stage = "czas ostatniego zgłoszenia"
             if recent_report(page, row.get("minutes", int(cfg.get("GCK_MIN_INTERVAL_MINUTES", "65")))):
@@ -361,14 +383,15 @@ def main():
                     break
                 history = page.context.new_page()
                 try:
-                    number = confirmed_report(history, baseline, row["plate"])
+                    number = confirmed_report(history, baseline, file_hashes(row["files"]))
                     if number:
                         marker = Path(sys.argv[1], "confirmed.tmp")
                         marker.write_text(number)
                         marker.replace(Path(sys.argv[1], "confirmed"))
                         break
-                except Exception:
-                    pass
+                except Exception as error:
+                    # Keep polling, but leave a trace: a silent failure looks like a missing report.
+                    print(f"GCK: sprawdzenie historii nie powiodło się ({type(error).__name__}): {str(error)[:200]}", file=sys.stderr)
                 finally:
                     history.close()
             if not page.is_closed():
