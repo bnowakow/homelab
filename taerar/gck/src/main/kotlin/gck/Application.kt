@@ -100,7 +100,8 @@ class CyclePanel(private val clock: Clock, private val portal: Portal) {
     @GetMapping("/cycle")
     fun status() = mapOf("cycle" to clock.nextCycle?.toEpochMilli(),
         "archive" to portal.nextArchive?.toEpochMilli(),
-        "report" to portal.nextReportAllowed()?.toEpochMilli(), "pending" to clock.manualPending(), "waiting" to portal.waitingReason())
+        "report" to portal.nextReportAllowed()?.toEpochMilli(), "pending" to clock.manualPending(), "waiting" to portal.waitingReason(),
+        "readyCount" to portal.readyCount(), "readyDone" to portal.readyDoneAt()?.toEpochMilli())
 
     @PostMapping("/cycle/prepare")
     fun prepare() {

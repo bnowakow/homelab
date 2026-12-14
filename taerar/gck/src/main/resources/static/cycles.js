@@ -15,6 +15,10 @@ function updateCountdowns() {
         document.getElementById(element).textContent = !schedule ? 'brak danych' :
             !deadline || deadline <= Date.now() ? 'w toku lub oczekuje na wykonanie' : remaining(deadline)
     }
+    const eta = document.getElementById('ready-eta')
+    eta.textContent = !schedule ? 'brak danych' : !schedule.readyCount ? 'brak spraw gotowych' :
+        relativeDuration(Math.max(0, schedule.readyDone - Date.now())) + ' (' + schedule.readyCount + ' ' +
+        polishPlural(schedule.readyCount,'sprawa','sprawy','spraw') + ', z limitem odstępu)'
     // A due case starts within a minute. Only the interval limit counts down; an open draft or an
     // empty queue is shown as the reason nothing will go out.
     const blocked = schedule?.waiting && !schedule.waiting.startsWith('Ostatnie zgłoszenie')

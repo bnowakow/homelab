@@ -14,6 +14,18 @@ fun minimumMinutes(settings: Map<String,String>): Int {
     return value
 }
 
+/**
+ * When the last READY case will have been sent if every one goes out as early as the interval allows.
+ * An open draft counts as sent now, so the first READY case waits a full interval after it.
+ */
+fun readyDoneAt(now: java.time.Instant, lastSent: java.time.Instant?, minutes: Int, ready: Int, busy: Boolean): java.time.Instant? {
+    if (ready <= 0) return null
+    val gap = java.time.Duration.ofMinutes(minutes.toLong())
+    var first = lastSent?.plus(gap)?.takeIf { it.isAfter(now) } ?: now
+    if (busy && first.isBefore(now.plus(gap))) first = now.plus(gap)
+    return first.plus(gap.multipliedBy((ready - 1).toLong()))
+}
+
 @Component
 class Portal(private val db: NamedParameterJdbcTemplate, private val json: ObjectMapper,
              private val agents: Agents, private val notices: Notices) {
@@ -149,6 +161,15 @@ class Portal(private val db: NamedParameterJdbcTemplate, private val json: Objec
         val left = db.queryForObject("""select coalesce(ceil(extract(epoch from (max(sent_at) + make_interval(mins => :minutes) - clock_timestamp())) / 60), 0)
             from incident where sent_at is not null""",mapOf("minutes" to minimumMinutes(config)),Long::class.java) ?: 0L
         return if (left > 0) "Ostatnie zgłoszenie było niedawno. Następne za około $left min." else null
+    }
+
+    fun readyCount(): Long = db.queryForObject("select count(*) from incident where state='READY'",emptyMap<String,Any>(),Long::class.java) ?: 0L
+
+    fun readyDoneAt(): java.time.Instant? {
+        val busy = browser?.isAlive == true || confirmation != null || (db.queryForObject(
+            "select count(*) from incident where state in ('DRAFT','OPENING')",emptyMap<String,Any>(),Long::class.java) ?: 0L) > 0
+        val lastSent = db.queryForObject("select max(sent_at) from incident",emptyMap<String,Any>(),java.sql.Timestamp::class.java)?.toInstant()
+        return readyDoneAt(java.time.Instant.now(),lastSent,minimumMinutes(config),readyCount().toInt(),busy)
     }
 
     /** Called every minute: starts the next READY case as soon as the minimum interval has passed. */

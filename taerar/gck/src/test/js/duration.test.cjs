@@ -1,0 +1,21 @@
+const test = require('node:test')
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const vm = require('node:vm')
+const script = fs.readFileSync(__dirname+'/../../main/resources/static/duration.js','utf8')
+const {relativeDuration} = vm.runInNewContext(script+'\n({relativeDuration})')
+const minute = 60000, hour = 60 * minute, day = 24 * hour
+
+test('relative duration uses Polish forms and two largest units',()=>{
+    assert.equal(relativeDuration(0),'za mniej niż minutę')
+    assert.equal(relativeDuration(1),'za 1 minutę')
+    assert.equal(relativeDuration(45 * minute),'za 45 minut')
+    assert.equal(relativeDuration(2 * hour),'za 2 godziny')
+    assert.equal(relativeDuration(hour + 22 * minute),'za 1 godzinę i 22 minuty')
+    assert.equal(relativeDuration(5 * hour),'za 5 godzin')
+    assert.equal(relativeDuration(12 * hour),'za 12 godzin')
+    assert.equal(relativeDuration(2 * day + 3 * hour),'za 2 dni i 3 godziny')
+    assert.equal(relativeDuration(day),'za 1 dzień')
+    assert.equal(relativeDuration(5 * day + 40 * minute),'za 5 dni i 40 minut')
+    assert.equal(relativeDuration(2 * day + 30 * 1000),'za 2 dni i 1 minutę')
+})

@@ -73,6 +73,17 @@ class RulesTest {
         assertFalse(Gps(Double.NaN,18.0).valid())
     }
 
+    @Test fun readyQueueFinishesAfterEachInterval() {
+        val now = java.time.Instant.parse("2026-12-14T10:00:00Z")
+        fun minutes(done: java.time.Instant?) = done?.let { java.time.Duration.between(now,it).toMinutes() }
+        assertNull(readyDoneAt(now,null,65,0,false))
+        assertEquals(0L,minutes(readyDoneAt(now,null,65,1,false)))
+        assertEquals(130L,minutes(readyDoneAt(now,null,65,3,false)))
+        assertEquals(15L + 65,minutes(readyDoneAt(now,now.minusSeconds(50 * 60),65,2,false)))
+        assertEquals(0L,minutes(readyDoneAt(now,now.minusSeconds(70 * 60),65,1,false)))
+        assertEquals(65L,minutes(readyDoneAt(now,now.minusSeconds(70 * 60),65,1,true)))
+    }
+
     @Test fun carStayingInTheSameSpotJoinsItsCase() {
         val first = java.time.Instant.parse("2026-12-02T18:20:05Z")
         val earlier = Asset("a",first,Gps(54.41497,18.56468))

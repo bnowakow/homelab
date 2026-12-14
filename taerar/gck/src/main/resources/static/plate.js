@@ -94,7 +94,6 @@ function platePreview(fields,plate,row,gallery) {
     section.setAttribute('aria-label','Weryfikacja rejestracji')
     const canvas = add(section,'canvas')
     canvas.setAttribute('aria-label','Zbliżenie tablicy rejestracyjnej ze zdjęcia')
-    canvas.hidden = true
     const bar = add(section,'div')
     const caption = add(bar,'small','Szukam tablicy na zdjęciach…')
     caption.setAttribute('role','status')
@@ -109,7 +108,6 @@ function platePreview(fields,plate,row,gallery) {
     let current = 0, custom = false
     function display(index,rect) {
         drawCrop(canvas,images[index],rect)
-        canvas.hidden = false
         caption.textContent = 'Zdjęcie '+(index+1)+' · '+row.photos[index].date.slice(11)
     }
     manual.onclick = () => chooseCrop(images,(index,rect) => {
