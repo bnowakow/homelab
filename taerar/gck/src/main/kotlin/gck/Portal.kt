@@ -60,31 +60,58 @@ class Portal(private val db: NamedParameterJdbcTemplate, private val json: Objec
         }
     }
 
-    /** Photos steps: move to the archive album, then hide. Claude tries first, Codex second. */
+    /** Runs the Photos archive app and returns its exit code. */
+    private fun photosTool(vararg args: String): Int {
+        val process = ProcessBuilder(listOf("build/archive") + args).redirectErrorStream(true)
+            .redirectOutput(ProcessBuilder.Redirect.DISCARD).start()
+        if (!process.waitFor(200,TimeUnit.SECONDS)) {
+            process.destroyForcibly()
+            error("Zdjęcia: przekroczono czas")
+        }
+        return process.exitValue()
+    }
+
+    /**
+     * Photos steps: move to the archive album, then hide. The tool is run directly first because it is a
+     * plain command; Claude and Codex are only a fallback. Success always means the library itself was checked.
+     */
     private fun archivePhotos(id: Long, assets: List<String>) {
         val album = config.getValue("ALBUM")
         val args = listOf("build/archive",album) + assets
+        // Hidden photos are invisible to PhotoKit while the Hidden album is locked, so a retry that finds
+        // nothing (exit 5) counts as done when the photos are no longer in the source album.
+        fun movedOut(): Boolean {
+            val listed = command("osascript","-l","JavaScript","mac/photos.js",album)
+            return assets.none { "\"$it\"" in listed }
+        }
+        fun verified() = check(movedOut()) { "zdjęcia nadal są w albumie źródłowym" }
+        val direct = firstSuccess(listOf<Pair<String,() -> Boolean>>("build/archive" to {
+            val code = photosTool(album,*assets.toTypedArray())
+            check(code == 0 || (code == 5 && movedOut())) {
+                "kod wyjścia $code" + if (code == 3) " (brak dostępu do Zdjęć: uruchom make photos-access)" else ""
+            }
+            true
+        }))
         val task = """Run exactly this command in the current directory, with the album and the ids as separate arguments:
             ${args.joinToString(" ") { "'" + it.replace("'","'\\''") + "'" }}
             It moves the photos of one parking report to the archive album in Apple Photos and hides them.
             Exit codes: 3 no Photos access, 4 album problem, 5 photo not found, 6 change failed, 7 nothing changed.
             Do not retry more than once, do not edit files and do not run other commands. Reply with the exit code only."""
-        when (val result = agents.claudeFirst(task,command = "build/archive") { _ ->
-            // The agent's report is not proof: check the library itself.
-            check(runCatching { command(*(listOf("build/archive","--verify",album) + assets).toTypedArray()) }.isSuccess) {
-                "zdjęcia nie są w albumie archiwalnym lub nie są ukryte"
+        val result = if (direct is Outcome.Done) direct else
+            when (val agent = agents.claudeFirst(task,command = "build/archive") { _ -> verified(); true }) {
+                is Outcome.Done -> agent
+                is Outcome.Failed -> Outcome.Failed((direct as Outcome.Failed).errors + agent.errors)
             }
-            true
-        }) {
+        when (result) {
             is Outcome.Done -> {
                 db.update("update incident set photos_archived_at=clock_timestamp() where id=:id",mapOf("id" to id))
                 log.info("Zdjęcia sprawy #$id przeniesiono do albumu archiwalnego i ukryto ({}).",result.agent)
             }
             is Outcome.Failed -> {
                 log.warn("Nie zarchiwizowano zdjęć sprawy #$id: ${result.summary}")
-                notices.raise("archive-$id","Zgłoszenie sprawy #$id przyjęte, ale nie udało się przenieść i ukryć jej zdjęć w Apple Photos. " +
-                    "Claude i Codex zawiodły (" + result.summary + "). Przenieś zdjęcia ręcznie do albumu „Parkownie Harmonia ORO AWF” i ukryj je, " +
-                    "albo napraw dostęp do Zdjęć i kliknij „Ponów”.")
+                notices.raise("archive-$id","Zgłoszenie sprawy #$id przyjęte, ale nie udało się przenieść i ukryć jej zdjęć w Apple Photos (" +
+                    result.summary + "). Napraw dostęp do Zdjęć (make photos-access) albo przenieś zdjęcia ręcznie do albumu „Parkownie Harmonia ORO AWF” " +
+                    "i ukryj je, a potem kliknij „Ponów”.")
             }
         }
     }
