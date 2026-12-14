@@ -5,7 +5,13 @@
     <key>CFBundleIdentifier</key>
     <string>pl.bnowakowski.gck.archive</string>
     <key>CFBundleName</key>
-    <string>gck-archive</string>
+    <string>GCK Archive</string>
+    <key>CFBundleExecutable</key>
+    <string>archive</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>LSUIElement</key>
+    <true/>
     <key>NSPhotoLibraryUsageDescription</key>
     <string>GCK przenosi zdjęcia zgłoszonych spraw do albumu archiwalnego i ukrywa je.</string>
     <key>NSPhotoLibraryAddUsageDescription</key>

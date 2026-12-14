@@ -1,7 +1,7 @@
 .DEFAULT_GOAL := help
 export JAVA_HOME := $(shell /usr/libexec/java_home -v 17)
 PYTHON := ../../../cozadzban_non-public/.venv/bin/python3
-.PHONY: help build test clean run run-local start restart stop status logs panel docker-up docker-down docker-logs docker-pg-shell docker-pg-backup login-gck check-mac codex-commit claude-commit
+.PHONY: help build test clean run run-local start restart stop status logs panel docker-up docker-down docker-logs docker-pg-shell docker-pg-backup login-gck photos-access check-mac codex-commit claude-commit
 
 help:
 	@echo 'make test | build | run-local | start | restart | stop | status | logs | panel | login-gck'
@@ -14,10 +14,18 @@ claude-commit:
 build/ocr: mac/ocr.swift
 	@mkdir -p build
 	swiftc -module-cache-path build/swift-cache $< -o $@
-# PhotoKit refuses a command-line tool that has no usage description, so it is embedded in the binary.
-build/archive: mac/archive.swift mac/archive-Info.plist
-	@mkdir -p build
-	swiftc -module-cache-path build/swift-cache mac/archive.swift -o $@ -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __info_plist -Xlinker mac/archive-Info.plist
+# PhotoKit grants Photos access to an app bundle, so the archive tool is a small signed app behind a wrapper.
+build/GckArchive.app/Contents/MacOS/archive: mac/archive.swift mac/archive-Info.plist
+	@mkdir -p build/GckArchive.app/Contents/MacOS
+	swiftc -module-cache-path build/swift-cache mac/archive.swift -o $@
+	cp mac/archive-Info.plist build/GckArchive.app/Contents/Info.plist
+	codesign --force --sign - build/GckArchive.app
+build/archive: build/GckArchive.app/Contents/MacOS/archive mac/archive.sh
+	cp mac/archive.sh $@
+	chmod +x $@
+# Asks macOS once for full Photos access. Click "Allow Full Access" in the dialog.
+photos-access: build/archive
+	build/archive --verify "$$(grep '^ALBUM=' .env | cut -d= -f2-)" none; test $$? -ne 3
 check-mac: build/ocr build/archive
 	$(PYTHON) -B -m unittest discover -s mac
 	for script in src/main/resources/static/*.js; do node --check "$$script" || exit 1; done
