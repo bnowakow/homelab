@@ -146,6 +146,7 @@ class DatabaseTest {
             worker.mergeReview()
             val id = db.jdbcTemplate.queryForObject("select id from incident",Long::class.java)!!
             fun revision(case: Long) = db.jdbcTemplate.queryForObject("select revision from incident where id=$case",Long::class.java)!!
+            db.jdbcTemplate.update("update incident set brand='Audi',plate='GSP3W68',brand_source='MANUAL' where id=$id")
             assertFails { panel.decide(id,Decision(revision(id),"SPLIT",photos=listOf("a","b","c"))) }
             assertFails { panel.decide(id,Decision(revision(id),"SPLIT",photos=listOf("zzz"))) }
             assertEquals(1,db.jdbcTemplate.queryForObject("select count(*) from incident",Int::class.java))
@@ -153,6 +154,10 @@ class DatabaseTest {
             assertEquals(2,db.jdbcTemplate.queryForObject("select count(*) from incident",Int::class.java))
             val created = db.jdbcTemplate.queryForObject("select incident_id from photo where asset='c'",Long::class.java)!!
             assertNotEquals(id,created)
+            // Recognition starts over: the plate is cleared, a manual brand stays, the new case starts empty.
+            assertEquals("",db.jdbcTemplate.queryForObject("select plate from incident where id=$id",String::class.java))
+            assertEquals("Audi",db.jdbcTemplate.queryForObject("select brand from incident where id=$id",String::class.java))
+            assertEquals("",db.jdbcTemplate.queryForObject("select brand||plate from incident where id=$created",String::class.java))
             assertEquals(2,db.jdbcTemplate.queryForObject("select count(*) from photo where incident_id=$id",Int::class.java))
             assertEquals("REVIEW",db.jdbcTemplate.queryForObject("select state from incident where id=$created",String::class.java))
             assertEquals(1,db.jdbcTemplate.queryForObject(

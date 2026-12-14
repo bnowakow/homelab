@@ -167,7 +167,9 @@ function openSplit(row) {
             confirmButton.disabled = false
             return alert('Nie rozdzielono. Odśwież kolejkę i spróbuj ponownie.')
         }
-        location.reload()
+        // Brand and plate of both cases are recognised again in the background and appear after a refresh.
+        summary.textContent = 'Rozdzielono. Marka i rejestracja obu spraw są rozpoznawane ponownie w tle. Odśwież panel za kilka minut.'
+        setTimeout(() => location.reload(),2500)
     }
     modal.showModal()
 }

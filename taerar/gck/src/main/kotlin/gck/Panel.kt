@@ -41,7 +41,10 @@ fun valid(d: Decision) = d.confirmed && d.building in bays[d.bay].orEmpty() &&
     d.hours.isNotBlank() && d.hours.length <= 60 && d.photos.distinct().size in 1..5 && d.photos.distinct()==d.photos
 
 @RestController
-class Panel(private val db: NamedParameterJdbcTemplate) {
+class Panel @org.springframework.beans.factory.annotation.Autowired constructor(
+    private val db: NamedParameterJdbcTemplate, private val recognizer: Recognizer?) {
+    constructor(db: NamedParameterJdbcTemplate) : this(db,null)
+
     @GetMapping("/queue/status")
     fun status(): List<Map<String,Any?>> = db.query("""
         with throttle as (
@@ -84,6 +87,16 @@ class Panel(private val db: NamedParameterJdbcTemplate) {
     @GetMapping("/image",produces=["image/jpeg"])
     fun image(@RequestParam asset: String) =
         db.queryForObject("select jpeg from photo where asset=:asset",mapOf("asset" to asset),ByteArray::class.java)
+
+    /** Runs the action once the surrounding transaction has committed, or at once without one. */
+    private fun afterCommit(action: () -> Unit) {
+        if (org.springframework.transaction.support.TransactionSynchronizationManager.isSynchronizationActive()) {
+            org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization(
+                object : org.springframework.transaction.support.TransactionSynchronization {
+                    override fun afterCommit() = action()
+                })
+        } else action()
+    }
 
     @Transactional
     @PostMapping("/queue/{id}")
@@ -136,6 +149,11 @@ class Panel(private val db: NamedParameterJdbcTemplate) {
                     db.update("""insert into merge_block(asset_a,asset_b) values(least(:a,:b),greatest(:a,:b))
                         on conflict do nothing""",mapOf("a" to stays,"b" to moved))
                 }
+                // Both cases are recognised again from their own photos. The plate of a REVIEW case always comes
+                // from recognition, and so does an AUTO brand, so both are cleared; a MANUAL brand stays.
+                db.update("""update incident set plate='',brand=case when brand_source='AUTO' then '' else brand end
+                    where id=:id""",args)
+                afterCommit { recognizer?.enqueue(listOf(id,created)) }
                 details["new"] = created
                 details["photos"] = d.photos.size
                 details["stayed"] = all.size - d.photos.size
