@@ -22,9 +22,31 @@ make panel
 
 `make login-gck` sprawdza konto w osobnym oknie Chrome i je zamyka. `make start` uruchamia PostgreSQL, buduje aplikację i ładuje ją do launchd bieżącej sesji użytkownika. Po wylogowaniu uruchom ponownie. Pierwszy cykl rusza po 5 sekundach, następne co godzinę, gdy Mac jest aktywny. Import odbywa się w tle. Chrome potrzebuje widocznego okna do końcowej kontroli.
 
+## Ustawienia w `.env`
+
+| Zmienna | Znaczenie |
+| --- | --- |
+| LOGIN, PASSWORD | Konto GCK. Nie trafiają do Git ani logów |
+| ADDRESS | Pole „Adres korespondencyjny” w formularzu. Nie trafia do Git ani logów |
+| ALBUM | Album źródłowy w Zdjęciach (domyślnie `gck-do-zgłoszenia`) |
+| CATEGORY, SUBCATEGORY, STREET | Kategoria, podkategoria i ulica wybierane w formularzu GCK |
+| DESCRIPTION, OFFENCE | Opis i rodzaj wykroczenia w formularzu |
+| POLICE, PERSONAL | Odpowiedzi w formularzu na pytania „Czy o zdarzeniu…” (zawiadomienie Policji) i „Załączone zdjęcie” (zdjęcia własne), np. `nie` i `tak` |
+| POSTGRES_DB, POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_PORT | Baza w Dockerze (port lokalny 55432) |
+| PUSHOVER_TOKEN, PUSHOVER_USER | Powiadomienia o sprawach oczekujących |
+| CLAUDE_BIN, CODEX_BIN, OLLAMA_MODEL | Rozpoznawanie marki i rejestracji oraz archiwizacja zdjęć (ścieżki programów i model wizyjny) |
+| GCK_MIN_INTERVAL_MINUTES | Minimalna przerwa między zgłoszeniami (domyślnie 65) |
+
+Zmiany ustawień wymagają restartu aplikacji. Prywatny plik `run/brand-corrections.json` opisuje CONTEXT.md.
+
 ## Obsługa
 
-1. W [panelu na Macu](http://127.0.0.1:8876/) kliknij zdjęcie, aby zobaczyć je w oknie podglądu z mapą zatok obok. Kliknięcie zatoki na mapie wybiera ją w sprawie i zamyka podgląd, tak samo jak kliknięcie poza oknem, Esc lub ×. Ikona obok „Sprawa #N” kopiuje ten napis do schowka. Sprawdź grupowanie. Aby połączyć sprawy, wybierz zdjęcia i numer sprawy docelowej. Aby przenieść zdjęcia do innej sprawy, wybierz je i numer sprawy docelowej, potem kliknij „Przenieś zaznaczone” przed edycją pól. Gdy automat połączył dwa różne auta, użyj „Rozdziel na dwie sprawy”: okno pokazuje wszystkie zdjęcia, a przy każdym wybierasz „Zostaje” albo „Nowa sprawa”. Okno zajmuje całą szerokość ekranu, a kliknięcie zdjęcia powiększa je nad oknem, z tym samym wyborem pod spodem. Po rozdzieleniu marka i rejestracja obu spraw są rozpoznawane ponownie w tle, każda z własnych zdjęć (może to potrwać kilka minut, odśwież panel). W sprawie, która została, znika rejestracja i marka z automatu, a marka poprawiona ręcznie zostaje. Błąd rozpoznawania pojawia się jako czerwony komunikat u góry; wtedy użyj „Rozpoznaj automatycznie” albo wpisz dane ręcznie. Rozdzielone zdjęcia nie zostaną automatycznie połączone ponownie.
+1. W [panelu na Macu](http://127.0.0.1:8876/) sprawdź grupowanie zdjęć w sprawy. Aplikacja łączy sama zdjęcia tego samego auta: te zrobione w serii, z tą samą tablicą w ciągu 10 minut oraz auto, które stoi w tym samym miejscu (do 25 m) do godziny, jeśli ma tę samą znaną markę i tablice się nie wykluczają.
+   - **Podgląd zdjęcia:** kliknij zdjęcie, aby zobaczyć je w oknie z mapą zatok obok. Kliknięcie zatoki na mapie wybiera ją w sprawie i zamyka podgląd, tak samo jak kliknięcie poza oknem, Esc lub ×. Ikona obok „Sprawa #N” kopiuje ten napis do schowka.
+   - **Przenoszenie zdjęć:** wybierz zdjęcia i numer sprawy docelowej (albo „Nowa sprawa”), potem kliknij „Przenieś zaznaczone” przed edycją pól.
+   - **Rozdzielanie:** gdy automat połączył dwa różne auta, użyj „Rozdziel na dwie sprawy”. Okno zajmuje całą szerokość ekranu i pokazuje wszystkie zdjęcia, a przy każdym wybierasz „Zostaje” albo „Nowa sprawa”. Kliknięcie zdjęcia powiększa je nad oknem, z tym samym wyborem pod spodem. Rozdzielone zdjęcia nie zostaną automatycznie połączone ponownie.
+   - **Po rozdzieleniu:** marka i rejestracja obu spraw są rozpoznawane ponownie w tle, każda z własnych zdjęć (kilka minut, odśwież panel). W sprawie, która została, znika rejestracja i marka z automatu, a marka poprawiona ręcznie zostaje. Błąd rozpoznawania pojawia się jako czerwony komunikat u góry. Wtedy użyj „Rozpoznaj automatycznie” albo wpisz dane ręcznie.
+   - **Filtry:** „Filtruj po statusie” i „Filtruj po marce” działają razem. Kafle nad listą też filtrują po statusie.
 2. Wybierz 1–5 zdjęć z jednego dnia do 200 MB każde. Sprawdź markę, numer, godzinę lub zakres i treść oświadczeń. Kliknij zatokę na mapie albo wybierz ją z listy. Zatoka 1 to zawsze Opacka 33, bez wyboru numeru. Przy Opackiej 19 wybierz 5 od wschodu lub 6 od południa. Godziny wynikają z czasu pierwszego i ostatniego zaznaczonego zdjęcia. Czas obserwacji 2 min pochodzi z opisu użytkownika. Jeśli opis lub odpowiedzi nie pasują, nie potwierdzaj sprawy. Zmień ustawienia i uruchom aplikację ponownie przed weryfikacją.
 3. „Potwierdź i przygotuj szkic” zezwala na wprowadzenie danych i dodanie zdjęć w GCK w następnym cyklu. Najpierw otworzy się najstarsza gotowa sprawa. Nie zamykaj okna podczas wypełniania.
 4. Aplikacja klika „Zgłoś” raz, po uzupełnieniu formularza i potwierdzeniu załączników. Jeśli Chrome pokaże dodatkową weryfikację lub wynik jest niepewny, sprawdź okno i „Moje zgłoszenia” przed ponowieniem.
@@ -33,7 +55,7 @@ make panel
 
 Pod listą zatok rozwiń „GPS”, żeby porównać współrzędne wybranych zdjęć. Wiersz podsumowania pokazuje pierwsze zaznaczone ujęcie z lokalizacją. Zmiana zaznaczenia zdjęć przelicza podpowiedź. GPS opisuje pozycję aparatu, która może różnić się od położenia samochodu.
 
-Przy każdej synchronizacji aplikacja uzupełnia brakujące współrzędne zdjęć nadal dostępnych w albumie. Do podpowiedzi potrzeba przynajmniej trzech potwierdzonych parkowań w promieniu 25 m. Kilka zdjęć jednego parkowania to jeden przykład. Przy niejednoznacznych wynikach, braku GPS lub zbyt małej liczbie przykładów wybierz zatokę ręcznie. Kliknięcie podpowiedzi ustawia zatokę na mapie. Dla zatoki 1 nadal trzeba wskazać budynek. Samo kliknięcie nie zatwierdza zgłoszenia.
+Przy każdej synchronizacji aplikacja uzupełnia brakujące współrzędne zdjęć nadal dostępnych w albumie. Do podpowiedzi potrzeba przynajmniej trzech potwierdzonych parkowań w promieniu 25 m. Kilka zdjęć jednego parkowania to jeden przykład. Przy niejednoznacznych wynikach, braku GPS lub zbyt małej liczbie przykładów wybierz zatokę ręcznie. Kliknięcie podpowiedzi ustawia zatokę na mapie. Samo kliknięcie nie zatwierdza zgłoszenia.
 
 „Potwierdź i przygotuj szkic” najpierw sprawdza pola. Błędne pola mają czerwone tło, obramowanie i komunikat. Panel przewija się do pierwszego błędu i ustawia tam fokus. Po poprawieniu danych i potwierdzeniu status zmienia się na READY. Sprawa czeka wtedy na przygotowanie formularza w Chrome. „Oznacz jako zgłoszone” jest przeznaczone wyłącznie dla spraw przyjętych przez GCK.
 
@@ -61,7 +83,7 @@ Pole „Marka samochodu” przyjmuje producenta. „Rozpoznaj automatycznie” p
 
 `GCK_MIN_INTERVAL_MINUTES=65` w `.env` określa minimalną przerwę. Zrestartuj aplikację po zmianie. Odstęp liczy się dla całego konta, niezależnie od zatoki i auta. Aplikacja zapisuje czas kliknięcia „Oznacz jako zgłoszone” w bazie. Przed otwarciem nowego formularza sprawdza też najnowszy wpis na pierwszej stronie „Moich zgłoszeń”. Czas bez sekund zaokrągla w górę do końca minuty. Nieczytelna historia lub nieoczekiwana kolejność dat zatrzymuje przygotowanie szkicu.
 
-Jeśli potwierdzisz zgłoszenie o 12.10, kolejny szkic jest przygotowywany o 13.15, bez czekania na godzinny cykl: osobny zegar sprawdza co minutę, czy minął limit, nie ma otwartego szkicu i czeka sprawa READY. Zdjęcia są importowane nadal co godzinę. Przycisk „Wyślij do GCK teraz” podaje powód, gdy nic nie może ruszyć. Harmonogram pokazuje też, za ile (np. „za 2 dni i 3 godziny”) wyślą się wszystkie gotowe sprawy przy zachowaniu limitu odstępu. Osobny filtr marki w panelu i w kolejce pokazuje sprawy bez marki („Do uzupełnienia”), z marką poprawioną ręcznie oraz z automatyczną propozycją (kolumna `brand_source`; sprawy sprzed migracji V9 liczą się jako automatyczne). Wiersz „Następna automatyczna wysyłka do GCK” pokazuje odliczanie albo powód oczekiwania. Zamykanie okna nie potwierdza wysłania.
+Jeśli potwierdzisz zgłoszenie o 12.10, kolejny szkic jest przygotowywany o 13.15, bez czekania na godzinny cykl: osobny zegar sprawdza co minutę, czy minął limit, nie ma otwartego szkicu i czeka sprawa READY. Zdjęcia są importowane nadal co godzinę. Przycisk „Wyślij do GCK teraz” podaje powód, gdy nic nie może ruszyć. Harmonogram pokazuje też, za ile (np. „za 2 dni i 3 godziny”) wyślą się wszystkie gotowe sprawy przy zachowaniu limitu odstępu. Lista spraw startuje z filtrem „Do weryfikacji”, dopóki nie wybierzesz własnych filtrów. Przeglądarka zapamiętuje wybrane filtry statusu i marki (także wybór „Wszystkie statusy”). Przycisk „Pokaż wszystkie sprawy” obok filtrów czyści oba filtry. Osobny filtr marki w panelu i w kolejce pokazuje sprawy bez marki („Do uzupełnienia”), z marką poprawioną ręcznie oraz z automatyczną propozycją (kolumna `brand_source`; sprawy sprzed migracji V9 liczą się jako automatyczne). Wiersz „Następna automatyczna wysyłka do GCK” pokazuje odliczanie albo powód oczekiwania. Zamykanie okna nie potwierdza wysłania.
 
 ## Restart usługi na Macu
 
@@ -77,6 +99,9 @@ Jeśli budowanie i uruchomienie PostgreSQL zakończyło się pomyślnie, ale rej
 
 | Polecenie | Efekt |
 | --- | --- |
+| `make restart` | `make test`, potem `make start` i `make panel` |
+| `make panel` | Otwiera panel w przeglądarce |
+| `make photos-access` | Jednorazowa zgoda macOS na pełny dostęp do Zdjęć dla aplikacji archiwizującej |
 | `make status`, `make logs` | Stan procesu i log w run/gck.log |
 | `make stop` | Wyłączenie aplikacji w bieżącej sesji |
 | `make run-local` | Uruchomienie na pierwszym planie po zatrzymaniu usługi |

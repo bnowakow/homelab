@@ -40,15 +40,39 @@ function renderOverview(rows) {
     applyStatusFilter()
 }
 
+const FILTERS_KEY = 'gck.filters'
+
+/** Without a saved choice the panel starts on "Do weryfikacji"; a saved choice (even "all") always wins. */
+function loadFilters(storage) {
+    try {
+        const saved = JSON.parse(storage.getItem(FILTERS_KEY))
+        if (saved && typeof saved.status === 'string' && typeof saved.brand === 'string') return saved
+    } catch { /* No usable saved choice. */ }
+    return {status:'REVIEW', brand:''}
+}
+
 if (typeof document !== 'undefined') {
     const filter = document.querySelector('#status-filter')
-    filter.addEventListener('change',applyStatusFilter)
-    document.querySelector('#brand-filter').addEventListener('change',applyStatusFilter)
+    const brand = document.querySelector('#brand-filter')
+    const apply = () => {
+        try { localStorage.setItem(FILTERS_KEY,JSON.stringify({status:filter.value,brand:brand.value})) } catch { /* Private mode: not remembered. */ }
+        applyStatusFilter()
+    }
+    const initial = loadFilters(localStorage)
+    filter.value = [...filter.options].some(o => o.value === initial.status) ? initial.status : 'REVIEW'
+    brand.value = [...brand.options].some(o => o.value === initial.brand) ? initial.brand : ''
+    filter.addEventListener('change',apply)
+    brand.addEventListener('change',apply)
+    document.querySelector('#show-all').addEventListener('click',()=>{
+        filter.value = ''
+        brand.value = ''
+        apply()
+    })
     for (const tile of document.querySelectorAll('.overview button[data-group]')) {
         tile.addEventListener('click',()=>{
             const selected = statusGroups[tile.dataset.group]
             filter.value = filter.value === selected ? '' : selected
-            applyStatusFilter()
+            apply()
         })
     }
 }
