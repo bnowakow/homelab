@@ -39,12 +39,26 @@ class DatabaseTest {
             assertEquals("Opel",db.jdbcTemplate.queryForObject("select brand from incident",String::class.java))
             assertEquals("REVIEW",db.jdbcTemplate.queryForObject("select state from incident",String::class.java))
             assertFails { panel.decide(1, Decision(2,"BRAND",brand="Ford")) }
-            val review = Decision(3,"READY","Ford","GD12345",1,"33","od 10:00 do 10:02",listOf("abc","def"),true)
+            panel.decide(1,Decision(3,"HIDE",reason=" za mało zdjęć "))
+            assertEquals("za mało zdjęć",db.jdbcTemplate.queryForObject("select hidden_reason from incident where id=1",String::class.java))
+            assertFails { panel.decide(1,Decision(4,"HIDE",reason="drugi raz")) }
+            panel.decide(1,Decision(4,"UNHIDE"))
+            assertNull(db.jdbcTemplate.queryForObject("select hidden_reason from incident where id=1",String::class.java))
+            assertFails { panel.decide(1,Decision(5,"HIDE",reason="  ")) }
+            panel.decide(1,Decision(5,"HIDE",reason="znów"))
+            assertEquals("znów",panel.status().single { it["id"] == 1L }["hiddenReason"])
+            val review = Decision(6,"READY","Ford","GD12345",1,"33","od 10:00 do 10:02",listOf("abc","def"),true)
             panel.decide(1,review)
+            assertNull(db.jdbcTemplate.queryForObject("select hidden_reason from incident where id=1",String::class.java))
+            assertEquals(listOf("incident.brand","incident.hide","incident.unhide","incident.hide","incident.confirm"),
+                db.queryForList("select action from audit_log where incident_id=1 order by id",emptyMap<String,Any>(),String::class.java))
+            assertEquals(true,db.queryForObject("select (details->>'unhid')::boolean from audit_log where action='incident.confirm'",
+                emptyMap<String,Any>(),Boolean::class.java))
+            assertEquals(0,db.queryForObject("select count(*) from audit_log where details::text like '%GD12345%'",emptyMap<String,Any>(),Int::class.java))
             assertFails { panel.decide(1,review) }
             assertEquals("READY",db.jdbcTemplate.queryForObject("select state from incident",String::class.java))
             db.jdbcTemplate.update("update incident set state='DRAFT' where id=1")
-            panel.decide(1,Decision(4,"SENT"))
+            panel.decide(1,Decision(7,"SENT"))
             assertEquals(1,db.jdbcTemplate.queryForObject("select count(*) from incident where sent_at is not null",Int::class.java))
             worker.save(Asset("ghi",t.plusSeconds(600),Gps(54.4,18.55)),car,byteArrayOf(3))
             val nextId = db.jdbcTemplate.queryForObject("select id from incident where state='REVIEW'",Long::class.java)!!

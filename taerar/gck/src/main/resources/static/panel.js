@@ -188,6 +188,7 @@ async function show() {
         box.id = 'sprawa-'+row.id
         box.dataset.state = row.state
         box.dataset.brand = brandKind(row)
+        box.dataset.tempHidden = row.hiddenReason ? 'yes' : 'no'
         function caseHeading() {
             const heading = add(box,'div')
             heading.className = 'case-heading'
@@ -200,6 +201,7 @@ async function show() {
             return status
         }
         caseHeading()
+        if (row.hiddenReason) add(box,'p','Ukryte tymczasowo: '+row.hiddenReason).className = 'hidden-reason'
         if (row.state === 'ERROR') {
             const reason = row.failureStage
             const history = ['czas ostatniego zgłoszenia','Brak zgłoszeń do sprawdzenia',
@@ -365,6 +367,12 @@ async function show() {
                 if (action === 'READY' && !validate()) return
                 if (question && !confirm(question)) return
                 const body = {action,revision:row.revision}
+                if (action === 'HIDE') {
+                    const reason = prompt('Powód ukrycia tymczasowego:')
+                    if (reason === null) return
+                    if (!reason.trim()) return alert('Podaj powód ukrycia tymczasowego.')
+                    body.reason = reason.trim().slice(0,200)
+                }
                 if (action === 'MOVE') {
                     body.target = Number(target.value)
                     body.photos = selected().map(p=>p.asset)
@@ -377,12 +385,15 @@ async function show() {
                 }
                 const res = await fetch('/queue/'+row.id,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
                 if (!res.ok) return alert('Nie zapisano. Sprawdź daty, dane i aktualność kolejki.')
-                if (['MOVE','RETRY','REVIEW'].includes(action)) return location.reload()
+                if (['MOVE','RETRY','REVIEW','HIDE','UNHIDE'].includes(action)) return location.reload()
                 if (action === 'READY') {
                     row.revision++
                     box.replaceChildren()
                     row.state = 'READY'
                     box.dataset.state = row.state
+                    // Confirming also ends a temporary hide.
+                    row.hiddenReason = null
+                    box.dataset.tempHidden = 'no'
                     if (body.brand.trim().toLowerCase() !== (row.brand || '').toLowerCase()) row.brandSource = 'MANUAL'
                     row.brand = body.brand.trim()
                     box.dataset.brand = brandKind(row)
@@ -406,6 +417,8 @@ async function show() {
             button('Potwierdź i przygotuj szkic','READY','Potwierdzasz opis, obserwację 2 min, odpowiedzi i wybrane zdjęcia? Przy następnym cyklu trafią do formularza GCK.')
             button('Przenieś zaznaczone','MOVE','Przenieść zdjęcia do wybranej sprawy? Odświeżenie usunie niezapisane zmiany pól.')
             button('Pomiń','SKIP','Usunąć tę sprawę z kolejki?')
+            if (row.hiddenReason) button('Cofnij ukrycie tymczasowe','UNHIDE')
+            else button('Ukryj tymczasowo','HIDE')
         }
         if (row.state === 'ERROR') button('Ponów przygotowanie','RETRY')
         if (row.state === 'DRAFT') button('Oznacz jako zgłoszone','SENT','Czy GCK potwierdziło przyjęcie zgłoszenia?')

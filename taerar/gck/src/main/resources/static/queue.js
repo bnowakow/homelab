@@ -30,6 +30,7 @@ function startQueue() {
             card.href = '/#'+card.id
             card.dataset.state = row.state
             card.dataset.brand = brandKind(row)
+            card.dataset.tempHidden = row.hiddenReason ? 'yes' : 'no'
             const position = document.createElement('strong')
             position.textContent = row.position ? 'Pozycja '+row.position : 'Sprawa #'+row.id
             const car = document.createElement('div')
@@ -38,6 +39,11 @@ function startQueue() {
             const details = document.createElement('small')
             details.textContent = (row.position ? '#'+row.id+' · ' : '')+row.taken+(row.bay ? ' · Zatoka '+row.bay : '')
             car.append(title,details)
+            if (row.hiddenReason) {
+                const note = document.createElement('small')
+                note.textContent = 'Ukryte tymczasowo: '+row.hiddenReason
+                car.append(note)
+            }
             const status = document.createElement('span')
             status.textContent = queueStatus(row,active)
             card.append(position,car,status)
@@ -59,7 +65,7 @@ function startQueue() {
             if (snapshot !== previous) render(rows)
             previous = snapshot
             updated.textContent = 'Gotowe: '+rows.filter(r=>r.state==='READY').length+' · Do weryfikacji: '+
-                rows.filter(r=>r.state==='REVIEW').length+' · Aktualizacja '+new Date().toLocaleTimeString('pl-PL')
+                rows.filter(r=>r.state==='REVIEW' && !r.hiddenReason).length+' · Aktualizacja '+new Date().toLocaleTimeString('pl-PL')
         } catch {
             updated.textContent = 'Nie udało się odświeżyć kolejki. Dane mogą być nieaktualne.'
         } finally { refresh.disabled = false }

@@ -31,11 +31,14 @@ class Notices(private val db: NamedParameterJdbcTemplate) {
 }
 
 @RestController
-class NoticePanel(private val notices: Notices) {
+class NoticePanel(private val notices: Notices, private val db: org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate) {
     @GetMapping("/notices")
     fun list() = notices.list()
 
     /** Dismissing an archive notice also lets the app retry that case. */
     @PostMapping("/notices/{key}/dismiss")
-    fun dismiss(@PathVariable key: String) = notices.clear(key)
+    fun dismiss(@PathVariable key: String) {
+        notices.clear(key)
+        audit(db,"notice.dismiss",null,mapOf("key" to key))
+    }
 }

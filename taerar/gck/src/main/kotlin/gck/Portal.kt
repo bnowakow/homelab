@@ -224,7 +224,9 @@ class Portal(private val db: NamedParameterJdbcTemplate, private val json: Objec
     @Synchronized
     fun prepare() {
         if (browser?.isAlive == true || confirmation != null) return
-        db.update("update incident set state='ERROR',revision=revision+1 where state='OPENING'",emptyMap<String,Any>())
+        // OPENING without a live Chrome means the service was restarted while the form was being prepared.
+        // Nothing was submitted at that point, so the case simply waits again instead of showing a vague error.
+        db.update("update incident set state='READY',failure_stage=null,revision=revision+1 where state='OPENING'",emptyMap<String,Any>())
         val row = claim(minimumMinutes(config)) ?: return
         val id = row.getValue("id") as Long
         val dir = Files.createTempDirectory("gck-draft").toFile()

@@ -96,7 +96,8 @@ class Clock(private val operator: JobOperator, private val hourly: Job, private 
 }
 
 @RestController
-class CyclePanel(private val clock: Clock, private val portal: Portal) {
+class CyclePanel(private val clock: Clock, private val portal: Portal,
+                 private val db: org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate) {
     @GetMapping("/cycle")
     fun status() = mapOf("cycle" to clock.nextCycle?.toEpochMilli(),
         "archive" to portal.nextArchive?.toEpochMilli(),
@@ -105,6 +106,7 @@ class CyclePanel(private val clock: Clock, private val portal: Portal) {
 
     @PostMapping("/cycle/prepare")
     fun prepare() {
+        audit(db,"cycle.prepare_now")
         clock.requestPreparation()
     }
 }

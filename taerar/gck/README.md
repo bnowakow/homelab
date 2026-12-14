@@ -1,6 +1,6 @@
 # GCK · Opacka
 
-Lokalna aplikacja dla jednego użytkownika macOS. Odczytuje album **gck-do-zgłoszenia**, zapisuje zdjęcia i propozycje danych auta w PostgreSQL, powiadamia przez Pushover i otwiera w Chrome jeden sprawdzony szkic. **Ostatni przycisk „Zgłoś” naciskasz sam.** Załączniki mogą trafić na serwer GCK już podczas wypełniania.
+Lokalna aplikacja dla jednego użytkownika macOS. Odczytuje album **gck-do-zgłoszenia**, zapisuje zdjęcia i propozycje danych auta w PostgreSQL, powiadamia przez Pushover i otwiera w Chrome jeden sprawdzony szkic i przenosi zdjęcia wysłanych spraw do albumu archiwalnego. Aplikacja sama klika „Zgłoś” po wypełnieniu formularza, a przy wątpliwościach zatrzymuje się i pokazuje komunikat. Załączniki mogą trafić na serwer GCK już podczas wypełniania.
 
 ## Pierwsze uruchomienie
 
@@ -24,7 +24,7 @@ make panel
 
 ## Obsługa
 
-1. W [panelu na Macu](http://127.0.0.1:8876/) otwórz zdjęcia w pełnym rozmiarze. Sprawdź grupowanie. Aby połączyć sprawy, wybierz zdjęcia i numer sprawy docelowej. Aby je rozdzielić, wybierz część zdjęć i „Nowa sprawa”. Kliknij „Przenieś zaznaczone” przed edycją pól.
+1. W [panelu na Macu](http://127.0.0.1:8876/) kliknij zdjęcie, aby zobaczyć je w oknie podglądu z mapą zatok obok. Kliknięcie zatoki na mapie wybiera ją w sprawie i zamyka podgląd, tak samo jak kliknięcie poza oknem, Esc lub ×. Ikona obok „Sprawa #N” kopiuje ten napis do schowka. Sprawdź grupowanie. Aby połączyć sprawy, wybierz zdjęcia i numer sprawy docelowej. Aby je rozdzielić, wybierz część zdjęć i „Nowa sprawa”. Kliknij „Przenieś zaznaczone” przed edycją pól.
 2. Wybierz 1–5 zdjęć z jednego dnia do 200 MB każde. Sprawdź markę, numer, godzinę lub zakres i treść oświadczeń. Kliknij zatokę na mapie albo wybierz ją z listy. Zatoka 1 to zawsze Opacka 33, bez wyboru numeru. Przy Opackiej 19 wybierz 5 od wschodu lub 6 od południa. Godziny wynikają z czasu pierwszego i ostatniego zaznaczonego zdjęcia. Czas obserwacji 2 min pochodzi z opisu użytkownika. Jeśli opis lub odpowiedzi nie pasują, nie potwierdzaj sprawy. Zmień ustawienia i uruchom aplikację ponownie przed weryfikacją.
 3. „Potwierdź i przygotuj szkic” zezwala na wprowadzenie danych i dodanie zdjęć w GCK w następnym cyklu. Najpierw otworzy się najstarsza gotowa sprawa. Nie zamykaj okna podczas wypełniania.
 4. Aplikacja klika „Zgłoś” raz, po uzupełnieniu formularza i potwierdzeniu załączników. Jeśli Chrome pokaże dodatkową weryfikację lub wynik jest niepewny, sprawdź okno i „Moje zgłoszenia” przed ponowieniem.
@@ -37,19 +37,31 @@ Przy każdej synchronizacji aplikacja uzupełnia brakujące współrzędne zdję
 
 „Potwierdź i przygotuj szkic” najpierw sprawdza pola. Błędne pola mają czerwone tło, obramowanie i komunikat. Panel przewija się do pierwszego błędu i ustawia tam fokus. Po poprawieniu danych i potwierdzeniu status zmienia się na READY. Sprawa czeka wtedy na przygotowanie formularza w Chrome. „Oznacz jako zgłoszone” jest przeznaczone wyłącznie dla spraw przyjętych przez GCK.
 
+## Ukrywanie tymczasowe i dziennik zdarzeń
+
+Obok „Pomiń” jest „Ukryj tymczasowo”. Panel prosi o powód (do 200 znaków), a sprawa znika z domyślnych widoków i z liczników kafli. Pokazuje ją filtr „Ukryte tymczasowo”, razem z powodem. Taka sprawa ma przycisk „Cofnij ukrycie tymczasowe”, a „Potwierdź i przygotuj szkic” również kończy ukrycie i wraca do zwykłego przebiegu. Ukrycie nie zmienia statusu REVIEW, więc nowe zdjęcia tego samego auta nadal dołączają się do ukrytej sprawy.
+
+Każda akcja użytkownika (zapis marki, przeniesienie zdjęć, potwierdzenie, ukrycie i cofnięcie, oznaczenie jako zgłoszone, ponowienie, powrót do weryfikacji, pominięcie, rozpoznawanie, zamknięcie komunikatu, „Wyślij do GCK teraz”) trafia do tabeli `audit_log` w bazie z czasem i numerem sprawy. Dziennik nie zawiera numerów rejestracyjnych ani zdjęć. Na razie nie ma jego widoku. Zajrzyj do niego przez `make docker-pg-shell`, np. `select at, action, incident_id, details from audit_log order by id desc limit 20;`. Kopie bazy zawierają dziennik.
+
 ## Zbliżenie tablicy i wygląd panelu
 
 Nad polem rejestracji panel pokazuje wycinek oryginalnego zdjęcia. Porównaj znaki z wpisanym numerem. „Inne ujęcie” przełącza między znalezionymi fragmentami. Jeśli automat ominął tablicę lub pokazał sąsiedni pojazd, kliknij „Zaznacz tablicę”, wybierz zdjęcie i przeciągnij po tablicy od rogu do rogu. Podgląd nie zmienia zdjęcia ani załączników. Ręczne kadrowanie działa do odświeżenia widoku.
 
 W nagłówku wybierz motyw systemowy, jasny albo ciemny. Przeglądarka zapamiętuje motyw. Kolory zdjęć i zbliżeń pozostają takie same.
 
+## Statusy po wysyłce i przerwane szkice
+
+Sprawa przyjęta przez GCK ma status **Wysłane do GCK · zdjęcia czekają** (PHOTOS), a po przeniesieniu i ukryciu zdjęć w Zdjęciach **Zakończone** (DONE). Oba mają własne kafle i pozycje filtra. Jeśli usługa zostanie zrestartowana w trakcie przygotowania formularza, sprawa wraca do kolejki (READY) sama. Szkic bez okna Chrome aplikacja rozstrzyga sama po historii GCK: przyjęte zgłoszenie oznacza SENT, brak oznacza ponowną próbę. Gdy sprawdzenie zawiedzie, czerwony komunikat prosi o decyzję. Unikaj restartu usługi, gdy w Chrome jest otwarty szkic.
+
+Numer rejestracyjny jest wyświetlany ze spacją po prefiksie powiatu („GTC 50180”), ale zapisany bez niej. Zbliżenie tablicy ma stałą wysokość, więc karta sprawy nie skacze po jego załadowaniu.
+
 ## Marka i odstęp między zgłoszeniami
 
-W polu marki wystarczy producent. „Zapisz markę” zapisuje tylko to pole bez wyboru zatoki, zmiany statusu ani otwierania GCK. Model wizyjny dostaje instrukcję sprawdzenia emblematu. OCR odczytuje napisy i może skojarzyć wybrane oznaczenia modelu z producentem. Sprawdź propozycję przed zatwierdzeniem.
+Pole „Marka samochodu” przyjmuje producenta. „Rozpoznaj automatycznie” ponawia rozpoznanie marki i rejestracji dla istniejącej sprawy (nie nadpisuje wpisanych pól), a import łączy w jedną sprawę ujęcia tego samego auta, które dotarły później (np. po GPS). „Zapisz markę” zapisuje tylko to pole bez wyboru zatoki, zmiany statusu ani otwierania GCK. Model wizyjny dostaje instrukcję sprawdzenia emblematu. OCR odczytuje napisy i może skojarzyć wybrane oznaczenia modelu z producentem. Sprawdź propozycję przed zatwierdzeniem.
 
 `GCK_MIN_INTERVAL_MINUTES=65` w `.env` określa minimalną przerwę. Zrestartuj aplikację po zmianie. Odstęp liczy się dla całego konta, niezależnie od zatoki i auta. Aplikacja zapisuje czas kliknięcia „Oznacz jako zgłoszone” w bazie. Przed otwarciem nowego formularza sprawdza też najnowszy wpis na pierwszej stronie „Moich zgłoszeń”. Czas bez sekund zaokrągla w górę do końca minuty. Nieczytelna historia lub nieoczekiwana kolejność dat zatrzymuje przygotowanie szkicu.
 
-Jeśli potwierdzisz zgłoszenie o 12.10, kolejny szkic jest przygotowywany o 13.15, bez czekania na godzinny cykl: osobny zegar sprawdza co minutę, czy minął limit, nie ma otwartego szkicu i czeka sprawa READY. Zdjęcia są importowane nadal co godzinę. Przycisk „Wyślij do GCK teraz” podaje powód, gdy nic nie może ruszyć. Osobny filtr marki w panelu i w kolejce pokazuje sprawy bez marki („Do uzupełnienia”), z marką poprawioną ręcznie oraz z automatyczną propozycją (kolumna `brand_source`; sprawy sprzed migracji V9 liczą się jako automatyczne). Zamykanie okna nie potwierdza wysłania.
+Jeśli potwierdzisz zgłoszenie o 12.10, kolejny szkic jest przygotowywany o 13.15, bez czekania na godzinny cykl: osobny zegar sprawdza co minutę, czy minął limit, nie ma otwartego szkicu i czeka sprawa READY. Zdjęcia są importowane nadal co godzinę. Przycisk „Wyślij do GCK teraz” podaje powód, gdy nic nie może ruszyć. Harmonogram pokazuje też, za ile (np. „za 2 dni i 3 godziny”) wyślą się wszystkie gotowe sprawy przy zachowaniu limitu odstępu. Osobny filtr marki w panelu i w kolejce pokazuje sprawy bez marki („Do uzupełnienia”), z marką poprawioną ręcznie oraz z automatyczną propozycją (kolumna `brand_source`; sprawy sprzed migracji V9 liczą się jako automatyczne). Wiersz „Następna automatyczna wysyłka do GCK” pokazuje odliczanie albo powód oczekiwania. Zamykanie okna nie potwierdza wysłania.
 
 ## Restart usługi na Macu
 
@@ -82,11 +94,11 @@ Panel nasłuchuje tylko na 127.0.0.1:8876, baza na 127.0.0.1:55432. Panel nie ma
 Szczegóły techniczne i reguły rozwoju znajdują się w [CONTEXT.md](CONTEXT.md) i [AGENTS.md](AGENTS.md).
 
 Po uruchomieniu wysyłki zostaw okno Chrome otwarte. Co 30 sekund aplikacja
-sprawdza listę zgłoszeń GCK. Wymaga nowego numeru zgłoszenia oraz zgodnego
-numeru rejestracyjnego w szczegółach. Po potwierdzeniu przenosi wszystkie
+sprawdza listę zgłoszeń GCK. Wymaga nowego numeru zgłoszenia, a zgodność ustala po
+zdjęciach (SHA-256 załączników; podgląd zgłoszenia w GCK nie ma pola tablicy). Po potwierdzeniu przenosi wszystkie
 zdjęcia tej sprawy z albumu źródłowego do albumu
 „Parkownie Harmonia ORO AWF” i je ukrywa. macOS wymaga pełnego dostępu do
-Zdjęć. Ukryte zdjęcia można znaleźć w albumie „Ukryte”. Przeniesienie wykonuje najpierw Codex, potem Claude Code przez `build/archive`, a wynik sprawdza `build/archive --verify`. Jeśli oba zawiodą, panel pokazuje czerwony komunikat z przyciskiem „Ponów”. Do czasu jego kliknięcia aplikacja nie ponawia próby. Ręczne oznaczenie
+Zdjęć. Ukryte zdjęcia można znaleźć w albumie „Ukryte”. Przeniesienie wykonuje `build/archive` (podpisana aplikacja `build/GckArchive.app`; jednorazowo uruchom `make photos-access` i zezwól na pełny dostęp do Zdjęć). Gdy to zawiedzie, próbują Claude Code i Codex. Jeśli wszystkie zawiodą, panel pokazuje czerwony komunikat z przyciskiem „Ponów”. Do czasu jego kliknięcia aplikacja nie ponawia próby. Ręczne oznaczenie
 sprawy jako zgłoszonej samo nie uruchamia przenoszenia.
 
 ### Jenkins po pushu

@@ -34,7 +34,7 @@ class LocalOnly : OncePerRequestFilter() {
 
 data class Decision(val revision: Long, val action: String, val brand: String="", val plate: String="",
                     val bay: Int=0, val building: String="", val hours: String="", val photos: List<String> = emptyList(),
-                    val confirmed: Boolean=false, val target: Long=0)
+                    val confirmed: Boolean=false, val target: Long=0, val reason: String="")
 
 fun valid(d: Decision) = d.confirmed && d.building in bays[d.bay].orEmpty() &&
     d.brand.trim().length in 1..60 && normalize(d.plate).length in 1..16 &&
@@ -47,7 +47,7 @@ class Panel(private val db: NamedParameterJdbcTemplate) {
         with throttle as (
             select max(sent_at) + make_interval(mins => :minutes) as until_at from incident
         )
-        select id, state, photos_archived_at is not null as archived, brand, brand_source, plate, bay, taken, failure_stage,
+        select id, state, photos_archived_at is not null as archived, brand, brand_source, plate, bay, taken, failure_stage, hidden_reason,
             case when state='READY' then row_number() over (partition by state order by taken,id) end as position,
             case when state='READY' and until_at > current_timestamp then until_at end as blocked_until
         from incident cross join throttle where state not in ('SENT','SKIP') or (state='SENT' and gck_report is not null)
@@ -58,7 +58,7 @@ class Panel(private val db: NamedParameterJdbcTemplate) {
             "brand" to rs.getString("brand"), "brandSource" to rs.getString("brand_source"),
             "plate" to rs.getString("plate"), "bay" to rs.getObject("bay"),
             "taken" to local(rs.getTimestamp("taken").toInstant(),"dd.MM.yyyy HH:mm"),
-            "failureStage" to rs.getString("failure_stage"), "position" to rs.getObject("position"),
+            "failureStage" to rs.getString("failure_stage"), "hiddenReason" to rs.getString("hidden_reason"), "position" to rs.getObject("position"),
             "blockedUntil" to rs.getTimestamp("blocked_until")?.let { local(it.toInstant(),"dd.MM.yyyy HH:mm:ss") })
     }
 
@@ -73,7 +73,7 @@ class Panel(private val db: NamedParameterJdbcTemplate) {
                 mapOf("asset" to p.getString("asset"),"date" to local(t,"dd.MM.yyyy HH:mm:ss"),"selected" to p.getBoolean("selected"),"gps" to p.gps(),"oversized" to p.getBoolean("oversized"))
             }
             mapOf("id" to id,"state" to rs.getString("state").let { if (it == "SENT") (if (rs.getTimestamp("photos_archived_at") != null) "DONE" else "PHOTOS") else it },"revision" to rs.getLong("revision"),
-                "failureStage" to (rs.getString("failure_stage") ?: ""), "brand" to rs.getString("brand"),"brandSource" to rs.getString("brand_source"),"plate" to rs.getString("plate"),"bay" to rs.getInt("bay"),
+                "failureStage" to (rs.getString("failure_stage") ?: ""), "hiddenReason" to rs.getString("hidden_reason"), "brand" to rs.getString("brand"),"brandSource" to rs.getString("brand_source"),"plate" to rs.getString("plate"),"bay" to rs.getInt("bay"),
                 "building" to rs.getString("building"),"hours" to rs.getString("hours"),"photos" to photos)
         }
         return mapOf("rows" to rows, "bays" to bays.flatMap { (bay, numbers) -> numbers.map {
@@ -92,11 +92,16 @@ class Panel(private val db: NamedParameterJdbcTemplate) {
         fun conflict(): Nothing = throw ResponseStatusException(HttpStatus.CONFLICT)
         val state = db.queryForList("select state from incident where id=:id and revision=:revision for update",args,String::class.java)
             .singleOrNull() ?: conflict()
+        val hidden = db.queryForObject("select hidden_reason is not null from incident where id=:id",args,Boolean::class.java) == true
+        val details = mutableMapOf<String,Any?>("from" to state)
+        fun done(action: String) = audit(db,"incident.$action",id,details)
         when {
             d.action=="BRAND" && state=="REVIEW" && d.brand.trim().length in 1..60 -> {
                 args["brand"] = d.brand.trim()
                 db.update("""update incident set brand_source=case when lower(brand)=lower(:brand) then brand_source else 'MANUAL' end,
                     brand=:brand, revision=revision+1 where id=:id""",args)
+                details["brand"] = d.brand.trim()
+                done("brand")
                 return
             }
             d.action=="MOVE" && state=="REVIEW" && d.target!=id && d.photos.isNotEmpty() -> {
@@ -112,6 +117,9 @@ class Panel(private val db: NamedParameterJdbcTemplate) {
                 db.update("""update incident i set taken=(select min(taken) from photo where incident_id=i.id),
                     revision=revision+1 where id in (:id,:target) and exists(select 1 from photo where incident_id=i.id)""",args)
                 db.update("delete from incident where id=:id and not exists(select 1 from photo where incident_id=:id)",args)
+                details["target"] = args["target"]
+                details["photos"] = d.photos.size
+                done("move")
                 return
             }
             d.action=="READY" && state=="REVIEW" && valid(d) -> {
@@ -124,15 +132,32 @@ class Panel(private val db: NamedParameterJdbcTemplate) {
                 args["taken"] = dates.first().atOffset(java.time.ZoneOffset.UTC)
                 db.update("""update incident set brand_source=case when lower(brand)=lower(:brand) then brand_source else 'MANUAL' end,
                     brand=:brand,plate=:plate,bay=:bay,building=:building,
-                    hours=:hours,taken=:taken where id=:id""",args)
+                    hours=:hours,taken=:taken,hidden_reason=null,hidden_at=null where id=:id""",args)
+                details.putAll(mapOf("brand" to d.brand.trim(),"bay" to d.bay,"building" to d.building,
+                    "photos" to d.photos.size,"unhid" to hidden))
+            }
+            d.action=="HIDE" && state=="REVIEW" && !hidden && d.reason.trim().length in 1..200 -> {
+                args["reason"] = d.reason.trim()
+                db.update("""update incident set hidden_reason=:reason,hidden_at=clock_timestamp(),
+                    revision=revision+1 where id=:id""",args)
+                details["reason"] = d.reason.trim()
+                done("hide")
+                return
+            }
+            d.action=="UNHIDE" && state=="REVIEW" && hidden -> {
+                db.update("update incident set hidden_reason=null,hidden_at=null,revision=revision+1 where id=:id",args)
+                done("unhide")
+                return
             }
             d.action=="SENT" && state=="DRAFT" -> {
                 db.update("""update incident set state='SENT', sent_at=clock_timestamp(),
                     revision=revision+1 where id=:id""",args)
+                done("mark_sent")
                 return
             }
             d.action=="RETRY" && state=="ERROR" -> {
                 db.update("update incident set state='READY', failure_stage=null, revision=revision+1 where id=:id",args)
+                done("retry")
                 return
             }
             d.action=="REVIEW" && state in setOf("DRAFT","ERROR","READY") -> Unit
@@ -141,5 +166,6 @@ class Panel(private val db: NamedParameterJdbcTemplate) {
         }
         args["next"] = d.action
         db.update("update incident set state=:next,revision=revision+1 where id=:id",args)
+        done(when (d.action) { "READY" -> "confirm"; "REVIEW" -> "back_to_review"; else -> "skip" })
     }
 }
