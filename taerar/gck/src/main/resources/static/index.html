@@ -104,6 +104,26 @@
         <div id="cases">Wczytuję sprawy…</div>
     </section>
 </main>
+<dialog id="split-modal" aria-labelledby="split-title">
+    <div class="split-body">
+        <h3 id="split-title">Rozdziel sprawę</h3>
+        <p>Wskaż, które zdjęcia zostają w tej sprawie, a które trafiają do nowej. Nowa sprawa nie ma marki ani rejestracji. Rozdzielone zdjęcia nie zostaną automatycznie połączone ponownie. Niezapisane zmiany pól tej sprawy zostaną utracone.</p>
+        <div class="split-photos"></div>
+        <p class="split-summary" role="status"></p>
+        <div class="split-actions">
+            <button type="button" class="split-cancel">Anuluj</button>
+            <button type="button" class="split-confirm primary-action">Rozdziel na dwie sprawy</button>
+        </div>
+    </div>
+</dialog>
+<dialog id="split-zoom" aria-label="Powiększone zdjęcie">
+    <div class="split-zoom-body">
+        <img alt="Powiększone zdjęcie">
+        <small class="split-zoom-date"></small>
+        <div class="split-zoom-choice"></div>
+        <button type="button" class="split-zoom-close" aria-label="Zamknij powiększenie">×</button>
+    </div>
+</dialog>
 <dialog id="photo-modal" aria-label="Podgląd zdjęcia">
     <div class="photo-modal-body">
         <img id="photo-modal-img" alt="Powiększone zdjęcie">

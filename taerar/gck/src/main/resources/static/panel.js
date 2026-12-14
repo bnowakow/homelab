@@ -84,6 +84,94 @@ function locationInfo(picker,row,checks) {
     update()
 }
 
+/** Splits one REVIEW case into two: the user decides per photo whether it stays or goes to a new case. */
+function openSplit(row) {
+    const modal = document.querySelector('#split-modal')
+    const list = modal.querySelector('.split-photos')
+    const summary = modal.querySelector('.split-summary')
+    const confirmButton = modal.querySelector('.split-confirm')
+    modal.querySelector('#split-title').textContent = 'Rozdziel sprawę #'+row.id
+    list.replaceChildren()
+    const sides = row.photos.map(p => 'stay')
+    function update() {
+        const moved = sides.filter(side => side === 'new').length
+        const ok = moved >= 1 && moved <= sides.length - 1
+        summary.textContent = 'Zostaje w #'+row.id+': '+(sides.length - moved)+' · Nowa sprawa: '+moved+
+            (ok ? '' : ' · w każdej sprawie musi być co najmniej jedno zdjęcie')
+        confirmButton.disabled = !ok
+    }
+    const cards = []
+    const zoom = document.querySelector('#split-zoom')
+    const zoomRadios = []
+    /** One place changes a photo's side, so the card, the zoomed view and the summary always agree. */
+    function setSide(i, side) {
+        sides[i] = side
+        cards[i].dataset.side = side
+        for (const radio of cards[i].querySelectorAll('input')) radio.checked = radio.value === side
+        for (const radio of zoomRadios) if (radio.dataset.index === String(i)) radio.checked = radio.value === side
+        update()
+    }
+    function choice(parent, i, name) {
+        const group = add(parent,'div')
+        group.setAttribute('role','radiogroup')
+        group.setAttribute('aria-label','Zdjęcie '+row.photos[i].date)
+        const radios = []
+        for (const [side,text] of [['stay','Zostaje w #'+row.id],['new','Nowa sprawa']]) {
+            const label = add(group,'label')
+            const radio = add(label,'input')
+            radio.type = 'radio'
+            radio.name = name
+            radio.value = side
+            radio.dataset.index = String(i)
+            radio.checked = sides[i] === side
+            label.append(text)
+            radio.onchange = () => setSide(i,side)
+            radios.push(radio)
+        }
+        return radios
+    }
+    function openZoom(i) {
+        zoom.querySelector('img').src = '/image?asset='+encodeURIComponent(row.photos[i].asset)
+        zoom.querySelector('img').alt = 'Zdjęcie '+row.photos[i].date
+        zoom.querySelector('.split-zoom-date').textContent = row.photos[i].date
+        const holder = zoom.querySelector('.split-zoom-choice')
+        holder.replaceChildren()
+        zoomRadios.length = 0
+        zoomRadios.push(...choice(holder,i,'split-zoom'))
+        zoom.showModal()
+    }
+    row.photos.forEach((photo,i) => {
+        const card = add(list,'div')
+        card.className = 'split-card'
+        card.dataset.side = 'stay'
+        cards.push(card)
+        const thumb = add(card,'button')
+        thumb.type = 'button'
+        thumb.className = 'split-thumb'
+        thumb.title = 'Powiększ zdjęcie'
+        const img = add(thumb,'img')
+        img.src = '/image?asset='+encodeURIComponent(photo.asset)
+        img.alt = 'Powiększ zdjęcie '+photo.date
+        img.loading = 'lazy'
+        thumb.onclick = () => openZoom(i)
+        add(card,'small',photo.date)
+        choice(card,i,'split-'+i)
+    })
+    update()
+    modal.querySelector('.split-cancel').onclick = () => modal.close()
+    confirmButton.onclick = async () => {
+        confirmButton.disabled = true
+        const body = {action:'SPLIT',revision:row.revision,photos:row.photos.filter((p,i) => sides[i] === 'new').map(p => p.asset)}
+        const res = await fetch('/queue/'+row.id,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+        if (!res.ok) {
+            confirmButton.disabled = false
+            return alert('Nie rozdzielono. Odśwież kolejkę i spróbuj ponownie.')
+        }
+        location.reload()
+    }
+    modal.showModal()
+}
+
 /** Shows a photo large, with the bay map next to it. Picking a bay (or clicking outside) closes the modal. */
 function openPhoto(href, select, bays) {
     const modal = document.querySelector('#photo-modal')
@@ -123,6 +211,11 @@ if (typeof document !== 'undefined') {
     const modal = document.querySelector('#photo-modal')
     modal.addEventListener('click',event => { if (event.target === modal) modal.close() })
     modal.querySelector('#photo-modal-close').onclick = () => modal.close()
+    const split = document.querySelector('#split-modal')
+    split.addEventListener('click',event => { if (event.target === split) split.close() })
+    const zoom = document.querySelector('#split-zoom')
+    zoom.addEventListener('click',event => { if (event.target === zoom) zoom.close() })
+    zoom.querySelector('.split-zoom-close').onclick = () => zoom.close()
 }
 
 function bayPicker(grid, select, bays, row, checks) {
@@ -416,6 +509,10 @@ async function show() {
         if (review) {
             button('Potwierdź i przygotuj szkic','READY','Potwierdzasz opis, obserwację 2 min, odpowiedzi i wybrane zdjęcia? Przy następnym cyklu trafią do formularza GCK.')
             button('Przenieś zaznaczone','MOVE','Przenieść zdjęcia do wybranej sprawy? Odświeżenie usunie niezapisane zmiany pól.')
+            if (row.photos.length > 1) {
+                const split = add(footer,'button','Rozdziel na dwie sprawy')
+                split.onclick = () => openSplit(row)
+            }
             button('Pomiń','SKIP','Usunąć tę sprawę z kolejki?')
             if (row.hiddenReason) button('Cofnij ukrycie tymczasowe','UNHIDE')
             else button('Ukryj tymczasowo','HIDE')
