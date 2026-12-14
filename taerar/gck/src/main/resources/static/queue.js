@@ -3,6 +3,7 @@ function queueStatus(row, active) {
         case 'DRAFT': return 'Formularz w Chrome · oczekuje na potwierdzenie GCK'
         case 'OPENING': return 'Przygotowywanie szkicu w Chrome'
         case 'ERROR': return 'Błąd przygotowania'+(row.failureStage ? ' · '+row.failureStage : '')+' · otwórz sprawę, aby ponowić'
+        case 'PHOTOS': return 'Wysłano do GCK · zdjęcia czekają na przeniesienie i ukrycie w Apple Photos'
         case 'REVIEW': return 'Do weryfikacji'
         case 'READY': {
             const reasons = []

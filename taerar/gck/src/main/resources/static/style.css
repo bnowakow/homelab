@@ -207,6 +207,7 @@ input[aria-invalid=true],.bay-picker select[aria-invalid=true]{
 [data-group=ready]{--metric:var(--accent)}
 [data-group=chrome]{--metric:light-dark(#835709,#efc578)}
 [data-group=error]{--metric:var(--error)}
+[data-group=photos]{--metric:light-dark(#5b3fa3,#c3b1f5)}
 .metric-track{
     position:absolute;
     inset:auto 1.15rem .75rem;
@@ -269,6 +270,7 @@ button:not(:disabled):hover{border-color:var(--accent)}
 }
 .case-state[data-state=REVIEW]{color:light-dark(#566580,#b8c5da)}
 .case-state[data-state=OPENING],.case-state[data-state=DRAFT]{color:light-dark(#835709,#efc578)}
+.case-state[data-state=PHOTOS]{color:light-dark(#5b3fa3,#c3b1f5)}
 .case-state[data-state=ERROR]{background:var(--error-bg);color:var(--error)}
 #queue [data-state=ERROR] span{color:var(--error)}
 article footer{padding-top:.85rem;margin-bottom:0;border-top:1px solid var(--border)}

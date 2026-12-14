@@ -10,7 +10,10 @@ let albumName = "Parkownie Harmonia ORO AWF"
 let authorization = DispatchSemaphore(value: 0)
 PHPhotoLibrary.requestAuthorization(for: .readWrite) { _ in authorization.signal() }
 guard authorization.wait(timeout: .now() + 60) == .success,
-      PHPhotoLibrary.authorizationStatus(for: .readWrite) == .authorized else { exit(3) }
+      PHPhotoLibrary.authorizationStatus(for: .readWrite) == .authorized else {
+    FileHandle.standardError.write(Data("Brak pełnego dostępu do Zdjęć (status \(PHPhotoLibrary.authorizationStatus(for: .readWrite).rawValue)).\n".utf8))
+    exit(3)
+}
 
 func albums(_ name: String) -> [PHAssetCollection] {
     let options = PHFetchOptions()

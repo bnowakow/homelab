@@ -14,9 +14,10 @@ claude-commit:
 build/ocr: mac/ocr.swift
 	@mkdir -p build
 	swiftc -module-cache-path build/swift-cache $< -o $@
-build/archive: mac/archive.swift
+# PhotoKit refuses a command-line tool that has no usage description, so it is embedded in the binary.
+build/archive: mac/archive.swift mac/archive-Info.plist
 	@mkdir -p build
-	swiftc -module-cache-path build/swift-cache $< -o $@
+	swiftc -module-cache-path build/swift-cache mac/archive.swift -o $@ -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __info_plist -Xlinker mac/archive-Info.plist
 check-mac: build/ocr build/archive
 	$(PYTHON) -B -m unittest discover -s mac
 	for script in src/main/resources/static/*.js; do node --check "$$script" || exit 1; done

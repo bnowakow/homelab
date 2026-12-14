@@ -50,11 +50,11 @@ class Panel(private val db: NamedParameterJdbcTemplate) {
         select id, state, brand, brand_source, plate, bay, taken, failure_stage,
             case when state='READY' then row_number() over (partition by state order by taken,id) end as position,
             case when state='READY' and until_at > current_timestamp then until_at end as blocked_until
-        from incident cross join throttle where state not in ('SENT','SKIP')
+        from incident cross join throttle where state not in ('SENT','SKIP') or (state='SENT' and gck_report is not null and photos_archived_at is null)
         order by case state when 'DRAFT' then 0 when 'OPENING' then 1 when 'READY' then 2
-            when 'ERROR' then 3 else 4 end, taken,id
+            when 'ERROR' then 3 when 'SENT' then 5 else 4 end, taken,id
     """, mapOf("minutes" to minimumMinutes(config))) { rs,_ ->
-        mapOf("id" to rs.getLong("id"), "state" to rs.getString("state"),
+        mapOf("id" to rs.getLong("id"), "state" to rs.getString("state").let { if (it == "SENT") "PHOTOS" else it },
             "brand" to rs.getString("brand"), "brandSource" to rs.getString("brand_source"),
             "plate" to rs.getString("plate"), "bay" to rs.getObject("bay"),
             "taken" to local(rs.getTimestamp("taken").toInstant(),"dd.MM.yyyy HH:mm"),
@@ -65,13 +65,14 @@ class Panel(private val db: NamedParameterJdbcTemplate) {
     @GetMapping("/queue")
     fun list(): Map<String,Any> {
         val rows = db.query("""select * from incident where state not in ('SENT','SKIP')
+            or (state='SENT' and gck_report is not null and photos_archived_at is null)
             order by taken,id""",emptyMap<String,Any>()) { rs,_ ->
             val id = rs.getLong("id")
             val photos = db.query("select asset,taken,selected,latitude,longitude,octet_length(jpeg)>200000000 as oversized from photo where incident_id=:id order by taken,asset",mapOf("id" to id)) { p,_ ->
                 val t = p.getTimestamp("taken").toInstant()
                 mapOf("asset" to p.getString("asset"),"date" to local(t,"dd.MM.yyyy HH:mm:ss"),"selected" to p.getBoolean("selected"),"gps" to p.gps(),"oversized" to p.getBoolean("oversized"))
             }
-            mapOf("id" to id,"state" to rs.getString("state"),"revision" to rs.getLong("revision"),
+            mapOf("id" to id,"state" to rs.getString("state").let { if (it == "SENT") "PHOTOS" else it },"revision" to rs.getLong("revision"),
                 "failureStage" to (rs.getString("failure_stage") ?: ""), "brand" to rs.getString("brand"),"brandSource" to rs.getString("brand_source"),"plate" to rs.getString("plate"),"bay" to rs.getInt("bay"),
                 "building" to rs.getString("building"),"hours" to rs.getString("hours"),"photos" to photos)
         }

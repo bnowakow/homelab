@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleIdentifier</key>
+    <string>pl.bnowakowski.gck.archive</string>
+    <key>CFBundleName</key>
+    <string>gck-archive</string>
+    <key>NSPhotoLibraryUsageDescription</key>
+    <string>GCK przenosi zdjęcia zgłoszonych spraw do albumu archiwalnego i ukrywa je.</string>
+    <key>NSPhotoLibraryAddUsageDescription</key>
+    <string>GCK dodaje zdjęcia zgłoszonych spraw do albumu archiwalnego.</string>
+</dict>
+</plist>
