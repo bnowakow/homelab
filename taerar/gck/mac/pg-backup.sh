@@ -16,6 +16,6 @@ docker compose exec -T postgres sh -c 'pg_dump -Fc -U "$POSTGRES_USER" "$POSTGRE
 docker compose exec -T postgres pg_restore -l <"$tmp" >/dev/null || { echo "pg_dump wrote an unreadable dump" >&2; exit 1; }
 
 mv "$tmp" "$dir/gck.dump"
-# A hard link: the monthly copy shares the disk space of the daily dump.
-ln -f "$dir/gck.dump" "$dir/gck-monthly.dump"
+# logrotate does not rotate hard-linked files. An APFS clone is a separate file that shares the disk blocks.
+cp -c "$dir/gck.dump" "$dir/gck-monthly.dump" 2>/dev/null || cp "$dir/gck.dump" "$dir/gck-monthly.dump"
 echo "Backup written to $dir/gck.dump ($(TZ=Europe/Warsaw date '+%Y-%m-%d %H:%M:%S %z'))"

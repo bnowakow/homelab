@@ -4,10 +4,41 @@ PYTHON := ../../../cozadzban_non-public/.venv/bin/python3
 .PHONY: help build test clean run run-local start restart stop status logs panel docker-up docker-down docker-logs docker-pg-shell docker-pg-backup docker-pg-backup-rotate install-pg-backup-cron install-pg-backup-logrotate login-gck photos-access check-mac codex-commit claude-commit
 
 help:
-	@echo 'make test | build | run-local | start | restart | stop | status | logs | panel | login-gck'
-	@echo 'make docker-up | docker-down | docker-logs | docker-pg-shell | docker-pg-backup | docker-pg-backup-rotate'
-	@echo 'make install-pg-backup-logrotate | install-pg-backup-cron (daily backup, 31 daily + 12 monthly copies)'
-	@echo 'make codex-commit | claude-commit (commit staged homelab changes with Codex or Claude)'
+	@printf "GCK · Opacka — Makefile targets\n"
+	@printf "\n"
+	@printf "  \033[1;94m%s\033[0m\n" "Application"
+	@printf "    %-31s %s\n" "start" "Start PostgreSQL, build the app, and load it into the current user's launchd session"
+	@printf "    %-31s %s\n" "restart" "Run all tests, start the app, and open the panel"
+	@printf "    %-31s %s\n" "stop" "Unload the app from the current session"
+	@printf "    %-31s %s\n" "status" "Show the process state and panel URL"
+	@printf "    %-31s %s\n" "logs" "Follow run/gck.log"
+	@printf "    %-31s %s\n" "panel" "Open the panel at http://127.0.0.1:8876/"
+	@printf "    %-31s %s\n" "run-local" "Run in the foreground (after stopping the service)"
+	@printf "    %-31s %s\n" "login-gck" "Check the GCK account in a separate Chrome window"
+	@printf "    %-31s %s\n" "photos-access" "Ask macOS once for full Photos access for the archive app"
+	@printf "\n"
+	@printf "  \033[1;94m%s\033[0m\n" "Build and test"
+	@printf "    %-31s %s\n" "build" "Build the OCR and archive tools and the Spring Boot jar"
+	@printf "    %-31s %s\n" "check-mac" "Compile OCR, run adapter tests, check JXA and JS syntax, validate Compose"
+	@printf "    %-31s %s\n" "test" "check-mac plus Kotlin tests and migrations on a temporary PostgreSQL"
+	@printf "    %-31s %s\n" "clean" "Remove Gradle build output"
+	@printf "\n"
+	@printf "  \033[1;94m%s\033[0m\n" "Docker"
+	@printf "    %-31s %s\n" "docker-up" "Start PostgreSQL from compose.yaml"
+	@printf "    %-31s %s\n" "docker-down" "Stop PostgreSQL and keep the volume"
+	@printf "    %-31s %s\n" "docker-logs" "Show PostgreSQL logs (follow mode)"
+	@printf "    %-31s %s\n" "docker-pg-shell" "Open psql in the running PostgreSQL container"
+	@printf "\n"
+	@printf "  \033[1;94m%s\033[0m\n" "Backups"
+	@printf "    %-31s %s\n" "docker-pg-backup" "Dump the database with photos to run/backup/gck.dump (checked before it replaces the last one)"
+	@printf "    %-31s %s\n" "docker-pg-backup-rotate" "Backup plus logrotate history: 31 daily and 12 monthly copies (what cron runs)"
+	@printf "    %-31s %s\n" "install-pg-backup-logrotate" "Write and check the logrotate configuration in run/backup (needs brew install logrotate)"
+	@printf "    %-31s %s\n" "install-pg-backup-cron" "Install the daily 02:30 backup cron job (CRON_SCHEDULE='...', DRY_RUN=1 to only print)"
+	@printf "\n"
+	@printf "  \033[1;94m%s\033[0m\n" "Repository"
+	@printf "    %-31s %s\n" "codex-commit" "Commit staged changes with Codex, and optionally push"
+	@printf "    %-31s %s\n" "claude-commit" "Commit staged changes with Claude, and optionally push"
+	@printf "\n"
 codex-commit:
 	utilities/codex-commit.sh
 claude-commit:

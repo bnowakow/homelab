@@ -69,12 +69,15 @@ Jeśli budowanie i uruchomienie PostgreSQL zakończyło się pomyślnie, ale rej
 | `make stop` | Wyłączenie aplikacji w bieżącej sesji |
 | `make run-local` | Uruchomienie na pierwszym planie po zatrzymaniu usługi |
 | `make docker-up`, `make docker-down` | Start i zatrzymanie PostgreSQL z zachowaniem wolumenu |
-| `make docker-pg-backup` | Prywatny zrzut bazy ze zdjęciami w run/ |
+| `make docker-pg-backup` | Prywatny zrzut bazy ze zdjęciami w run/backup/gck.dump, sprawdzany przed podmianą poprzedniego |
+| `make docker-pg-backup-rotate` | Backup i historia przez logrotate: 31 kopii dziennych (`gck.dump-RRRRMMDD`) i 12 miesięcznych (`gck-monthly.dump-RRRRMM`) |
+| `make install-pg-backup-logrotate` | Zapisuje i sprawdza konfigurację logrotate w run/backup (wymaga `brew install logrotate`) |
+| `make install-pg-backup-cron` | Instaluje w crontabie użytkownika codzienny backup o 02:30 (`CRON_SCHEDULE='...'` zmienia czas, `DRY_RUN=1` tylko pokazuje wpis) |
 | `make docker-pg-shell`, `make docker-logs` | Konsola i logi bazy |
 | `make check-mac` | Kompilacja OCR, testy adaptera, składnia JXA, JS i Compose |
 | `make test` | Dodatkowo Kotlin i migracje na tymczasowym PostgreSQL w Dockerze |
 
-Panel nasłuchuje tylko na 127.0.0.1:8876, baza na 127.0.0.1:55432. Panel nie ma logowania. Nie wystawiaj go do sieci ani przez tunel. Zdjęcia i dane pozostają w bazie także po pominięciu lub zgłoszeniu. Zadbaj o ochronę wolumenu i kopii. Zmiana hasła w .env nie zmienia hasła już utworzonej roli PostgreSQL.
+Panel nasłuchuje tylko na 127.0.0.1:8876, baza na 127.0.0.1:55432. Panel nie ma logowania. Nie wystawiaj go do sieci ani przez tunel. Zdjęcia i dane pozostają w bazie także po pominięciu lub zgłoszeniu. Zadbaj o ochronę wolumenu i kopii. Kopie w run/backup zawierają zdjęcia i mają 31 + 12 plików, więc zajmują wiele gigabajtów. Cron wymaga uruchomionego Docker Desktop, a log jest w run/backup/cron.log. Zmiana hasła w .env nie zmienia hasła już utworzonej roli PostgreSQL.
 
 Szczegóły techniczne i reguły rozwoju znajdują się w [CONTEXT.md](CONTEXT.md) i [AGENTS.md](AGENTS.md).
 
