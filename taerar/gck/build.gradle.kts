@@ -9,7 +9,7 @@ plugins {
 }
 
 group = "pl.bnowakowski"
-version = "0.1.0-SNAPSHOT"
+version = "0.1.1-SNAPSHOT"
 repositories { mavenCentral() }
 kotlin {
     jvmToolchain(17)
@@ -42,8 +42,7 @@ fun git(vararg args: String): String? = runCatching {
 
 fun buildCommit(): String {
     val commit = git("rev-parse","--short=8","HEAD")?.takeIf { it.isNotBlank() } ?: return "unknown"
-    val dirty = git("status","--porcelain","--","."
-    )?.isNotBlank() == true
+    val dirty = git("status","--porcelain","--",".")?.isNotBlank() == true
     return if (dirty) "$commit-dirty" else commit
 }
 

@@ -141,7 +141,7 @@ class Portal(private val db: NamedParameterJdbcTemplate, private val json: Objec
 
     fun claim(minutes: Int): Map<String,Any>? {
         require(minutes > 0)
-        return db.query("""update incident set state='OPENING', failure_stage=null,revision=revision+1 where id=(
+        return db.query("""update incident set state='OPENING', failure_stage=null,error_notified=false,revision=revision+1 where id=(
             select id from incident where state='READY' and not exists(select 1 from incident where state='DRAFT')
             and not exists(select 1 from incident where sent_at > current_timestamp - make_interval(mins => :minutes))
             order by taken,id limit 1 for update skip locked) returning *""",mapOf("minutes" to minutes)) { rs,_ ->

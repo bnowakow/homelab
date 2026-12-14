@@ -8,7 +8,6 @@ import org.springframework.transaction.support.TransactionTemplate
 import tools.jackson.databind.ObjectMapper
 import java.io.File
 import java.net.URI
-import java.net.URLEncoder
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
@@ -268,23 +267,5 @@ class Worker(private val db: NamedParameterJdbcTemplate, manager: PlatformTransa
         db.update("""update incident set revision=revision+1,taken=least(taken,:taken),
             brand=coalesce(nullif(brand,''),:brand),plate=coalesce(nullif(plate,''),:plate)
             where id=:id""",args)
-    }
-
-    fun notifyPending() {
-        val ids = db.queryForList("select id from incident where state='REVIEW' and not notified",emptyMap<String,Any>(),Long::class.java)
-        if (ids.isEmpty()) return
-        val token = config.getValue("PUSHOVER_TOKEN")
-        val user = config.getValue("PUSHOVER_USER")
-        if (token.isBlank() || user.isBlank()) {
-            log.warn("Uzupełnij PUSHOVER_TOKEN i PUSHOVER_USER. Powiadomienia czekają.")
-            return
-        }
-        for (id in ids) try {
-            val body = mapOf("token" to token,"user" to user,"message" to "GCK #$id • Nowe auto do przypisania do zatoki. Otwórz panel na Macu.")
-                .entries.joinToString("&") { it.key + "=" + URLEncoder.encode(it.value,Charsets.UTF_8) }
-            val result = post("https://api.pushover.net/1/messages.json",body,Duration.ofMinutes(2),"application/x-www-form-urlencoded")
-            check(json.readTree(result).path("status").asInt() == 1)
-            db.update("update incident set notified=true where id=:id",mapOf("id" to id))
-        } catch (_: Exception) { log.error("Pushover #$id nie powiódł się. Ponowię.") }
     }
 }

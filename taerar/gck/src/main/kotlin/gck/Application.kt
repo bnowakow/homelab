@@ -44,7 +44,7 @@ class Application {
     @Bean
     fun hourly(repo: JobRepository, worker: Worker, portal: Portal): Job {
         val step = StepBuilder("scan", repo).tasklet({ _, _ ->
-            val failures = listOf(worker::scan, worker::notifyPending, portal::prepare)
+            val failures = listOf(worker::scan, portal::prepare)
                 .map { task ->
                     runCatching { task() }.onFailure { error ->
                         LoggerFactory.getLogger(Application::class.java).error("Etap {}: {}", task.name, error.javaClass.simpleName)

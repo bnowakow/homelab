@@ -7,7 +7,7 @@ Lokalna aplikacja dla jednego użytkownika macOS. Odczytuje album **gck-do-zgło
 Pracuj z katalogu `/Users/sup/code/homelab/taerar/gck`. Potrzebne są JDK 17, Docker Desktop z Compose, Xcode z kompilatorem Swift, Python 3, Google Chrome i do testów Node.js. Obok homelab musi być checkout `cozadzban_non-public` z działającym `.venv/bin/python3` i Playwright. Ten sam interpreter służy do archiwizacji GCK.
 
 1. Na tym Macu plik `.env` został przygotowany. Na nowym komputerze wykonaj `umask 077 && cp -n .env.sample .env`. Uzupełnij LOGIN, PASSWORD, ADDRESS i losowe POSTGRES_PASSWORD. Wpisuj wartości w jednej linii bez cudzysłowów. Plik nie jest skryptem powłoki.
-2. Ustaw PUSHOVER_TOKEN i PUSHOVER_USER dla aplikacji i odbiorcy. Bez nich import działa, a powiadomienia dla spraw oczekujących zostają w kolejce. Do Pushover trafia tylko lokalny numer sprawy i prośba o przypisanie zatoki.
+2. Ustaw `APP_NOTIFICATIONS_PUSHOVER_APP_TOKEN` i `PUSHOVER_USER` w lokalnym `.env`. Klucz odbiorcy znajdziesz w swoim koncie Pushover. Bez kluczy import działa, a powiadomienia czekają.
 3. Marka i rejestracja: najpierw OCR Apple Vision czyta napisy z auta, a gdy czegoś brakuje, zdjęcie ogląda najpierw Claude Code, potem Codex, a na końcu lokalna Ollama. Claude i Codex muszą być zalogowane (`claude auth login`, `codex login`). Gdy nie ma ich w PATH usługi, ustaw CLAUDE_BIN lub CODEX_BIN. Ollama używa modelu wizyjnego z OLLAMA_MODEL (domyślnie `gemma3:4b`). Jeśli go brakuje, aplikacja pobiera go sama przy pierwszym użyciu. Gdy wszystkie zawiodą, panel pokazuje błąd i pola zostają do ręcznego wpisania.
 4. Sprawdź album w Zdjęciach. Pierwszy cykl zaimportuje wszystkie znajdujące się w nim zdjęcia. Przy pierwszym odczycie macOS może zapytać o zgodę na sterowanie Zdjęciami. Sprawdź Ustawienia systemowe → Prywatność i ochrona → Automatyzacja.
 5. Uruchom poniższe polecenia w sesji graficznej Maca.
@@ -33,7 +33,10 @@ make panel
 | DESCRIPTION, OFFENCE | Opis i rodzaj wykroczenia w formularzu |
 | POLICE, PERSONAL | Odpowiedzi w formularzu na pytania „Czy o zdarzeniu…” (zawiadomienie Policji) i „Załączone zdjęcie” (zdjęcia własne), np. `nie` i `tak` |
 | POSTGRES_DB, POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_PORT | Baza w Dockerze (port lokalny 55432) |
-| PUSHOVER_TOKEN, PUSHOVER_USER | Powiadomienia o sprawach oczekujących |
+| `APP_NOTIFICATIONS_ENABLED` | Włącza powiadomienia Pushover |
+| `APP_NOTIFICATIONS_PUSHOVER_APP_TOKEN`, `PUSHOVER_USER` | Token aplikacji i klucz odbiorcy |
+| `PUSHOVER_DEVICE` | Opcjonalna nazwa urządzenia odbiorcy |
+| `APP_NOTIFICATIONS_PUSHOVER_BASE_URL`, `APP_NOTIFICATIONS_PUSHOVER_CONNECT_TIMEOUT`, `APP_NOTIFICATIONS_PUSHOVER_READ_TIMEOUT` | Oficjalny adres API oraz limity połączenia i odczytu |
 | CLAUDE_BIN, CODEX_BIN, OLLAMA_MODEL | Rozpoznawanie marki i rejestracji oraz archiwizacja zdjęć (ścieżki programów i model wizyjny) |
 | GCK_MIN_INTERVAL_MINUTES | Minimalna przerwa między zgłoszeniami (domyślnie 65) |
 
@@ -157,3 +160,13 @@ które skrypt proponuje sam. Dodaj wcześniej wybrane pliki przez `git add`. Cod
 przygotowuje komunikat dla wszystkich zmian w indeksie repozytorium, tworzy
 commit i pyta o push. Przy konflikcie podczas pobierania zmian ten sam agent
 próbuje go rozwiązać.
+
+
+### Powiadomienia o sprawach wymagających reakcji
+
+Aplikacja co minutę sprawdza oczekujące powiadomienia. Wysyła je, gdy nowe
+auto wymaga weryfikacji, przygotowanie zgłoszenia się nie powiodło lub
+panel pokazuje alert wymagający reakcji. Po potwierdzeniu przez Pushover
+aplikacja zapisuje informację o dostarczeniu. Do wiadomości nie trafiają
+zdjęcia, rejestracje ani adresy. Starsze konfiguracje mogą nadal używać
+`PUSHOVER_TOKEN`.

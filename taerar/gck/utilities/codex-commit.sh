@@ -572,6 +572,40 @@ if ! resolve_agent_command; then
 	exit 1
 fi
 
+gck_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+version_file="${gck_dir#"$repo_root"/}/build.gradle.kts"
+
+has_version_change() {
+	git diff -- "$version_file" | grep -Eq '^[-+]version[[:space:]]*=' ||
+		git diff --cached -- "$version_file" | grep -Eq '^[-+]version[[:space:]]*='
+}
+
+if ! has_version_change; then
+	choice=$(
+		prompt_menu \
+			"Version bump" \
+			"No version change was found in git diff. Choose whether to bump before committing." \
+			patch "Run make bump-patch" \
+			minor "Run make bump-minor" \
+			none "Continue without bumping"
+	) || {
+		echo "Cancelled."
+		exit 1
+	}
+
+	case "$choice" in
+		patch) make -C "$gck_dir" bump-patch ;;
+		minor) make -C "$gck_dir" bump-minor ;;
+		none) ;;
+		*)
+			echo "Unexpected choice: $choice" >&2
+			exit 1
+			;;
+	esac
+	# The bumped version must be part of the commit.
+	git add -- "$version_file"
+fi
+
 agent_output=$(mktemp "${TMPDIR:-/tmp}/gck-${commit_agent}-commit.XXXXXX")
 tmp_files+=("$agent_output")
 find_commit_skill

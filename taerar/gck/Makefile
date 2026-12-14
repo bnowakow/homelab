@@ -107,3 +107,34 @@ panel:
 	open http://127.0.0.1:8876/
 login-gck:
 	$(PYTHON) -B mac/draft.py --login
+
+# Auto-bump patch for semantic snapshot versions, e.g. 0.1.0-SNAPSHOT -> 0.1.1-SNAPSHOT
+bump-patch:
+	@current=$$(perl -ne 'print $$1 if /^version\s*=\s*"([^"]+)"/' build.gradle.kts); \
+	if echo "$$current" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+-SNAPSHOT$$'; then \
+		major=$$(echo "$$current" | cut -d. -f1); \
+		minor=$$(echo "$$current" | cut -d. -f2); \
+		patch=$$(echo "$$current" | sed -E 's/^[0-9]+\.[0-9]+\.([0-9]+)-SNAPSHOT$$/\1/'); \
+		next_patch=$$((patch + 1)); \
+		next="$$major.$$minor.$$next_patch-SNAPSHOT"; \
+		perl -i -pe "s/^version\s*=\s*\"[^\"]+\"/version = \"$$next\"/" build.gradle.kts; \
+		echo "✓ Version set to $$next"; \
+	else \
+		echo "Current version '$$current' is not x.y.z-SNAPSHOT; cannot auto-bump patch"; \
+		exit 1; \
+	fi
+
+# Auto-bump minor for semantic snapshot versions, e.g. 0.1.5-SNAPSHOT -> 0.2.0-SNAPSHOT
+bump-minor:
+	@current=$$(perl -ne 'print $$1 if /^version\s*=\s*"([^"]+)"/' build.gradle.kts); \
+	if echo "$$current" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+-SNAPSHOT$$'; then \
+		major=$$(echo "$$current" | cut -d. -f1); \
+		minor=$$(echo "$$current" | cut -d. -f2); \
+		next_minor=$$((minor + 1)); \
+		next="$$major.$$next_minor.0-SNAPSHOT"; \
+		perl -i -pe "s/^version\s*=\s*\"[^\"]+\"/version = \"$$next\"/" build.gradle.kts; \
+		echo "✓ Version set to $$next"; \
+	else \
+		echo "Current version '$$current' is not x.y.z-SNAPSHOT; cannot auto-bump minor"; \
+		exit 1; \
+	fi
