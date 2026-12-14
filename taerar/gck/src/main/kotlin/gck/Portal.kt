@@ -32,6 +32,8 @@ class Portal(private val db: NamedParameterJdbcTemplate, private val json: Objec
     private val log = LoggerFactory.getLogger(javaClass)
     private var browser: Process? = null
     private var confirmation: Pair<Long,File>? = null
+    private val reconciliationFailures = mutableMapOf<Long,Int>()
+    private val reconciliationPaused = mutableSetOf<Long>()
 
     @Volatile final var nextArchive: java.time.Instant? = null
         private set
@@ -158,7 +160,7 @@ class Portal(private val db: NamedParameterJdbcTemplate, private val json: Objec
     fun waitingReason(): String? {
         if (browser?.isAlive == true || confirmation != null) return "Chrome ma otwarty szkic. Czekam na jego zakończenie."
         db.queryForList("select id from incident where state='DRAFT' order by id limit 1",emptyMap<String,Any>(),Long::class.java)
-            .firstOrNull()?.let { return "Szkic sprawy #$it jest nadal otwarty. Zakończ go w panelu lub w GCK." }
+            .firstOrNull()?.let { return "Sprawa #$it czeka na potwierdzenie zapisu w historii GCK." }
         val ready = db.queryForObject("select count(*) from incident where state='READY'",emptyMap<String,Any>(),Long::class.java) ?: 0L
         if (ready == 0L) return "Brak spraw gotowych do przygotowania."
         val left = db.queryForObject("""select coalesce(ceil(extract(epoch from (max(sent_at) + make_interval(mins => :minutes) - clock_timestamp())) / 60), 0)
@@ -185,44 +187,66 @@ class Portal(private val db: NamedParameterJdbcTemplate, private val json: Objec
     /**
      * A restart or crash can leave a DRAFT without its Chrome window, and then nothing would ever go out.
      * Read the GCK history: an accepted report is recorded as SENT, otherwise the case goes back to READY
-     * and is prepared and submitted again. After a failed check the case waits for the user ("Zamknij").
+     * after a successful check with no match. Retry failed reads on later cycles before asking the user.
      */
     @Synchronized
     fun reconcileInterruptedDraft() {
         if (browser?.isAlive == true || confirmation != null) return
-        val draft = db.query("select id,coalesce(draft_at,current_timestamp - interval '12 hours') as since from incident where state='DRAFT' order by id limit 1",
-            emptyMap<String,Any>()) { rs,_ -> rs.getLong("id") to rs.getTimestamp("since").toInstant() }
-            .firstOrNull() ?: return
-        val (id, since) = draft
-        val hashes = db.queryForList("select encode(sha256(jpeg),'hex') from photo where incident_id=:id and selected",
-            mapOf("id" to id),String::class.java)
-        if (notices.has("reconcile-$id")) return
-        val output = Files.createTempFile("gck-reconcile",".txt").toFile()
+        val draft = db.query("""select id,revision,taken,coalesce(draft_at,current_timestamp - interval '12 hours') as since
+            from incident where state='DRAFT' order by id limit 1""", emptyMap<String,Any>()) { rs,_ ->
+            DraftCheck(rs.getLong("id"),rs.getLong("revision"),rs.getTimestamp("since").toInstant(),
+                rs.getTimestamp("taken").toInstant())
+        }.firstOrNull() ?: return
+        val (id, revision, since, observed) = draft
+        reconciliationFailures.keys.retainAll(setOf(id))
+        reconciliationPaused.retainAll(setOf(id))
+        val key = "reconcile-$id"
+        if (id in reconciliationPaused && notices.has(key)) return
+        reconciliationPaused.remove(id)
+        val args = mapOf("id" to id,"revision" to revision)
+        val directory = Files.createTempDirectory("gck-reconcile").toFile()
+        val output = File(directory,"result.txt")
         try {
+            val files = db.query("select jpeg from photo where incident_id=:id and selected order by taken,asset",args) { rs,i ->
+                File(directory,"photo-$i.jpg").apply { writeBytes(rs.getBytes(1)) }.absolutePath
+            }
             val process = ProcessBuilder("../../../cozadzban_non-public/.venv/bin/python3","-B","mac/draft.py","--reconcile")
                 .redirectError(ProcessBuilder.Redirect.INHERIT).redirectOutput(output).start()
-            process.outputStream.bufferedWriter().use { it.write(json.writeValueAsString(mapOf("hashes" to hashes,"since" to since.toString()))) }
+            process.outputStream.bufferedWriter().use { it.write(json.writeValueAsString(mapOf("files" to files,"since" to since.toString(),"observed" to observed.toString()))) }
             if (!process.waitFor(5,TimeUnit.MINUTES)) {
                 process.destroyForcibly()
                 error("Timeout")
             }
             check(process.exitValue() == 0) { "kod ${process.exitValue()}" }
-            val number = output.readText().trim().toLongOrNull()
-            if (number != null) {
-                db.update("""update incident set state='SENT', sent_at=coalesce(sent_at,clock_timestamp()),
-                    gck_report=:number, revision=revision+1 where id=:id and state='DRAFT' and gck_report is null""",
-                    mapOf("id" to id,"number" to number))
-                log.info("Przerwany szkic #$id został przyjęty przez GCK jako zgłoszenie $number.")
+            val result = output.readText().trim()
+            val number = result.toLongOrNull()?.takeIf { it > 0 }
+            val updated = if (number != null) {
+                db.update("""update incident set state='SENT',sent_at=coalesce(sent_at,clock_timestamp()),
+                    gck_report=:number,revision=revision+1
+                    where id=:id and revision=:revision and state='DRAFT' and gck_report is null""",args + ("number" to number))
             } else {
-                db.update("update incident set state='READY', revision=revision+1 where id=:id and state='DRAFT'",mapOf("id" to id))
-                log.info("Przerwany szkic #$id nie został wysłany. Wraca do kolejki i zostanie wysłany ponownie.")
+                check(result == "NO_MATCH") { "nieczytelny wynik porównania historii" }
+                db.update("""update incident set state='READY',revision=revision+1
+                    where id=:id and revision=:revision and state='DRAFT'""",args)
             }
+            reconciliationFailures.remove(id)
+            if (updated == 1) notices.clear(key)
         } catch (error: Exception) {
-            log.warn("Nie sprawdzono historii GCK dla szkicu #$id: ${error.message}")
-            notices.raise("reconcile-$id","Szkic sprawy #$id został przerwany, a historii GCK nie udało się sprawdzić (" + (error.message ?: error.javaClass.simpleName) +
-                "). Sprawdź „Moje zgłoszenia” w GCK, oznacz sprawę jako zgłoszoną albo wróć do weryfikacji, a potem kliknij „Zamknij”.")
-        } finally { output.delete() }
+            val attempts = reconciliationFailures.getOrDefault(id,0) + 1
+            reconciliationFailures[id] = attempts
+            log.warn("Nie sprawdzono historii GCK dla sprawy #{} (próba {}): {}",id,attempts,error.message)
+            if (attempts >= 3 && db.queryForObject("""select exists(select 1 from incident
+                    where id=:id and revision=:revision and state='DRAFT')""",args,Boolean::class.java) == true) {
+                reconciliationFailures.remove(id)
+                reconciliationPaused.add(id)
+                notices.raise(key,"Po trzech próbach nie udało się potwierdzić zapisu sprawy #$id w GCK. " +
+                    "Sprawdź „Moje zgłoszenia”. Kliknij „Zamknij”, aby wznowić automatyczne sprawdzanie.")
+            }
+        } finally { directory.deleteRecursively() }
     }
+
+    private data class DraftCheck(val id: Long, val revision: Long, val since: java.time.Instant,
+                                  val observed: java.time.Instant)
 
     @Synchronized
     fun prepare() {

@@ -1,6 +1,6 @@
 function queueStatus(row, active) {
     switch (row.state) {
-        case 'DRAFT': return 'Formularz w Chrome · oczekuje na potwierdzenie GCK'
+        case 'DRAFT': return 'W trakcie weryfikacji zapisu w GCK'
         case 'OPENING': return 'Przygotowywanie szkicu w Chrome'
         case 'ERROR': return 'Błąd przygotowania'+(row.failureStage ? ' · '+row.failureStage : '')+' · otwórz sprawę, aby ponowić'
         case 'DONE': return 'Zakończone · zgłoszone do GCK, zdjęcia przeniesione i ukryte w Apple Photos'

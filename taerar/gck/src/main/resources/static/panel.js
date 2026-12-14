@@ -354,7 +354,7 @@ function locationControls(grid, picker, bay, row) {
 }
 
 const states = {DONE:'Zakończone · GCK i Apple Photos', PHOTOS:'Wysłano do GCK · zdjęcia czekają w Apple Photos', REVIEW:'Do weryfikacji', READY:'Oczekujące na wysyłkę do GCK', OPENING:'Otwieram Chrome',
-    DRAFT:'Szkic w Chrome · sprawdź wynik', ERROR:'Nie udało się przygotować szkicu'}
+    DRAFT:'W trakcie weryfikacji zapisu w GCK', ERROR:'Nie udało się przygotować szkicu'}
 async function show() {
     const {rows,bays,defaults} = await (await fetch('/queue')).json()
     renderOverview(rows)

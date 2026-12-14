@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import MagicMock, Mock, patch
 from datetime import datetime, timezone
-from draft import cooldown_active, parse_portal_time, photos_match, file_hashes, FORM, date_value, gck, login, attach, choose_street, fill_offence_date, submit_report
+from draft import cooldown_active, parse_portal_time, photos_match, file_hashes, FORM, date_value, gck, login, attach, choose_street, fill_offence_date, submit_report, report_since, same_photo, HistoryError
 
 
 class PortalTest(unittest.TestCase):
@@ -39,6 +39,43 @@ class PortalTest(unittest.TestCase):
             navigate.assert_called_once_with(page, gck.LOGIN)
             submit.assert_called_once_with(page, ("example", "test"))
             verify.assert_called_once_with(page)
+
+    def test_reconciliation_finds_older_report_with_resized_photos(self):
+        page = Mock()
+        rows = Mock()
+        rows.all.return_value = ["newer", "older"]
+        fields = {
+            "newer": {"Numer": "20", "Data zgłoszenia": "14.12.2026, 03:25"},
+            "older": {"Numer": "10", "Data zgłoszenia": "25.11.2026, 18:52"},
+        }
+        images = {"20": [b"other"], "10": [b"resized-first", b"second"]}
+        pixels = {
+            b"first": [0.75, [80] * 32],
+            b"resized-first": [0.75, [82] * 32],
+        }
+        since = datetime(2026, 12, 14, 2, tzinfo=timezone.utc)
+        observed = datetime(2026, 11, 25, 17, 11, tzinfo=timezone.utc)
+        with patch.object(gck, "report_pages", return_value=[rows]), \
+             patch.object(gck, "read_list_fields", side_effect=fields.__getitem__), \
+             patch("draft.attachments", side_effect=lambda _page, number: images[number]), \
+             patch("draft.photo_signature", side_effect=lambda _canvas, data: pixels[data]):
+            self.assertEqual("10", report_since(page, [b"first", b"second"], since, observed))
+
+    def test_reconciliation_does_not_treat_attachment_error_as_no_match(self):
+        page = Mock()
+        rows = Mock()
+        rows.all.return_value = ["row"]
+        since = datetime(2026, 12, 14, 2, tzinfo=timezone.utc)
+        with patch.object(gck, "report_pages", return_value=[rows]), \
+             patch.object(gck, "read_list_fields", return_value={"Numer": "20", "Data zgłoszenia": "14.12.2026, 03:25"}), \
+             patch("draft.attachments", side_effect=HistoryError("HTTP 503")):
+            with self.assertRaisesRegex(HistoryError, "503"):
+                report_since(page, [b"first"], since, since)
+
+    def test_visual_match_rejects_different_framing_and_pixels(self):
+        source = [0.75, [80] * 32]
+        self.assertFalse(same_photo(source, [1.33, [80] * 32]))
+        self.assertFalse(same_photo(source, [0.75, [110] * 32]))
 
     def test_reject_foreign_origin(self):
         page = Mock(url="https://example.org" + FORM)

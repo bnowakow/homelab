@@ -1,6 +1,7 @@
 """Open a single, reviewed GCK draft in a separate Chrome window."""
 from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
+from base64 import b64encode
 import hashlib
 import json
 from pathlib import Path
@@ -23,16 +24,19 @@ def settings():
                 if "=" in line and not line.startswith("#"))
 
 
-def login(page):
+def login(page, from_history=False):
     credentials = gck.read_credentials()
     if not credentials:
         raise ValueError("LOGIN/PASSWORD")
-    gck.navigate(page, gck.LOGIN)
+    gck.navigate(page, gck.REPORT_LIST if from_history else gck.LOGIN)
+    if from_history and urlsplit(page.url).path.rstrip("/") == "/mcity/incidents/list/user":
+        gck.open_report_list(page)
+        return
     cookies = page.get_by_role("button", name="Akceptuję wymagane", exact=True)
     if cookies.is_visible():
         cookies.click()
     gck.submit_login(page, credentials)
-    page.wait_for_url(lambda url: not url.startswith(gck.LOGIN))
+    page.wait_for_url(lambda url: not url.startswith(gck.LOGIN), timeout=15000)
     gck.open_report_list(page)
 
 
@@ -98,25 +102,33 @@ def photos_match(downloaded, expected):
     return bool(set(downloaded) & set(expected))
 
 
-def attachment_hashes(page, number):
-    """SHA-256 of every attachment of a report. The portal serves the uploaded bytes unchanged."""
+def attachments(page, number):
+    """Read the downloadable originals from the verified report preview."""
     path = f"/mcity/incidents/preview/id.{number}/view.horizontal"
     gck.navigate(page, gck.ORIGIN + path)
     gck.check_page(page, path)
     page.get_by_text(f"Podgląd zgłoszenia #{number}", exact=True).first.wait_for(timeout=10000)
     urls = dict.fromkeys(page.locator("#attachmentsContainer a.attachment-download")
                          .evaluate_all("links => links.map(link => link.href)"))
-    hashes = []
+    files = []
     for url in urls:
-        if urlsplit(url).netloc != "zglos.gdansk.pl":
-            continue
+        if (urlsplit(url).scheme, urlsplit(url).netloc) != ("https", "zglos.gdansk.pl"):
+            raise HistoryError("Załącznik spoza portalu GCK")
         response = page.request.get(url, max_redirects=0)
         try:
-            if response.ok:
-                hashes.append(hashlib.sha256(response.body()).hexdigest())
+            if not response.ok:
+                raise HistoryError(f"Nie udało się odczytać załącznika GCK (HTTP {response.status})")
+            body = response.body()
+            if not body or "text/html" in response.headers.get("content-type", "").lower():
+                raise HistoryError("GCK nie zwróciło pliku załącznika")
+            files.append(body)
         finally:
             response.dispose()
-    return hashes
+    return files
+
+
+def attachment_hashes(page, number):
+    return [hashlib.sha256(body).hexdigest() for body in attachments(page, number)]
 
 
 def file_hashes(files):
@@ -131,12 +143,86 @@ def confirmed_report(page, baseline, hashes):
     return matches[0] if len(matches) == 1 else None
 
 
-def report_since(page, hashes, since):
-    """Number of the one report with these photos submitted at or after `since`, or None when there is none."""
-    gck.open_report_list(page)
-    matches = [report["Numer"] for report in report_rows(page)
-               if parse_portal_time(report["Data zgłoszenia"]) >= since
-               and photos_match(attachment_hashes(page, report["Numer"]), hashes)]
+def photo_signature(canvas, data):
+    # Decode locally in a blank tab. The image bytes never go to the portal.
+    return canvas.evaluate("""async encoded => {
+        const bytes = Uint8Array.from(atob(encoded), char => char.charCodeAt(0));
+        let image;
+        try {
+            image = await createImageBitmap(new Blob([bytes]));
+        } catch {
+            return null;
+        }
+        try {
+            const canvas = new OffscreenCanvas(64, 64);
+            const ctx = canvas.getContext('2d');
+            ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(image, 0, 0, 64, 64);
+            return [image.width / image.height, Array.from(ctx.getImageData(0, 0, 64, 64).data)];
+        } finally {
+            image.close();
+        }
+    }""", b64encode(data).decode("ascii"))
+
+
+def same_photo(first, second):
+    if first is None or second is None or abs(first[0] / second[0] - 1) > 0.01:
+        return False
+    differences = [abs(x - y) for x, y in zip(first[1], second[1], strict=True)]
+    return sum(differences) <= 4 * len(differences) and sum(d > 20 for d in differences) <= len(differences) / 20
+
+
+def report_since(page, files, since, observed):
+    """Search the account history for the photos, including earlier reports of the same observation."""
+    expected = {hashlib.sha256(data).hexdigest(): data for data in files}
+    if not expected:
+        raise HistoryError("Brak zdjęć wybranych do porównania")
+    earliest = min(since, observed)
+    current = []
+    older = []
+    previous = None
+    preview = page.context.new_page()
+    canvas = page.context.new_page()
+    signatures = {}
+    try:
+        for rows in gck.report_pages(page):
+            scan_complete = False
+            for row in rows.all():
+                report = gck.read_list_fields(row)
+                sent = parse_portal_time(report["Data zgłoszenia"])
+                if previous is not None and sent > previous:
+                    raise HistoryError("Historia GCK nie jest posortowana od najnowszych")
+                previous = sent
+                if sent < earliest or (sent < since and current):
+                    scan_complete = True
+                    continue
+                number = report["Numer"]
+                downloaded = {hashlib.sha256(data).hexdigest(): data for data in attachments(preview, number)}
+                exact = expected.keys() & downloaded.keys()
+                if sent >= since and exact:
+                    current.append(number)
+                    continue
+                # Earlier submissions may have been resized or recompressed before upload.
+                # Require every selected photo to have its own counterpart in one report.
+                if len(downloaded) < len(expected):
+                    continue
+                remaining = [photo_signature(canvas, data) for digest, data in downloaded.items() if digest not in exact]
+                for digest in expected.keys() - exact:
+                    if digest not in signatures:
+                        signatures[digest] = photo_signature(canvas, expected[digest])
+                    index = next((i for i, candidate in enumerate(remaining)
+                                  if same_photo(signatures[digest], candidate)), None)
+                    if index is None:
+                        break
+                    remaining.pop(index)
+                else:
+                    (current if sent >= since else older).append(number)
+            if scan_complete:
+                break
+    finally:
+        canvas.close()
+        preview.close()
+    matches = current or older
     if len(matches) > 1:
         raise HistoryError("Kilka zgłoszeń pasuje do szkicu")
     return matches[0] if matches else None
@@ -342,7 +428,7 @@ def main():
     try:
         with gck.open_portal(headless=False) as page:
             stage = "logowanie"
-            login(page)
+            login(page, from_history=sys.argv[1] == "--reconcile")
             if sys.argv[1] == "--login":
                 print("GCK OK")
                 return
@@ -350,7 +436,9 @@ def main():
             if sys.argv[1] == "--reconcile":
                 # Read-only: tells the app whether an interrupted draft was accepted by GCK.
                 since = datetime.fromisoformat(row["since"]).astimezone(timezone.utc).replace(second=0, microsecond=0)
-                print(report_since(page, row["hashes"], since) or "")
+                stage = "porównanie zdjęć w historii"
+                observed = datetime.fromisoformat(row["observed"]).astimezone(timezone.utc)
+                print(report_since(page, [Path(file).read_bytes() for file in row["files"]], since, observed) or "NO_MATCH")
                 return
             stage = "czas ostatniego zgłoszenia"
             if recent_report(page, row.get("minutes", int(cfg.get("GCK_MIN_INTERVAL_MINUTES", "65")))):
