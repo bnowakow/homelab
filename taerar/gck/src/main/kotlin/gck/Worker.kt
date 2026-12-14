@@ -14,7 +14,6 @@ import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.nio.file.Files
 import java.time.*
-import java.util.Base64
 import java.util.concurrent.TimeUnit
 
 val warsaw = ZoneId.of("Europe/Warsaw")
@@ -54,7 +53,8 @@ fun command(vararg args: String): String {
 }
 
 @Component
-class Worker(private val db: NamedParameterJdbcTemplate, manager: PlatformTransactionManager, private val json: ObjectMapper) {
+class Worker(private val db: NamedParameterJdbcTemplate, manager: PlatformTransactionManager, private val json: ObjectMapper,
+             private val agents: Agents, private val notices: Notices) {
     private val tx = TransactionTemplate(manager)
     private val log = LoggerFactory.getLogger(javaClass)
     private val http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build()
@@ -82,15 +82,13 @@ class Worker(private val db: NamedParameterJdbcTemplate, manager: PlatformTransa
                 }
                 val preview = File(dir,"preview.jpg")
                 command("sips","-Z","1600",jpeg.path,"--out",preview.path)
-                val car = runCatching { recognize(preview) }.getOrElse {
-                    log.warn("Ollama niedostępna. Próbuję lokalnego OCR.")
-                    Car()
-                }
-                val ocr = if (car.plate.isEmpty() || car.brand.isEmpty()) runCatching {
+                // Badge text read by Apple Vision is explicit evidence; agents look at the whole photo.
+                val ocr = runCatching {
                     val reading = json.readValue(command("build/ocr",jpeg.path),TextReading::class.java)
                     Car(fromLabels(reading.labels), reading.plate)
-                }.getOrDefault(Car()) else Car()
-                save(asset, Car(car.brand.ifBlank { ocr.brand },car.plate.ifBlank { ocr.plate }), jpeg.readBytes())
+                }.getOrDefault(Car())
+                val car = if (ocr.brand.isEmpty() || ocr.plate.isEmpty()) recognize(preview) else Car()
+                save(asset, Car(ocr.brand.ifBlank { car.brand },ocr.plate.ifBlank { car.plate }), jpeg.readBytes())
             } catch (_: Exception) {
                 failed = true
                 log.error("Nie udało się zaimportować zdjęcia. Kolejna próba za godzinę.")
@@ -111,24 +109,39 @@ class Worker(private val db: NamedParameterJdbcTemplate, manager: PlatformTransa
         log.info("Uzupełniono GPS dla {} zdjęć",updated.count { it > 0 })
     }
 
-    private fun post(url: String, type: String, body: String): String {
-        val req = HttpRequest.newBuilder(URI(url)).timeout(Duration.ofMinutes(2))
+    private fun post(url: String, body: String, timeout: Duration = Duration.ofMinutes(10),
+                     type: String = "application/json"): String {
+        val req = HttpRequest.newBuilder(URI(url)).timeout(timeout)
             .header("Content-Type", type).POST(HttpRequest.BodyPublishers.ofString(body)).build()
         val response = http.send(req, HttpResponse.BodyHandlers.ofString())
-        check(response.statusCode() in 200..299)
+        check(response.statusCode() in 200..299) { "HTTP ${response.statusCode()}" }
         return response.body()
     }
 
+    /** Claude first, Codex second, local Ollama last. When all fail the panel shows an error and the fields stay empty. */
     private fun recognize(file: File): Car {
-        val payload = mapOf("model" to config.getValue("OLLAMA_MODEL"), "stream" to false, "format" to "json",
-            "images" to listOf(Base64.getEncoder().encodeToString(file.readBytes())),
-            "prompt" to """Return JSON {"brand":"","plate":""} for the main parked car.
-                Identify its manufacturer from the emblem (e.g. lightning bolt in a circle means Opel),
-                grille or model badge. Output only the make, never model, trim or year.
-                Ignore nearby vehicles. Leave unknown or ambiguous fields empty. Never guess characters.""")
-        val result = post("http://127.0.0.1:11434/api/generate","application/json",json.writeValueAsString(payload))
-        val car = json.readValue(json.readTree(result).path("response").asString(),Car::class.java)
-        return Car(manufacturer(car.brand),normalize(car.plate).takeIf { it.length in 4..12 }.orEmpty())
+        val task = """Look at the attached photo of a car parked on a street. Identify the main (most central, nearest) car only.
+            Return only JSON {"evidence":"","make":"","model":"","plate":""}.
+            evidence: the badge lettering, emblem shape (a lightning bolt in a circle is Opel), grille and light signature you see.
+            make: the manufacturer only. model: the model name when you can read or recognise it.
+            Give your best-informed make when the clues agree; leave it empty only when the car cannot be identified.
+            plate: the registration number exactly as legible. Never guess characters; leave it empty when unsure.
+            Ignore other vehicles and plates that belong to them."""
+        return when (val result = agents.claudeFirst(task, listOf(file)) { answer ->
+            val car = json.readTree(jsonObject(answer))
+            val brand = manufacturer(car.path("make").asString()).ifBlank { manufacturer(car.path("model").asString()) }
+            Car(brand, normalize(car.path("plate").asString()).takeIf { it.length in 4..12 }.orEmpty())
+        }) {
+            is Outcome.Done -> {
+                notices.clear("recognition")
+                result.value
+            }
+            is Outcome.Failed -> {
+                notices.raise("recognition","Nie udało się automatycznie rozpoznać marki ani rejestracji. Claude, Codex i Ollama zawiodły (" +
+                    result.summary + "). Uzupełnij pola ręcznie albo sprawdź logowanie obu narzędzi.")
+                Car()
+            }
+        }
     }
 
     fun save(asset: Asset, car: Car, bytes: ByteArray) = tx.executeWithoutResult {
@@ -173,7 +186,7 @@ class Worker(private val db: NamedParameterJdbcTemplate, manager: PlatformTransa
         for (id in ids) try {
             val body = mapOf("token" to token,"user" to user,"message" to "GCK #$id • Nowe auto do przypisania do zatoki. Otwórz panel na Macu.")
                 .entries.joinToString("&") { it.key + "=" + URLEncoder.encode(it.value,Charsets.UTF_8) }
-            val result = post("https://api.pushover.net/1/messages.json","application/x-www-form-urlencoded",body)
+            val result = post("https://api.pushover.net/1/messages.json",body,Duration.ofMinutes(2),"application/x-www-form-urlencoded")
             check(json.readTree(result).path("status").asInt() == 1)
             db.update("update incident set notified=true where id=:id",mapOf("id" to id))
         } catch (_: Exception) { log.error("Pushover #$id nie powiódł się. Ponowię.") }

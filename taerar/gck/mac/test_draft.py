@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import MagicMock, Mock, patch
 from datetime import datetime, timezone
-from draft import cooldown_active, FORM, date_value, gck, login, attach, choose_street
+from draft import cooldown_active, FORM, date_value, gck, login, attach, choose_street, fill_offence_date, submit_report
 
 
 class PortalTest(unittest.TestCase):
@@ -69,6 +69,27 @@ class PortalTest(unittest.TestCase):
     def test_date(self):
         self.assertEqual(date_value("2026-12-13","dd.mm.yyyy"),"13.12.2026")
         self.assertEqual(date_value("2026-12-13","yyyy-mm-dd"),"2026-12-13")
+
+    def test_submit_confirms_portal_dialog(self):
+        page = Mock(url=gck.ORIGIN + FORM)
+        submit_report(page)
+        page.get_by_role.assert_called_once_with("button", name="Zgłoś", exact=True)
+        dialog_text = page.get_by_text.return_value
+        dialog_text.wait_for.assert_called_once_with(state="visible", timeout=10000)
+        confirm = dialog_text.locator.return_value.get_by_role
+        confirm.assert_called_once_with("button", name="Wyślij", exact=True)
+        confirm.return_value.click.assert_called_once_with(timeout=10000)
+
+    def test_date_picker_value_is_registered(self):
+        page, field = Mock(), Mock()
+        field.get_attribute.return_value = None
+        field.evaluate.side_effect = ["13.12.2026", True]
+        field.input_value.return_value = "13.12.2026"
+        with patch("draft.control", return_value=field):
+            fill_offence_date(page, "2026-12-13")
+        field.fill.assert_not_called()
+        field.dispatch_event.assert_called_once_with("change")
+        field.blur.assert_called_once()
 
     def test_exact_cooldown(self):
         dates = ["2026-12-13 22:00:00", "2026-12-12 18:00:00"]

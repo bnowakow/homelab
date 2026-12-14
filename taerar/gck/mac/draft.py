@@ -188,6 +188,39 @@ def date_value(iso, hint):
     return iso
 
 
+def fill_offence_date(page, iso):
+    field = control(page, "Data wykroczenia")
+    hint = field.get_attribute("data-date-format") or field.get_attribute("placeholder") or ""
+    value = date_value(iso, "" if field.get_attribute("type") == "date" else hint)
+    # Date pickers can display a typed value without registering the selected day.
+    picker_value = field.evaluate("""(element, iso) => {
+        const [year, month, day] = iso.split('-').map(Number);
+        const date = new Date(year, month - 1, day);
+        if (element._flatpickr) {
+            element._flatpickr.setDate(date, true);
+            return element.value || element._flatpickr.input.value;
+        }
+        if (window.jQuery) {
+            const input = window.jQuery(element);
+            if (input.data('datepicker') && typeof input.datepicker === 'function') {
+                input.datepicker('setDate', date);
+                return input.val();
+            }
+        }
+        return null;
+    }""", iso, timeout=10000)
+    if picker_value is None:
+        field.fill(value, timeout=10000)
+    elif not picker_value:
+        raise ValueError("Date picker did not select a day")
+    field.dispatch_event("change")
+    field.blur()
+    actual = field.input_value()
+    expected = picker_value if picker_value is not None else value
+    if actual != expected or not field.evaluate("element => element.validity.valid"):
+        raise ValueError("Date field rejected the selected day")
+
+
 class FormFieldError(ValueError):
     pass
 
@@ -209,13 +242,7 @@ def fill(page, row, cfg):
             label = "Szczegóły lokalizacji"
             control(page, label).fill(row["side"], timeout=10000)
         label = "Data wykroczenia"
-        field = control(page, label)
-        hint = field.get_attribute("data-date-format") or field.get_attribute("placeholder") or ""
-        value = date_value(row["date"], "" if field.get_attribute("type") == "date" else hint)
-        field.fill(value, timeout=10000)
-        field.blur()
-        if field.input_value() != value:
-            raise ValueError(label)
+        fill_offence_date(page, row["date"])
         for label, key in [("Rodzaj wykroczenia", "OFFENCE"), ("Czy o zdarzeniu", "POLICE"),
                            ("Załączone zdjęcie", "PERSONAL")]:
             choose(page, label, cfg[key])
@@ -264,6 +291,18 @@ def attach(page, files):
         raise AttachmentError("Załączniki · portal odrzucił co najmniej jedno zdjęcie")
 
 
+def submit_report(page):
+    gck.check_page(page, FORM)
+    page.get_by_role("button", name="Zgłoś", exact=True).click(timeout=10000)
+    question = page.get_by_text("Czy na pewno wysłać zgłoszenie?", exact=True)
+    question.wait_for(state="visible", timeout=10000)
+    dialog = question.locator(
+        "xpath=ancestor::*[@role='dialog' or contains(concat(' ',normalize-space(@class),' '),' modal-content ')][1]"
+    )
+    confirm = dialog.get_by_role("button", name="Wyślij", exact=True)
+    confirm.click(timeout=10000)
+
+
 def main():
     cfg = settings()
     stage = "Chrome"
@@ -293,10 +332,9 @@ def main():
             # Once submission is attempted, leave the case in DRAFT until verified.
             # Do not retry the click if its outcome is uncertain.
             try:
-                gck.check_page(page, FORM)
-                page.get_by_role("button", name="Zgłoś", exact=True).click(timeout=10000)
+                submit_report(page)
             except Exception:
-                print("GCK: nie udało się potwierdzić kliknięcia Zgłoś; sprawdź Chrome", file=sys.stderr)
+                print("GCK: nie udało się potwierdzić wysłania zgłoszenia; sprawdź Chrome", file=sys.stderr)
             # Read account history in a separate tab to confirm acceptance.
             while not page.is_closed():
                 try:

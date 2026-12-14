@@ -8,7 +8,7 @@ Pracuj z katalogu `/Users/sup/code/homelab/taerar/gck`. Potrzebne są JDK 17, Do
 
 1. Na tym Macu plik `.env` został przygotowany. Na nowym komputerze wykonaj `umask 077 && cp -n .env.sample .env`. Uzupełnij LOGIN, PASSWORD, ADDRESS i losowe POSTGRES_PASSWORD. Wpisuj wartości w jednej linii bez cudzysłowów. Plik nie jest skryptem powłoki.
 2. Ustaw PUSHOVER_TOKEN i PUSHOVER_USER dla aplikacji i odbiorcy. Bez nich import działa, a powiadomienia dla spraw oczekujących zostają w kolejce. Do Pushover trafia tylko lokalny numer sprawy i prośba o przypisanie zatoki.
-3. Dla analizy obrazu uruchom Ollama i pobierz model przez `ollama pull gemma3:4b` lub ustaw OLLAMA_MODEL na inny lokalny model wizyjny. Bez niego pozostaje OCR Apple Vision i ręczna korekta. OCR rozpoznaje wybrane nazwy marek i typowe formaty polskich tablic.
+3. Marka i rejestracja: najpierw OCR Apple Vision czyta napisy z auta, a gdy czegoś brakuje, zdjęcie ogląda najpierw Claude Code, potem Codex, a na końcu lokalna Ollama. Claude i Codex muszą być zalogowane (`claude auth login`, `codex login`). Gdy nie ma ich w PATH usługi, ustaw CLAUDE_BIN lub CODEX_BIN. Ollama używa modelu wizyjnego z OLLAMA_MODEL (domyślnie `gemma3:4b`). Jeśli go brakuje, aplikacja pobiera go sama przy pierwszym użyciu. Gdy wszystkie zawiodą, panel pokazuje błąd i pola zostają do ręcznego wpisania.
 4. Sprawdź album w Zdjęciach. Pierwszy cykl zaimportuje wszystkie znajdujące się w nim zdjęcia. Przy pierwszym odczycie macOS może zapytać o zgodę na sterowanie Zdjęciami. Sprawdź Ustawienia systemowe → Prywatność i ochrona → Automatyzacja.
 5. Uruchom poniższe polecenia w sesji graficznej Maca.
 
@@ -83,7 +83,7 @@ sprawdza listę zgłoszeń GCK. Wymaga nowego numeru zgłoszenia oraz zgodnego
 numeru rejestracyjnego w szczegółach. Po potwierdzeniu przenosi wszystkie
 zdjęcia tej sprawy z albumu źródłowego do albumu
 „Parkownie Harmonia ORO AWF” i je ukrywa. macOS wymaga pełnego dostępu do
-Zdjęć. Ukryte zdjęcia można znaleźć w albumie „Ukryte”. Ręczne oznaczenie
+Zdjęć. Ukryte zdjęcia można znaleźć w albumie „Ukryte”. Przeniesienie wykonuje najpierw Codex, potem Claude Code przez `build/archive`, a wynik sprawdza `build/archive --verify`. Jeśli oba zawiodą, panel pokazuje czerwony komunikat z przyciskiem „Ponów”. Do czasu jego kliknięcia aplikacja nie ponawia próby. Ręczne oznaczenie
 sprawy jako zgłoszonej samo nie uruchamia przenoszenia.
 
 ### Jenkins po pushu
@@ -107,3 +107,11 @@ poświadczenia odczytu przez `GCK_GIT_CREDENTIALS_ID`. Testy używają
 `.env.sample`, więc poświadczenia GCK i Docker Hub nie są potrzebne.
 Po pushu sprawdź skan i pierwszy build pod adresem
 https://jenkins.rancher.tailscale.bnowakowski.pl/job/gck/.
+
+### Commit z Codexem lub Claude
+
+`make codex-commit` i `make claude-commit` uruchamiają wspólny mechanizm
+homelab. Dodaj wcześniej wybrane pliki przez `git add`. Codex albo Claude Code
+przygotowuje komunikat dla wszystkich zmian w indeksie repozytorium, tworzy
+commit i pyta o push. Przy konflikcie podczas pobierania zmian ten sam agent
+próbuje go rozwiązać.

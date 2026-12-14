@@ -18,6 +18,36 @@ class RulesTest {
         assertEquals("Mercedes-Benz",manufacturer("Mercedes-Benz C200"))
         assertEquals("",fromLabels(listOf("ASTRA","VOLVO")))
         assertEquals("",manufacturer("unknown"))
+        assertEquals("Škoda",manufacturer("Octavia RS"))
+        assertEquals("Volkswagen",manufacturer("T-Roc"))
+        assertEquals("Toyota",manufacturer("RAV4 Hybrid"))
+        assertEquals("Renault",fromLabels(listOf("RENAULT","CLIO")))
+        assertEquals("Hyundai",fromLabels(listOf("HYUNDAI i30 N LINE","123")))
+        assertEquals("",fromLabels(listOf("ULICA OPACKA POLO MARKET")))
+    }
+
+    @Test fun badgesInNoisyLabels() {
+        assertEquals("Škoda",fromLabels(listOf("TSI","OCTAVIA RS","123")))
+        assertEquals("Volkswagen",fromLabels(listOf("T-ROC","4MOTION")))
+        assertEquals("Toyota",fromLabels(listOf("HYBRID","COROLLA")))
+        assertEquals("Kia",fromLabels(listOf("KIA","CEED")))
+        assertEquals("MINI",manufacturer("Mini Cooper"))
+        assertEquals("",fromLabels(listOf("STOP","TSI")))
+        assertEquals("",fromLabels(listOf("PARKING","AWF")))
+    }
+
+    @Test fun agentsFallBackInOrder() {
+        val calls = mutableListOf<String>()
+        val ok = firstSuccess(listOf<Pair<String,() -> Int>>(
+            "Codex" to { calls += "Codex"; error("brak logowania") },
+            "Claude" to { calls += "Claude"; 7 }))
+        assertEquals(Outcome.Done("Claude",7),ok)
+        assertEquals(listOf("Codex","Claude"),calls)
+        val failed = firstSuccess(listOf<Pair<String,() -> Int>>(
+            "Codex" to { error("a") }, "Claude" to { error("b") }))
+        assertEquals(listOf("Codex: a","Claude: b"),(failed as Outcome.Failed).errors)
+        assertEquals("""{"brand":"Opel"}""",jsonObject("Sure:\n```json\n{\"brand\":\"Opel\"}\n```"))
+        assertFails { jsonObject("no json") }
     }
 
     @Test fun throttleConfiguration() {

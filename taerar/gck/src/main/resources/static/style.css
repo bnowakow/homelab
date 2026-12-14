@@ -333,3 +333,7 @@ article:target{border-color:var(--accent)}
 .status-filter{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem}
 .status-filter select{width:auto;max-width:100%}
 #cases > [hidden],#queue > [hidden]{display:none}
+
+.notice{display:flex;gap:1rem;align-items:center;justify-content:space-between;margin:0 0 1rem;padding:.75rem 1rem;
+    background:var(--error-bg);color:var(--error);border:1px solid var(--error-border);border-radius:10px}
+.notice p{margin:0;font-weight:650}

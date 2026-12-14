@@ -1,7 +1,10 @@
 import Foundation
 import Photos
 
-let arguments = Array(CommandLine.arguments.dropFirst())
+var arguments = Array(CommandLine.arguments.dropFirst())
+// --verify checks the result without changing the library.
+let verify = arguments.first == "--verify"
+if verify { arguments.removeFirst() }
 guard arguments.count >= 2 else { exit(2) }
 let albumName = "Parkownie Harmonia ORO AWF"
 let authorization = DispatchSemaphore(value: 0)
@@ -27,6 +30,19 @@ options.includeHiddenAssets = true
 let found = PHAsset.fetchAssets(withLocalIdentifiers: Array(ids), options: options)
 let assets = (0..<found.count).map { found.object(at: $0) }
 guard assets.count == ids.count else { exit(5) }
+
+if verify {
+    guard let archive = destination.first else { exit(8) }
+    func members(_ result: PHFetchResult<PHAsset>) -> Set<String> {
+        Set((0..<result.count).map { result.object(at: $0).localIdentifier })
+    }
+    let archived = members(PHAsset.fetchAssets(in: archive, options: options))
+    let remaining = members(PHAsset.fetchAssets(in: source[0], options: options))
+    let done = assets.allSatisfy {
+        archived.contains($0.localIdentifier) && !remaining.contains($0.localIdentifier) && $0.isHidden
+    }
+    exit(done ? 0 : 9)
+}
 
 var requested = false
 do {

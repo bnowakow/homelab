@@ -183,7 +183,7 @@ async function show() {
             return el
         }
         const brand = input('Marka',row.brand)
-        brand.placeholder = 'Sam producent'
+        brand.placeholder = 'Marka samochodu'
         brand.maxLength = 60
         brand.addEventListener('input',()=>{
             if (brand.value.trim()) showFieldError(brand,null,'error-'+row.id+'-brand')

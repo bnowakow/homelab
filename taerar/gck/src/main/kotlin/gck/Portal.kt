@@ -15,7 +15,8 @@ fun minimumMinutes(settings: Map<String,String>): Int {
 }
 
 @Component
-class Portal(private val db: NamedParameterJdbcTemplate, private val json: ObjectMapper) {
+class Portal(private val db: NamedParameterJdbcTemplate, private val json: ObjectMapper,
+             private val agents: Agents, private val notices: Notices) {
     private val log = LoggerFactory.getLogger(javaClass)
     private var browser: Process? = null
     private var confirmation: Pair<Long,File>? = null
@@ -51,20 +52,39 @@ class Portal(private val db: NamedParameterJdbcTemplate, private val json: Objec
         val ids = db.queryForList("""select id from incident where state='SENT' and gck_report is not null
             and photos_archived_at is null order by id""",emptyMap<String,Any>(),Long::class.java)
         for (id in ids) {
+            // After a failure the case waits until the user dismisses the notice in the panel.
+            if (notices.has("archive-$id")) continue
             val assets = db.queryForList("select asset from photo where incident_id=:id",mapOf("id" to id),String::class.java)
             if (assets.isEmpty()) continue
-            try {
-                val task = ProcessBuilder(listOf("build/archive",config.getValue("ALBUM")) + assets)
-                    .redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start()
-                if (!task.waitFor(90,TimeUnit.SECONDS)) {
-                    task.destroyForcibly()
-                    error("Photos timeout")
-                }
-                check(task.exitValue()==0) { "Photos exit ${task.exitValue()}" }
+            archivePhotos(id!!,assets.filterNotNull())
+        }
+    }
+
+    /** Photos steps: move to the archive album, then hide. Claude tries first, Codex second. */
+    private fun archivePhotos(id: Long, assets: List<String>) {
+        val album = config.getValue("ALBUM")
+        val args = listOf("build/archive",album) + assets
+        val task = """Run exactly this command in the current directory, with the album and the ids as separate arguments:
+            ${args.joinToString(" ") { "'" + it.replace("'","'\\''") + "'" }}
+            It moves the photos of one parking report to the archive album in Apple Photos and hides them.
+            Exit codes: 3 no Photos access, 4 album problem, 5 photo not found, 6 change failed, 7 nothing changed.
+            Do not retry more than once, do not edit files and do not run other commands. Reply with the exit code only."""
+        when (val result = agents.claudeFirst(task,command = "build/archive") { _ ->
+            // The agent's report is not proof: check the library itself.
+            check(runCatching { command(*(listOf("build/archive","--verify",album) + assets).toTypedArray()) }.isSuccess) {
+                "zdjęcia nie są w albumie archiwalnym lub nie są ukryte"
+            }
+            true
+        }) {
+            is Outcome.Done -> {
                 db.update("update incident set photos_archived_at=clock_timestamp() where id=:id",mapOf("id" to id))
-                log.info("Zdjęcia sprawy #$id przeniesiono do albumu archiwalnego i ukryto.")
-            } catch (error: Exception) {
-                log.warn("Nie zarchiwizowano zdjęć sprawy #$id: ${error.message}")
+                log.info("Zdjęcia sprawy #$id przeniesiono do albumu archiwalnego i ukryto ({}).",result.agent)
+            }
+            is Outcome.Failed -> {
+                log.warn("Nie zarchiwizowano zdjęć sprawy #$id: ${result.summary}")
+                notices.raise("archive-$id","Zgłoszenie sprawy #$id przyjęte, ale nie udało się przenieść i ukryć jej zdjęć w Apple Photos. " +
+                    "Claude i Codex zawiodły (" + result.summary + "). Przenieś zdjęcia ręcznie do albumu „Parkownie Harmonia ORO AWF” i ukryj je, " +
+                    "albo napraw dostęp do Zdjęć i kliknij „Ponów”.")
             }
         }
     }

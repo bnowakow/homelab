@@ -1,11 +1,14 @@
 .DEFAULT_GOAL := help
 export JAVA_HOME := $(shell /usr/libexec/java_home -v 17)
 PYTHON := ../../../cozadzban_non-public/.venv/bin/python3
-.PHONY: help build test clean run run-local start restart stop status logs panel docker-up docker-down docker-logs docker-pg-shell docker-pg-backup login-gck check-mac
+.PHONY: help build test clean run run-local start restart stop status logs panel docker-up docker-down docker-logs docker-pg-shell docker-pg-backup login-gck check-mac codex-commit claude-commit
 
 help:
 	@echo 'make test | build | run-local | start | restart | stop | status | logs | panel | login-gck'
 	@echo 'make docker-up | docker-down | docker-logs | docker-pg-shell | docker-pg-backup'
+	@echo 'make codex-commit | claude-commit (commit staged homelab changes with Codex or Claude)'
+codex-commit claude-commit:
+	$(MAKE) -C ../.. $@
 build/ocr: mac/ocr.swift
 	@mkdir -p build
 	swiftc -module-cache-path build/swift-cache $< -o $@

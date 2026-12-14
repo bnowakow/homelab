@@ -50,11 +50,13 @@ recognize(VNImageRequestHandler(url: url), request)
 var labels = Set<String>()
 var plates = Set<String>()
 for line in request.results ?? [] {
-    guard let candidate = line.topCandidates(1).first, candidate.confidence >= 0.75 else { continue }
+    // Badge lettering is small, so labels accept lower confidence than plates. Labels are only proposals.
+    guard let candidate = line.topCandidates(1).first, candidate.confidence >= 0.5 else { continue }
     let text = candidate.string.uppercased().folding(options: .diacriticInsensitive, locale: Locale(identifier:"pl_PL"))
     labels.insert(text)
     let plate = text.replacingOccurrences(of: " ", with: "").replacingOccurrences(of: "-", with: "")
-    if plate.range(of: "^[A-Z]{2,3}[0-9][A-Z0-9]{3,4}$", options: .regularExpression) != nil {
+    if candidate.confidence >= 0.5,
+       plate.range(of: "^[A-Z]{2,3}[0-9][A-Z0-9]{3,4}$", options: .regularExpression) != nil {
         plates.insert(plate)
     }
 }
