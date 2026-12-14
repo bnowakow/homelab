@@ -6,7 +6,7 @@ dependsOn:
 
 helm:
   chart: oci://oci.trueforge.org/truecharts/flaresolverr
-  version: 19.1.0
+  version: 19.2.0
   releaseName: flaresolverr
   waitForJobs: true
   valuesFiles:
