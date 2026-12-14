@@ -110,8 +110,10 @@ https://jenkins.rancher.tailscale.bnowakowski.pl/job/gck/.
 
 ### Commit z Codexem lub Claude
 
-`make codex-commit` i `make claude-commit` uruchamiają wspólny mechanizm
-homelab. Dodaj wcześniej wybrane pliki przez `git add`. Codex albo Claude Code
+`make codex-commit` i `make claude-commit` uruchamiają skrypty z
+`utilities/` w tym katalogu. Gdy wybrany agent zawiedzie (np. limit Codexa),
+skrypt przełącza się na drugi. Wygasłą sesję Claude naprawia `claude auth login`,
+które skrypt proponuje sam. Dodaj wcześniej wybrane pliki przez `git add`. Codex albo Claude Code
 przygotowuje komunikat dla wszystkich zmian w indeksie repozytorium, tworzy
 commit i pyta o push. Przy konflikcie podczas pobierania zmian ten sam agent
 próbuje go rozwiązać.
