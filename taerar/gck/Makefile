@@ -1,11 +1,12 @@
 .DEFAULT_GOAL := help
 export JAVA_HOME := $(shell /usr/libexec/java_home -v 17)
 PYTHON := ../../../cozadzban_non-public/.venv/bin/python3
-.PHONY: help build test clean run run-local start restart stop status logs panel docker-up docker-down docker-logs docker-pg-shell docker-pg-backup login-gck photos-access check-mac codex-commit claude-commit
+.PHONY: help build test clean run run-local start restart stop status logs panel docker-up docker-down docker-logs docker-pg-shell docker-pg-backup docker-pg-backup-rotate install-pg-backup-cron install-pg-backup-logrotate login-gck photos-access check-mac codex-commit claude-commit
 
 help:
 	@echo 'make test | build | run-local | start | restart | stop | status | logs | panel | login-gck'
-	@echo 'make docker-up | docker-down | docker-logs | docker-pg-shell | docker-pg-backup'
+	@echo 'make docker-up | docker-down | docker-logs | docker-pg-shell | docker-pg-backup | docker-pg-backup-rotate'
+	@echo 'make install-pg-backup-logrotate | install-pg-backup-cron (daily backup, 31 daily + 12 monthly copies)'
 	@echo 'make codex-commit | claude-commit (commit staged homelab changes with Codex or Claude)'
 codex-commit:
 	utilities/codex-commit.sh
@@ -47,8 +48,18 @@ docker-logs:
 	docker compose logs -f postgres
 docker-pg-shell:
 	docker compose exec postgres sh -c 'psql -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"'
+# Private dump with the photos in run/backup/gck.dump (checked before it replaces the previous one).
 docker-pg-backup:
-	@umask 077; mkdir -p run; docker compose exec -T postgres sh -c 'pg_dump -Fc -U "$$POSTGRES_USER" "$$POSTGRES_DB"' > "run/gck-$$(TZ=Europe/Warsaw date +%Y%m%d-%H%M%S%z).dump"
+	bash mac/pg-backup.sh
+# The backup plus logrotate history: 31 daily and 12 monthly copies. This is what the cron job runs.
+docker-pg-backup-rotate: docker-pg-backup
+	bash mac/pg-backup-rotate.sh
+# Daily cron job for the backup (CRON_SCHEDULE='30 2 * * *' by default, DRY_RUN=1 only prints the crontab).
+install-pg-backup-cron:
+	bash mac/install-pg-backup-cron.sh
+# Writes and checks the logrotate configuration for the backup history (needs: brew install logrotate).
+install-pg-backup-logrotate:
+	bash mac/install-pg-backup-logrotate.sh
 run run-local: docker-up build
 	"$(JAVA_HOME)/bin/java" -Duser.timezone=UTC -jar build/libs/gck.jar
 start: docker-up build
