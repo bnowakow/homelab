@@ -363,6 +363,8 @@ async function show() {
             const save = add(rowControls,'button','Zapisz markę')
             const recognize = add(rowControls,'button','Rozpoznaj automatycznie')
             recognize.className = 'recognize'
+            const newPlate = add(rowControls,'button','Szukaj tablicy od nowa')
+            newPlate.className = 'recognize-plate'
             const message = add(rowControls,'span')
             message.setAttribute('role','status')
             save.onclick = async () => {
@@ -393,11 +395,11 @@ async function show() {
         if (review) {
             const recognize = brand.closest('.brand-row').querySelector('.recognize')
             const message = brand.closest('.brand-row').querySelector('[role=status]')
-            recognize.onclick = async () => {
-                recognize.disabled = true
+            const run = async (fresh,button) => {
+                recognize.disabled = newPlate.disabled = true
                 message.textContent = 'Rozpoznaję… to może potrwać kilka minut.'
                 try {
-                    const res = await fetch('/queue/'+row.id+'/recognize',{method:'POST'})
+                    const res = await fetch('/queue/'+row.id+'/recognize?freshPlate='+fresh,{method:'POST'})
                     if (!res.ok) throw Error()
                     const found = await res.json()
                     row.revision = found.revision
@@ -408,15 +410,17 @@ async function show() {
                         box.dataset.brand = brandKind(row)
                         applyStatusFilter()
                     }
-                    if (!plate.value.trim()) plate.value = formatPlate(found.plate)
+                    if (found.plate && (fresh || !plate.value.trim())) plate.value = formatPlate(found.plate)
                     brand.dispatchEvent(new Event('input'))
                     message.textContent = found.brand || found.plate
                         ? 'Rozpoznano: '+[found.brand,formatPlate(found.plate)].filter(Boolean).join(' · ')+'. Sprawdź przed zatwierdzeniem.'
                         : 'Nie udało się rozpoznać. Wpisz markę ręcznie.'
                 } catch {
                     message.textContent = 'Rozpoznawanie nie powiodło się. Sprawdź komunikat u góry strony albo wpisz markę ręcznie.'
-                } finally { recognize.disabled = false }
+                } finally { recognize.disabled = newPlate.disabled = false }
             }
+            recognize.onclick = () => run(false)
+            newPlate.onclick = () => run(true)
         }
         if (review) platePreview(fields,plate,row,gallery)
         const bay = input('Zatoka · Opacka',null,'select')

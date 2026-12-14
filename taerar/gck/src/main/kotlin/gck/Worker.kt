@@ -184,14 +184,18 @@ class Worker(private val db: NamedParameterJdbcTemplate, manager: PlatformTransa
         return Car(ocr.brand.ifBlank { agent.brand },ocr.plate.ifBlank { agent.plate })
     }
 
-    /** Detects the brand and plate again for a REVIEW case, for example one imported before detection worked. */
-    fun recognizeIncident(id: Long): Map<String,Any> {
+    /**
+     * Detects the brand and plate again for a REVIEW case, for example one imported before detection worked.
+     * Only blanks are filled, unless [freshPlate] is set: then the stored plate is ignored and replaced by a new
+     * reading (for a case split off from another one that kept the other car's plate). The brand is never replaced.
+     */
+    fun recognizeIncident(id: Long, freshPlate: Boolean = false): Map<String,Any> {
         val photos = db.query("select jpeg from photo where incident_id=:id order by selected desc,taken,asset limit 3",
             mapOf("id" to id)) { rs,_ -> rs.getBytes(1) }
         check(photos.isNotEmpty()) { "Brak zdjęć" }
         var car = Car()
         for (bytes in photos) {
-            if (car.brand.isNotEmpty() && car.plate.isNotEmpty()) break
+            if (car.plate.isNotEmpty() && (freshPlate || car.brand.isNotEmpty())) break
             val dir = Files.createTempDirectory("gck-recognize").toFile()
             try {
                 val jpeg = File(dir,"photo.jpg").also { it.writeBytes(bytes) }
@@ -202,8 +206,9 @@ class Worker(private val db: NamedParameterJdbcTemplate, manager: PlatformTransa
             } finally { dir.deleteRecursively() }
         }
         val revision = db.queryForObject("""update incident set brand=coalesce(nullif(brand,''),:brand),
-            plate=coalesce(nullif(plate,''),:plate),revision=revision+1 where id=:id and state='REVIEW' returning revision""",
-            mapOf("id" to id,"brand" to car.brand,"plate" to car.plate),Long::class.java)
+            plate=case when :fresh and :plate<>'' then :plate else coalesce(nullif(plate,''),:plate) end,
+            revision=revision+1 where id=:id and state='REVIEW' returning revision""",
+            mapOf("id" to id,"brand" to car.brand,"plate" to car.plate,"fresh" to freshPlate),Long::class.java)
         checkNotNull(revision) { "Sprawa nie jest do weryfikacji" }
         val saved = db.queryForMap("select brand,plate from incident where id=:id",mapOf("id" to id))
         return mapOf("brand" to saved.getValue("brand").toString(),"plate" to saved.getValue("plate").toString(),"revision" to revision)
