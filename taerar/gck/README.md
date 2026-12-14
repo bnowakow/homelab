@@ -20,7 +20,7 @@ make start
 make panel
 ```
 
-`make login-gck` sprawdza konto w osobnym oknie Chrome i je zamyka. `make start` uruchamia PostgreSQL, buduje aplikację i ładuje ją do launchd bieżącej sesji użytkownika. Po wylogowaniu uruchom ponownie. Pierwszy cykl rusza po 5 sekundach, następne co godzinę, gdy Mac jest aktywny. Import odbywa się w tle. Chrome potrzebuje widocznego okna do końcowej kontroli.
+`make login-gck` sprawdza konto w osobnym oknie Chrome i je zamyka. `make start` uruchamia PostgreSQL, buduje aplikację i ładuje ją do launchd bieżącej sesji użytkownika. Po wylogowaniu uruchom ponownie. Pierwszy cykl rusza po 5 sekundach, następne co godzinę, gdy Mac jest aktywny. Import odbywa się w tle. Przygotowanie formularza, wysyłka i sprawdzanie historii działają w Chrome bez widocznego okna.
 
 ## Ustawienia w `.env`
 
@@ -51,8 +51,8 @@ Zmiany ustawień wymagają restartu aplikacji. Prywatny plik `run/brand-correcti
    - **Po rozdzieleniu:** marka i rejestracja obu spraw są rozpoznawane ponownie w tle, każda z własnych zdjęć (kilka minut, odśwież panel). W sprawie, która została, znika rejestracja i marka z automatu, a marka poprawiona ręcznie zostaje. Błąd rozpoznawania pojawia się jako czerwony komunikat u góry. Wtedy użyj „Rozpoznaj automatycznie” albo wpisz dane ręcznie.
    - **Filtry:** „Filtruj po statusie” i „Filtruj po marce” działają razem. Kafle nad listą też filtrują po statusie.
 2. Wybierz 1–5 zdjęć z jednego dnia do 200 MB każde. Sprawdź markę, numer, godzinę lub zakres i treść oświadczeń. Kliknij zatokę na mapie albo wybierz ją z listy. Zatoka 1 to zawsze Opacka 33, bez wyboru numeru. Przy Opackiej 19 wybierz 5 od wschodu lub 6 od południa. Godziny wynikają z czasu pierwszego i ostatniego zaznaczonego zdjęcia. Czas obserwacji 2 min pochodzi z opisu użytkownika. Jeśli opis lub odpowiedzi nie pasują, nie potwierdzaj sprawy. Zmień ustawienia i uruchom aplikację ponownie przed weryfikacją.
-3. „Potwierdź i przygotuj szkic” zezwala na wprowadzenie danych i dodanie zdjęć w GCK w następnym cyklu. Najpierw otworzy się najstarsza gotowa sprawa. Nie zamykaj okna podczas wypełniania.
-4. Aplikacja klika „Zgłoś” raz, po uzupełnieniu formularza i potwierdzeniu załączników. Jeśli Chrome pokaże dodatkową weryfikację lub wynik jest niepewny, sprawdź okno i „Moje zgłoszenia” przed ponowieniem.
+3. „Potwierdź i przygotuj szkic” zezwala na wprowadzenie danych i dodanie zdjęć w GCK w następnym cyklu. Aplikacja najpierw przygotuje w tle najstarszą gotową sprawę.
+4. Aplikacja klika „Zgłoś” raz, po uzupełnieniu formularza i potwierdzeniu załączników. Jeśli panel zgłosi problem, sprawdź „Moje zgłoszenia” przed ponowieniem.
 
 ## GPS i podpowiedzi zatok
 
@@ -76,7 +76,7 @@ W nagłówku wybierz motyw systemowy, jasny albo ciemny. Przeglądarka zapamięt
 
 ## Statusy po wysyłce i przerwane szkice
 
-Sprawa przyjęta przez GCK ma status **Wysłane do GCK · zdjęcia czekają** (PHOTOS), a po przeniesieniu i ukryciu zdjęć w Zdjęciach **Zakończone** (DONE). Oba mają własne kafle i pozycje filtra. Jeśli usługa zostanie zrestartowana w trakcie przygotowania formularza, sprawa wraca do kolejki (READY) sama. Szkic bez okna Chrome aplikacja rozstrzyga sama po historii GCK: przyjęte zgłoszenie oznacza SENT, brak oznacza ponowną próbę. Gdy sprawdzenie zawiedzie, czerwony komunikat prosi o decyzję. Unikaj restartu usługi, gdy w Chrome jest otwarty szkic.
+Sprawa przyjęta przez GCK ma status **Wysłane do GCK · zdjęcia czekają** (PHOTOS), a po przeniesieniu i ukryciu zdjęć w Zdjęciach **Zakończone** (DONE). Oba mają własne kafle i pozycje filtra. Jeśli usługa zostanie zrestartowana w trakcie przygotowania formularza, sprawa wraca do kolejki (READY) sama. Przerwany szkic aplikacja rozstrzyga sama po historii GCK: przyjęte zgłoszenie oznacza SENT, brak oznacza ponowną próbę. Gdy sprawdzenie zawiedzie, czerwony komunikat prosi o decyzję.
 
 Numer rejestracyjny jest wyświetlany ze spacją po prefiksie powiatu („GTC 50180”), ale zapisany bez niej. Zbliżenie tablicy ma stałą wysokość, więc karta sprawy nie skacze po jego załadowaniu.
 
@@ -86,7 +86,7 @@ Pole „Marka samochodu” przyjmuje producenta. „Rozpoznaj automatycznie” p
 
 `GCK_MIN_INTERVAL_MINUTES=65` w `.env` określa minimalną przerwę. Zrestartuj aplikację po zmianie. Odstęp liczy się dla całego konta, niezależnie od zatoki i auta. Aplikacja zapisuje czas kliknięcia „Oznacz jako zgłoszone” w bazie. Przed otwarciem nowego formularza sprawdza też najnowszy wpis na pierwszej stronie „Moich zgłoszeń”. Czas bez sekund zaokrągla w górę do końca minuty. Nieczytelna historia lub nieoczekiwana kolejność dat zatrzymuje przygotowanie szkicu.
 
-Jeśli potwierdzisz zgłoszenie o 12.10, kolejny szkic jest przygotowywany o 13.15, bez czekania na godzinny cykl: osobny zegar sprawdza co minutę, czy minął limit, nie ma otwartego szkicu i czeka sprawa READY. Zdjęcia są importowane nadal co godzinę. Przycisk „Wyślij do GCK teraz” podaje powód, gdy nic nie może ruszyć. Harmonogram pokazuje też, za ile (np. „za 2 dni i 3 godziny”) wyślą się wszystkie gotowe sprawy przy zachowaniu limitu odstępu. Lista spraw startuje z filtrem „Do weryfikacji”, dopóki nie wybierzesz własnych filtrów. Przeglądarka zapamiętuje wybrane filtry statusu i marki (także wybór „Wszystkie statusy”). Przycisk „Pokaż wszystkie sprawy” obok filtrów czyści oba filtry. Osobny filtr marki w panelu i w kolejce pokazuje sprawy bez marki („Do uzupełnienia”), z marką poprawioną ręcznie oraz z automatyczną propozycją (kolumna `brand_source`; sprawy sprzed migracji V9 liczą się jako automatyczne). Wiersz „Następna automatyczna wysyłka do GCK” pokazuje odliczanie albo powód oczekiwania. Zamykanie okna nie potwierdza wysłania. Po potwierdzeniu przez historię GCK okno Chrome zamyka się samo, więc kolejny szkic nie czeka na ręczne zamknięcie.
+Jeśli potwierdzisz zgłoszenie o 12.10, kolejny szkic jest przygotowywany o 13.15, bez czekania na godzinny cykl: osobny zegar sprawdza co minutę, czy minął limit, nie ma otwartego szkicu i czeka sprawa READY. Zdjęcia są importowane nadal co godzinę. Przycisk „Wyślij do GCK teraz” podaje powód, gdy nic nie może ruszyć. Harmonogram pokazuje też, za ile (np. „za 2 dni i 3 godziny”) wyślą się wszystkie gotowe sprawy przy zachowaniu limitu odstępu. Lista spraw startuje z filtrem „Do weryfikacji”, dopóki nie wybierzesz własnych filtrów. Przeglądarka zapamiętuje wybrane filtry statusu i marki (także wybór „Wszystkie statusy”). Przycisk „Pokaż wszystkie sprawy” obok filtrów czyści oba filtry. Osobny filtr marki w panelu i w kolejce pokazuje sprawy bez marki („Do uzupełnienia”), z marką poprawioną ręcznie oraz z automatyczną propozycją (kolumna `brand_source`; sprawy sprzed migracji V9 liczą się jako automatyczne). Wiersz „Następna automatyczna wysyłka do GCK” pokazuje odliczanie albo powód oczekiwania.
 
 ## Restart usługi na Macu
 
@@ -121,8 +121,7 @@ Panel nasłuchuje tylko na 127.0.0.1:8876, baza na 127.0.0.1:55432. Panel nie ma
 
 Szczegóły techniczne i reguły rozwoju znajdują się w [CONTEXT.md](CONTEXT.md) i [AGENTS.md](AGENTS.md).
 
-Po uruchomieniu wysyłki zostaw okno Chrome otwarte do potwierdzenia zgłoszenia, potem zamknie się samo. Co 30 sekund aplikacja
-sprawdza listę zgłoszeń GCK. Wymaga nowego numeru zgłoszenia, a zgodność ustala po
+Po próbie wysłania aplikacja sprawdza w tle listę zgłoszeń GCK co 30 sekund. Po trzech sprawdzeniach bez potwierdzenia dalszą weryfikację przejmuje harmonogram. Wymaga nowego numeru zgłoszenia, a zgodność ustala po
 zdjęciach (SHA-256 załączników; podgląd zgłoszenia w GCK nie ma pola tablicy). Po potwierdzeniu przenosi wszystkie
 zdjęcia tej sprawy z albumu źródłowego do albumu
 „Parkownie Harmonia ORO AWF” i je ukrywa. macOS wymaga pełnego dostępu do

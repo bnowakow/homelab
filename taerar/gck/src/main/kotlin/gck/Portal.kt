@@ -158,7 +158,7 @@ class Portal(private val db: NamedParameterJdbcTemplate, private val json: Objec
 
     /** Why nothing would be prepared right now, or null when the next READY case may start. */
     fun waitingReason(): String? {
-        if (browser?.isAlive == true || confirmation != null) return "Chrome ma otwarty szkic. Czekam na jego zakończenie."
+        if (browser?.isAlive == true || confirmation != null) return "Trwa przygotowanie zgłoszenia lub sprawdzanie historii GCK."
         db.queryForList("select id from incident where state='DRAFT' order by id limit 1",emptyMap<String,Any>(),Long::class.java)
             .firstOrNull()?.let { return "Sprawa #$it czeka na potwierdzenie zapisu w historii GCK." }
         val ready = db.queryForObject("select count(*) from incident where state='READY'",emptyMap<String,Any>(),Long::class.java) ?: 0L
@@ -185,7 +185,7 @@ class Portal(private val db: NamedParameterJdbcTemplate, private val json: Objec
     }
 
     /**
-     * A restart or crash can leave a DRAFT without its Chrome window, and then nothing would ever go out.
+     * A restart or crash can leave a DRAFT without its browser process, and then nothing would ever go out.
      * Read the GCK history: an accepted report is recorded as SENT, otherwise the case goes back to READY
      * after a successful check with no match. Retry failed reads on later cycles before asking the user.
      */
@@ -251,7 +251,7 @@ class Portal(private val db: NamedParameterJdbcTemplate, private val json: Objec
     @Synchronized
     fun prepare() {
         if (browser?.isAlive == true || confirmation != null) return
-        // OPENING without a live Chrome means the service was restarted while the form was being prepared.
+        // OPENING without a live browser process means the service was restarted while the form was being prepared.
         // Nothing was submitted at that point, so the case simply waits again instead of showing a vague error.
         db.update("update incident set state='READY',failure_stage=null,revision=revision+1 where state='OPENING'",emptyMap<String,Any>())
         val row = claim(minimumMinutes(config)) ?: return
@@ -271,10 +271,10 @@ class Portal(private val db: NamedParameterJdbcTemplate, private val json: Objec
             repeat(180) {
                 if (signal.exists()) {
                     db.update("update incident set state='DRAFT',draft_at=clock_timestamp(),revision=revision+1 where id=:id",mapOf("id" to id))
-                    // A plain file input may read the bytes only on manual submission.
+                    // Keep the photos until the browser has finished checking the report.
                     confirmation = id to dir
                     retained = true
-                    log.info("Szkic #$id otwarty w Chrome")
+                    log.info("Szkic #$id przygotowany w tle")
                     return
                 }
                 if (process.waitFor(1,TimeUnit.SECONDS)) {

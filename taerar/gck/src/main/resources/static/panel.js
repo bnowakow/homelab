@@ -353,7 +353,7 @@ function locationControls(grid, picker, bay, row) {
     }
 }
 
-const states = {DONE:'Zakończone · GCK i Apple Photos', PHOTOS:'Wysłano do GCK · zdjęcia czekają w Apple Photos', REVIEW:'Do weryfikacji', READY:'Oczekujące na wysyłkę do GCK', OPENING:'Otwieram Chrome',
+const states = {DONE:'Zakończone · GCK i Apple Photos', PHOTOS:'Wysłano do GCK · zdjęcia czekają w Apple Photos', REVIEW:'Do weryfikacji', READY:'Oczekujące na wysyłkę do GCK', OPENING:'Przygotowuję szkic w tle',
     DRAFT:'W trakcie weryfikacji zapisu w GCK', ERROR:'Nie udało się przygotować szkicu'}
 async function show() {
     const {rows,bays,defaults} = await (await fetch('/queue')).json()
@@ -394,7 +394,7 @@ async function show() {
                 add(box,'p','Nie udało się zalogować do GCK. Sprawdź, czy możesz zalogować się samodzielnie w Chrome. Jeśli GCK pokazuje dodatkowy krok logowania, podaj jego nazwę. Nie podawaj hasła.')
             } else {
                 add(box,'p',reason ? 'Przygotowanie zatrzymało się na etapie „'+reason+'”.' : 'Nie udało się przygotować formularza GCK.')
-                add(box,'p','Kliknij „Ponów przygotowanie”. Jeśli błąd wróci, podaj komunikat z tej karty i informację, czy formularz otworzył się w Chrome.')
+                add(box,'p','Kliknij „Ponów przygotowanie”. Jeśli błąd wróci, podaj komunikat z tej karty.')
             }
         }
         const review = row.state === 'REVIEW'
@@ -612,7 +612,7 @@ async function show() {
         }
         if (row.state === 'ERROR') button('Ponów przygotowanie','RETRY')
         if (row.state === 'DRAFT') button('Oznacz jako zgłoszone','SENT','Czy GCK potwierdziło przyjęcie zgłoszenia?')
-        if (['ERROR','READY','DRAFT'].includes(row.state)) button('Wróć do weryfikacji','REVIEW','Upewnij się, że nie wysłano zgłoszenia. Zamknij poprzedni szkic.')
+        if (['ERROR','READY','DRAFT'].includes(row.state)) button('Wróć do weryfikacji','REVIEW','Upewnij się, że nie wysłano zgłoszenia.')
     }
     applyStatusFilter()
     document.getElementById(location.hash.slice(1))?.scrollIntoView()

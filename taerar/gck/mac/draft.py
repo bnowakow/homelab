@@ -1,4 +1,5 @@
-"""Open a single, reviewed GCK draft in a separate Chrome window."""
+"""Prepare a reviewed GCK draft and verify its submission in Chrome."""
+from contextlib import contextmanager
 from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 from base64 import b64encode
@@ -7,8 +8,9 @@ import json
 from pathlib import Path
 import re
 import sys
+from time import sleep
 from urllib.parse import urlsplit
-from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
+from playwright.sync_api import TimeoutError as PlaywrightTimeoutError, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 PRIVATE = ROOT.parents[2] / "cozadzban_non-public"
@@ -422,11 +424,22 @@ def submit_report(page):
     confirm.click(timeout=10000)
 
 
+@contextmanager
+def open_gck_browser(interactive):
+    # Use a fresh session with the app credentials, independent of the archive browser.
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(channel="chrome", headless=not interactive)
+        try:
+            yield browser.new_page(locale="pl-PL")
+        finally:
+            browser.close()
+
+
 def main():
     cfg = settings()
     stage = "Chrome"
     try:
-        with gck.open_portal(headless=False) as page:
+        with open_gck_browser(interactive=sys.argv[1] == "--login") as page:
             stage = "logowanie"
             login(page, from_history=sys.argv[1] == "--reconcile")
             if sys.argv[1] == "--login":
@@ -460,28 +473,21 @@ def main():
             try:
                 submit_report(page)
             except Exception:
-                print("GCK: nie udało się potwierdzić wysłania zgłoszenia; sprawdź Chrome", file=sys.stderr)
-            # Read account history in a separate tab to confirm acceptance.
-            while not page.is_closed():
+                print("GCK: kliknięcie wysyłki nie dało potwierdzenia; sprawdzam historię", file=sys.stderr)
+            # After three checks, the scheduler takes over reconciliation of the DRAFT.
+            hashes = file_hashes(row["files"])
+            history = page.context.new_page()
+            for _ in range(3):
+                sleep(30)
                 try:
-                    page.wait_for_event("close", timeout=30000)
-                except PlaywrightTimeoutError:
-                    pass
-                if page.is_closed():
-                    break
-                history = page.context.new_page()
-                try:
-                    number = confirmed_report(history, baseline, file_hashes(row["files"]))
+                    number = confirmed_report(history, baseline, hashes)
                     if number:
                         marker = Path(sys.argv[1], "confirmed.tmp")
                         marker.write_text(number)
                         marker.replace(Path(sys.argv[1], "confirmed"))
-                        break
+                        return
                 except Exception as error:
-                    # Keep polling, but leave a trace: a silent failure looks like a missing report.
-                    print(f"GCK: sprawdzenie historii nie powiodło się ({type(error).__name__}): {str(error)[:200]}", file=sys.stderr)
-                finally:
-                    history.close()
+                    print(f"GCK: sprawdzenie historii nie powiodło się ({type(error).__name__})", file=sys.stderr)
     except Exception as error:
         if isinstance(error, (HistoryError, FormFieldError, AttachmentError)):
             stage = str(error)
