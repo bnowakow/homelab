@@ -1,7 +1,7 @@
 .DEFAULT_GOAL := help
 export JAVA_HOME := $(shell /usr/libexec/java_home -v 17)
 PYTHON := ../../../cozadzban_non-public/.venv/bin/python3
-.PHONY: help build test clean run run-local start restart stop status logs panel docker-up docker-down docker-logs docker-pg-shell docker-pg-backup docker-pg-backup-rotate install-pg-backup-cron install-pg-backup-logrotate login-gck photos-access check-mac codex-commit claude-commit
+.PHONY: help build test clean run run-local start restart stop status logs panel docker-up docker-down docker-logs docker-pg-shell docker-pg-backup docker-pg-backup-rotate install-pg-backup-cron install-pg-backup-logrotate login-gck photos-access check-mac codex-commit claude-commit bump-patch bump-minor
 
 help:
 	@printf "GCK · Opacka — Makefile targets\n"
@@ -36,6 +36,8 @@ help:
 	@printf "    %-31s %s\n" "install-pg-backup-cron" "Install the daily 02:30 backup cron job (CRON_SCHEDULE='...', DRY_RUN=1 to only print)"
 	@printf "\n"
 	@printf "  \033[1;94m%s\033[0m\n" "Repository"
+	@printf "    %-31s %s\n" "bump-patch" "Increment the patch of the x.y.z-SNAPSHOT version in build.gradle.kts"
+	@printf "    %-31s %s\n" "bump-minor" "Increment the minor and reset the patch of the x.y.z-SNAPSHOT version"
 	@printf "    %-31s %s\n" "codex-commit" "Commit staged changes with Codex, and optionally push"
 	@printf "    %-31s %s\n" "claude-commit" "Commit staged changes with Claude, and optionally push"
 	@printf "\n"

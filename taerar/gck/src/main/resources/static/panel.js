@@ -394,8 +394,9 @@ async function show() {
         const plate = input('Rejestracja',formatPlate(row.plate))
         if (review) {
             const recognize = brand.closest('.brand-row').querySelector('.recognize')
+            const newPlate = brand.closest('.brand-row').querySelector('.recognize-plate')
             const message = brand.closest('.brand-row').querySelector('[role=status]')
-            const run = async (fresh,button) => {
+            const run = async fresh => {
                 recognize.disabled = newPlate.disabled = true
                 message.textContent = 'Rozpoznaję… to może potrwać kilka minut.'
                 try {

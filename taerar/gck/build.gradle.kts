@@ -1,3 +1,6 @@
+import java.time.Instant
+import java.util.concurrent.TimeUnit
+
 plugins {
     kotlin("jvm") version "2.3.21"
     kotlin("plugin.spring") version "2.3.21"
@@ -6,6 +9,7 @@ plugins {
 }
 
 group = "pl.bnowakowski"
+version = "0.1.0-SNAPSHOT"
 repositories { mavenCentral() }
 kotlin {
     jvmToolchain(17)
@@ -27,3 +31,34 @@ dependencies {
 }
 tasks.test { useJUnitPlatform() }
 tasks.bootJar { archiveFileName.set("gck.jar") }
+
+// The panel shows <version>+<commit> in the lower left corner. The commit is read at build time, and
+// "-dirty" marks a build made with uncommitted changes in this project.
+fun git(vararg args: String): String? = runCatching {
+    val process = ProcessBuilder("git", *args).directory(projectDir).redirectErrorStream(true).start()
+    if (!process.waitFor(5, TimeUnit.SECONDS) || process.exitValue() != 0) null
+    else process.inputStream.bufferedReader().readText().trim()
+}.getOrNull()
+
+fun buildCommit(): String {
+    val commit = git("rev-parse","--short=8","HEAD")?.takeIf { it.isNotBlank() } ?: return "unknown"
+    val dirty = git("status","--porcelain","--","."
+    )?.isNotBlank() == true
+    return if (dirty) "$commit-dirty" else commit
+}
+
+tasks.processResources {
+    val timestamp = Instant.now().toString()
+    val versionName = project.version.toString().removeSuffix("-SNAPSHOT")
+    val commit = buildCommit()
+    inputs.property("appBuildTimestamp", timestamp)
+    inputs.property("appBuildVersion", versionName)
+    inputs.property("appBuildCommit", commit)
+    filesMatching("application.properties") {
+        filter { line ->
+            line.replace("\${appBuildTimestamp}", timestamp)
+                .replace("\${appBuildVersion}", versionName)
+                .replace("\${appBuildCommit}", commit)
+        }
+    }
+}
