@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import MagicMock, Mock, patch
 from datetime import datetime, timezone
-from draft import cooldown_active, FORM, date_value, gck, login, attach, choose_street, fill_offence_date, submit_report
+from draft import cooldown_active, parse_portal_time, FORM, date_value, gck, login, attach, choose_street, fill_offence_date, submit_report
 
 
 class PortalTest(unittest.TestCase):
@@ -102,6 +102,13 @@ class PortalTest(unittest.TestCase):
         dates = ["04.12.2026, 20:58 "]
         self.assertTrue(cooldown_active(dates, 65, datetime(2026,12,4,21,3,59,tzinfo=timezone.utc)))
         self.assertFalse(cooldown_active(dates, 65, datetime(2026,12,4,21,4,tzinfo=timezone.utc)))
+
+    def test_report_time_for_reconciling_an_interrupted_draft(self):
+        since = datetime(2026,12,14,0,40,tzinfo=timezone.utc)
+        self.assertGreaterEqual(parse_portal_time("14.12.2026, 01:45"), since)
+        self.assertLess(parse_portal_time("13.12.2026 22:10:00"), since)
+        with self.assertRaises(Exception):
+            parse_portal_time("wczoraj")
 
     def test_hidden_seconds_and_invalid_dates(self):
         now = datetime(2026, 12, 13, 22, 5, tzinfo=timezone.utc)

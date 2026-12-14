@@ -38,32 +38,35 @@ class HistoryError(ValueError):
     pass
 
 
+def parse_portal_time(value):
+    """Portal list time as UTC. A time without seconds means the end of that minute."""
+    # The portal puts a comma between the date and time.
+    text = " ".join(value.split()).replace(", ", " ", 1)
+    try:
+        parsed = datetime.fromisoformat(text)
+    except ValueError:
+        fmt = "%d.%m.%Y %H:%M:%S" if len(text) == 19 else "%d.%m.%Y %H:%M"
+        try:
+            parsed = datetime.strptime(text, fmt)
+        except ValueError:
+            raise HistoryError("Nieczytelna data w historii GCK") from None
+    if parsed.tzinfo is None:
+        # Use the later occurrence of an ambiguous local time in autumn.
+        parsed = parsed.replace(tzinfo=ZoneInfo("Europe/Warsaw"), fold=1)
+    if len(text) == 16:
+        # The list hides seconds. Wait until the entire displayed minute has elapsed.
+        parsed = parsed.replace(second=59, microsecond=999999)
+    elif len(text) < 19:
+        raise HistoryError("Nieczytelna data w historii GCK")
+    return parsed.astimezone(timezone.utc)
+
+
 def cooldown_active(dates, minutes, now):
     if minutes <= 0:
         raise HistoryError("Nieprawidłowy limit GCK")
     if not dates:
         raise HistoryError("Brak zgłoszeń do sprawdzenia")
-    timestamps = []
-    for value in dates:
-        # The portal puts a comma between the date and time.
-        text = " ".join(value.split()).replace(", ", " ", 1)
-        try:
-            parsed = datetime.fromisoformat(text)
-        except ValueError:
-            fmt = "%d.%m.%Y %H:%M:%S" if len(text) == 19 else "%d.%m.%Y %H:%M"
-            try:
-                parsed = datetime.strptime(text, fmt)
-            except ValueError:
-                raise HistoryError("Nieczytelna data w historii GCK") from None
-        if parsed.tzinfo is None:
-            # Use the later occurrence of an ambiguous local time in autumn.
-            parsed = parsed.replace(tzinfo=ZoneInfo("Europe/Warsaw"), fold=1)
-        if len(text) == 16:
-            # The list hides seconds. Wait until the entire displayed minute has elapsed.
-            parsed = parsed.replace(second=59, microsecond=999999)
-        elif len(text) < 19:
-            raise HistoryError("Nieczytelna data w historii GCK")
-        timestamps.append(parsed.astimezone(timezone.utc))
+    timestamps = [parse_portal_time(value) for value in dates]
     if timestamps != sorted(timestamps, reverse=True):
         raise HistoryError("Historia GCK nie jest posortowana od najnowszych")
     return now < timestamps[0] + timedelta(minutes=minutes)
@@ -88,25 +91,33 @@ def report_rows(page):
     return [gck.read_list_fields(row) for row in rows.all()]
 
 
+def report_has_plate(page, number, plate):
+    path = f"/mcity/incidents/preview/id.{number}/view.horizontal"
+    gck.navigate(page, gck.ORIGIN + path)
+    gck.check_page(page, path)
+    page.get_by_text(f"Podgląd zgłoszenia #{number}", exact=True).first.wait_for(timeout=10000)
+    tables = page.locator("table:visible").evaluate_all(gck.TABLE_ROWS)
+    values = [value for table in tables for label, value in gck.table_fields(table).items()
+              if label.rstrip(":").strip().casefold() == "numer rejestracyjny"]
+    normalize = lambda value: re.sub(r"[^A-Z0-9]", "", value.upper())
+    return any(normalize(value) == normalize(plate) for value in values)
+
+
 def confirmed_report(page, baseline, plate):
     gck.open_report_list(page)
-    reports = report_rows(page)
-    matches = []
-    for report in reports:
-        number = report["Numer"]
-        if int(number) <= baseline:
-            continue
-        path = f"/mcity/incidents/preview/id.{number}/view.horizontal"
-        gck.navigate(page, gck.ORIGIN + path)
-        gck.check_page(page, path)
-        page.get_by_text(f"Podgląd zgłoszenia #{number}", exact=True).first.wait_for(timeout=10000)
-        tables = page.locator("table:visible").evaluate_all(gck.TABLE_ROWS)
-        values = [value for table in tables for label, value in gck.table_fields(table).items()
-                  if label.rstrip(":").strip().casefold() == "numer rejestracyjny"]
-        normalize = lambda value: re.sub(r"[^A-Z0-9]", "", value.upper())
-        if any(normalize(value) == normalize(plate) for value in values):
-            matches.append(number)
+    matches = [report["Numer"] for report in report_rows(page)
+               if int(report["Numer"]) > baseline and report_has_plate(page, report["Numer"], plate)]
     return matches[0] if len(matches) == 1 else None
+
+
+def report_since(page, plate, since):
+    """Number of the one report for this plate submitted at or after `since`, or None when there is none."""
+    gck.open_report_list(page)
+    matches = [report["Numer"] for report in report_rows(page)
+               if parse_portal_time(report["Data zgłoszenia"]) >= since and report_has_plate(page, report["Numer"], plate)]
+    if len(matches) > 1:
+        raise HistoryError("Kilka zgłoszeń pasuje do szkicu")
+    return matches[0] if matches else None
 
 
 def control(page, name, selector="input:not([type=hidden]), textarea, select"):
@@ -314,6 +325,11 @@ def main():
                 print("GCK OK")
                 return
             row = json.load(sys.stdin)
+            if sys.argv[1] == "--reconcile":
+                # Read-only: tells the app whether an interrupted draft was accepted by GCK.
+                since = datetime.fromisoformat(row["since"]).astimezone(timezone.utc).replace(second=0, microsecond=0)
+                print(report_since(page, row["plate"], since) or "")
+                return
             stage = "czas ostatniego zgłoszenia"
             if recent_report(page, row.get("minutes", int(cfg.get("GCK_MIN_INTERVAL_MINUTES", "65")))):
                 sys.exit(75)
@@ -360,10 +376,12 @@ def main():
     except Exception as error:
         if isinstance(error, (HistoryError, FormFieldError, AttachmentError)):
             stage = str(error)
-        if sys.argv[1] != "--login" and Path(sys.argv[1], "ready").exists():
+        if sys.argv[1] in ("--login", "--reconcile"):
+            print("GCK: błąd etapu " + stage, file=sys.stderr)
+            sys.exit(1)
+        if Path(sys.argv[1], "ready").exists():
             return
-        if sys.argv[1] != "--login":
-            Path(sys.argv[1], "failed-stage").write_text(stage)
+        Path(sys.argv[1], "failed-stage").write_text(stage)
         print("GCK: błąd etapu " + stage, file=sys.stderr)
         sys.exit(1)
 

@@ -127,7 +127,48 @@ class Portal(private val db: NamedParameterJdbcTemplate, private val json: Objec
     /** Called every minute: starts the next READY case as soon as the minimum interval has passed. */
     @Synchronized
     fun prepareIfDue() {
+        reconcileInterruptedDraft()
         if (waitingReason() == null) prepare()
+    }
+
+    /**
+     * A restart or crash can leave a DRAFT without its Chrome window, and then nothing would ever go out.
+     * Read the GCK history: an accepted report is recorded as SENT, otherwise the case goes back to READY
+     * and is prepared and submitted again. After a failed check the case waits for the user ("Zamknij").
+     */
+    @Synchronized
+    fun reconcileInterruptedDraft() {
+        if (browser?.isAlive == true || confirmation != null) return
+        val draft = db.query("select id,plate,coalesce(draft_at,current_timestamp - interval '12 hours') as since from incident where state='DRAFT' order by id limit 1",
+            emptyMap<String,Any>()) { rs,_ -> Triple(rs.getLong("id"),rs.getString("plate"),rs.getTimestamp("since").toInstant()) }
+            .firstOrNull() ?: return
+        val (id, plate, since) = draft
+        if (notices.has("reconcile-$id")) return
+        val output = Files.createTempFile("gck-reconcile",".txt").toFile()
+        try {
+            val process = ProcessBuilder("../../../cozadzban_non-public/.venv/bin/python3","-B","mac/draft.py","--reconcile")
+                .redirectError(ProcessBuilder.Redirect.INHERIT).redirectOutput(output).start()
+            process.outputStream.bufferedWriter().use { it.write(json.writeValueAsString(mapOf("plate" to plate,"since" to since.toString()))) }
+            if (!process.waitFor(5,TimeUnit.MINUTES)) {
+                process.destroyForcibly()
+                error("Timeout")
+            }
+            check(process.exitValue() == 0) { "kod ${process.exitValue()}" }
+            val number = output.readText().trim().toLongOrNull()
+            if (number != null) {
+                db.update("""update incident set state='SENT', sent_at=coalesce(sent_at,clock_timestamp()),
+                    gck_report=:number, revision=revision+1 where id=:id and state='DRAFT' and gck_report is null""",
+                    mapOf("id" to id,"number" to number))
+                log.info("Przerwany szkic #$id został przyjęty przez GCK jako zgłoszenie $number.")
+            } else {
+                db.update("update incident set state='READY', revision=revision+1 where id=:id and state='DRAFT'",mapOf("id" to id))
+                log.info("Przerwany szkic #$id nie został wysłany. Wraca do kolejki i zostanie wysłany ponownie.")
+            }
+        } catch (error: Exception) {
+            log.warn("Nie sprawdzono historii GCK dla szkicu #$id: ${error.message}")
+            notices.raise("reconcile-$id","Szkic sprawy #$id został przerwany, a historii GCK nie udało się sprawdzić (" + (error.message ?: error.javaClass.simpleName) +
+                "). Sprawdź „Moje zgłoszenia” w GCK, oznacz sprawę jako zgłoszoną albo wróć do weryfikacji, a potem kliknij „Zamknij”.")
+        } finally { output.delete() }
     }
 
     @Synchronized
@@ -150,7 +191,7 @@ class Portal(private val db: NamedParameterJdbcTemplate, private val json: Objec
             process.outputStream.bufferedWriter().use { it.write(json.writeValueAsString(row + ("files" to files))) }
             repeat(180) {
                 if (signal.exists()) {
-                    db.update("update incident set state='DRAFT',revision=revision+1 where id=:id",mapOf("id" to id))
+                    db.update("update incident set state='DRAFT',draft_at=clock_timestamp(),revision=revision+1 where id=:id",mapOf("id" to id))
                     // A plain file input may read the bytes only on manual submission.
                     confirmation = id to dir
                     retained = true

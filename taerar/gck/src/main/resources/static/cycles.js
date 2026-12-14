@@ -15,9 +15,12 @@ function updateCountdowns() {
         document.getElementById(element).textContent = !schedule ? 'brak danych' :
             !deadline || deadline <= Date.now() ? 'w toku lub oczekuje na wykonanie' : remaining(deadline)
     }
-    // The limit only counts down while it applies; afterwards a prepared case may go out at once.
+    // A due case starts within a minute. Only the interval limit counts down; an open draft or an
+    // empty queue is shown as the reason nothing will go out.
+    const blocked = schedule?.waiting && !schedule.waiting.startsWith('Ostatnie zgłoszenie')
     document.getElementById('next-report').textContent = !schedule ? 'brak danych' :
-        schedule.report && schedule.report > Date.now() ? remaining(schedule.report) : 'możliwe teraz'
+        blocked ? schedule.waiting :
+        schedule.report && schedule.report > Date.now() ? remaining(schedule.report) : 'w ciągu minuty'
 }
 
 async function loadSchedule() {
