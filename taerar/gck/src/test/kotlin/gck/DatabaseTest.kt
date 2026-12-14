@@ -165,6 +165,15 @@ class DatabaseTest {
             worker.mergeReview()
             assertEquals(2,db.jdbcTemplate.queryForObject("select count(*) from incident",Int::class.java))
             assertEquals(created,db.jdbcTemplate.queryForObject("select incident_id from photo where asset='c'",Long::class.java))
+            // An automatic brand is cleared too, so both cases are recognised again from scratch.
+            val later = Instant.parse("2026-12-09T07:00:00Z")
+            listOf(Asset("d",later),Asset("e",later.plusSeconds(6))).forEach { worker.save(it,Car(),byteArrayOf(1)) }
+            worker.backfillGps(listOf(Asset("d",later,Gps(54.41491,18.56475)),Asset("e",later,Gps(54.41498,18.56467))))
+            worker.mergeReview()
+            val second = db.jdbcTemplate.queryForObject("select incident_id from photo where asset='d'",Long::class.java)!!
+            db.jdbcTemplate.update("update incident set brand='Opel',plate='GD11111' where id=$second")
+            panel.decide(second,Decision(revision(second),"SPLIT",photos=listOf("e")))
+            assertEquals("",db.jdbcTemplate.queryForObject("select brand||plate from incident where id=$second",String::class.java))
         }
     }
 }
