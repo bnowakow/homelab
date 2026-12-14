@@ -250,7 +250,12 @@ input[aria-invalid=true],.bay-picker select[aria-invalid=true]{
 .cycle-controls [role=status]:empty{display:none}
 .cycle-controls [role=status]{margin:.75rem 0 0}
 button:disabled{opacity:.65;cursor:default}
-.version-badge{position:fixed;left:8px;bottom:4px;z-index:900;font-size:10px;line-height:1;color:var(--subtle);opacity:.7;pointer-events:none}
+.version-badge{
+    position:fixed;left:8px;bottom:8px;z-index:900;
+    padding:.4rem .65rem;border:1px solid var(--border);border-radius:8px;
+    background:var(--card);color:var(--ink);font-size:1.125rem;font-weight:700;
+    line-height:1.25;font-variant-numeric:tabular-nums;pointer-events:none
+}
 .hidden-reason{margin:0 0 1rem;padding:.5rem .75rem;border-left:4px solid var(--accent);background:var(--surface)}
 #split-modal{border:0;padding:0;border-radius:0;width:100vw;max-width:100vw;height:100vh;max-height:100vh;background:var(--card);color:inherit}
 #split-modal::backdrop{background:#000b}
