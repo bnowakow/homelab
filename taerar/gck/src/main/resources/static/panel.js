@@ -123,6 +123,7 @@ async function show() {
         const box = add(cases,'article')
         box.id = 'sprawa-'+row.id
         box.dataset.state = row.state
+        box.dataset.brand = brandKind(row)
         function caseHeading() {
             const heading = add(box,'div')
             heading.className = 'case-heading'
@@ -211,7 +212,10 @@ async function show() {
                         body:JSON.stringify({action:'BRAND',revision:row.revision,brand:value})})
                     if (!res.ok) throw Error()
                     row.revision++
+                    if (value.toLowerCase() !== (row.brand || '').toLowerCase()) row.brandSource = 'MANUAL'
                     row.brand = value
+                    box.dataset.brand = brandKind(row)
+                    applyStatusFilter()
                     message.textContent = 'Zapisano markę: '+value
                 } catch {
                     message.textContent = 'Sprawdź połączenie i odśwież kolejkę przed ponowieniem.'
@@ -231,6 +235,12 @@ async function show() {
                     const found = await res.json()
                     row.revision = found.revision
                     if (!brand.value.trim()) brand.value = found.brand
+                    if (found.brand && !row.brand) {
+                        row.brand = found.brand
+                        row.brandSource = 'AUTO'
+                        box.dataset.brand = brandKind(row)
+                        applyStatusFilter()
+                    }
                     if (!plate.value.trim()) plate.value = found.plate
                     brand.dispatchEvent(new Event('input'))
                     message.textContent = found.brand || found.plate
@@ -303,6 +313,9 @@ async function show() {
                     box.replaceChildren()
                     row.state = 'READY'
                     box.dataset.state = row.state
+                    if (body.brand.trim().toLowerCase() !== (row.brand || '').toLowerCase()) row.brandSource = 'MANUAL'
+                    row.brand = body.brand.trim()
+                    box.dataset.brand = brandKind(row)
                     caseHeading().setAttribute('role','status')
                     renderOverview(rows)
                     add(box,'p',body.brand+' · '+body.plate+' · Zatoka '+body.bay+' · Opacka '+body.building)

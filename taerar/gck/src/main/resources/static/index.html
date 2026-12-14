@@ -76,7 +76,15 @@
                 <option value="ERROR">Błędy przygotowania</option>
             </select>
         </label>
-        <p id="filter-empty" role="status" hidden>Brak spraw o wybranym statusie.</p>
+        <label class="status-filter">Filtruj po marce
+            <select id="brand-filter">
+                <option value="">Wszystkie marki</option>
+                <option value="EMPTY">Do uzupełnienia</option>
+                <option value="MANUAL">Poprawione ręcznie</option>
+                <option value="AUTO">Automatyczna propozycja</option>
+            </select>
+        </label>
+        <p id="filter-empty" role="status" hidden>Brak spraw o wybranych filtrach.</p>
         <div id="cases">Wczytuję sprawy…</div>
     </section>
 </main>

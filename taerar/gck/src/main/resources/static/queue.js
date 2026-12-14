@@ -27,6 +27,7 @@ function startQueue() {
             card.id = 'sprawa-'+row.id
             card.href = '/#'+card.id
             card.dataset.state = row.state
+            card.dataset.brand = brandKind(row)
             const position = document.createElement('strong')
             position.textContent = row.position ? 'Pozycja '+row.position : 'Sprawa #'+row.id
             const car = document.createElement('div')

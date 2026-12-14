@@ -49,7 +49,7 @@ W polu marki wystarczy producent. „Zapisz markę” zapisuje tylko to pole bez
 
 `GCK_MIN_INTERVAL_MINUTES=65` w `.env` określa minimalną przerwę. Zrestartuj aplikację po zmianie. Odstęp liczy się dla całego konta, niezależnie od zatoki i auta. Aplikacja zapisuje czas kliknięcia „Oznacz jako zgłoszone” w bazie. Przed otwarciem nowego formularza sprawdza też najnowszy wpis na pierwszej stronie „Moich zgłoszeń”. Czas bez sekund zaokrągla w górę do końca minuty. Nieczytelna historia lub nieoczekiwana kolejność dat zatrzymuje przygotowanie szkicu.
 
-Jeśli potwierdzisz zgłoszenie o 12.10, kolejny szkic jest przygotowywany o 13.15, bez czekania na godzinny cykl: osobny zegar sprawdza co minutę, czy minął limit, nie ma otwartego szkicu i czeka sprawa READY. Zdjęcia są importowane nadal co godzinę. Przycisk „Wyślij do GCK teraz” podaje powód, gdy nic nie może ruszyć. Zamykanie okna nie potwierdza wysłania.
+Jeśli potwierdzisz zgłoszenie o 12.10, kolejny szkic jest przygotowywany o 13.15, bez czekania na godzinny cykl: osobny zegar sprawdza co minutę, czy minął limit, nie ma otwartego szkicu i czeka sprawa READY. Zdjęcia są importowane nadal co godzinę. Przycisk „Wyślij do GCK teraz” podaje powód, gdy nic nie może ruszyć. Osobny filtr marki w panelu i w kolejce pokazuje sprawy bez marki („Do uzupełnienia”), z marką poprawioną ręcznie oraz z automatyczną propozycją (kolumna `brand_source`; sprawy sprzed migracji V9 liczą się jako automatyczne). Zamykanie okna nie potwierdza wysłania.
 
 ## Restart usługi na Macu
 

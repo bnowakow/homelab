@@ -4,11 +4,22 @@ function matchesStatus(filter, state) {
     return !filter || (filter === 'chrome' ? ['OPENING','DRAFT'].includes(state) : filter === state)
 }
 
+/** EMPTY needs a brand, MANUAL was corrected in the panel, AUTO is the automatic proposal. */
+function brandKind(row) {
+    return !row.brand ? 'EMPTY' : row.brandSource === 'MANUAL' ? 'MANUAL' : 'AUTO'
+}
+
+function matchesBrand(filter, kind) {
+    return !filter || filter === kind
+}
+
 function applyStatusFilter() {
     const filter = document.querySelector('#status-filter').value
+    const brandFilter = document.querySelector('#brand-filter').value
     const cards = [...document.querySelectorAll('#cases > [data-state], #queue > [data-state]')]
-    for (const card of cards) card.hidden = !matchesStatus(filter,card.dataset.state)
-    document.querySelector('#filter-empty').hidden = !filter || cards.some(card=>!card.hidden)
+    for (const card of cards) card.hidden = !matchesStatus(filter,card.dataset.state) ||
+        !matchesBrand(brandFilter,card.dataset.brand)
+    document.querySelector('#filter-empty').hidden = !(filter || brandFilter) || cards.some(card=>!card.hidden)
     for (const tile of document.querySelectorAll('.overview button[data-group]')) {
         const selected = statusGroups[tile.dataset.group]
         tile.setAttribute('aria-pressed', String(filter === selected ||
@@ -29,6 +40,7 @@ function renderOverview(rows) {
 if (typeof document !== 'undefined') {
     const filter = document.querySelector('#status-filter')
     filter.addEventListener('change',applyStatusFilter)
+    document.querySelector('#brand-filter').addEventListener('change',applyStatusFilter)
     for (const tile of document.querySelectorAll('.overview button[data-group]')) {
         tile.addEventListener('click',()=>{
             const selected = statusGroups[tile.dataset.group]

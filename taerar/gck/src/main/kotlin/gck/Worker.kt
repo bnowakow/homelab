@@ -125,12 +125,16 @@ class Worker(private val db: NamedParameterJdbcTemplate, manager: PlatformTransa
                 if (!related(cases[i],cases[j])) continue
                 val keep = cases[i]
                 val drop = cases.removeAt(j)
+                // A brand taken over from the dropped case keeps its source.
+                val source = if (keep.car.brand.isBlank()) db.queryForObject("select brand_source from incident where id=:id",
+                    mapOf("id" to drop.id),String::class.java) else null
                 db.update("update photo set incident_id=:keep where incident_id=:drop",mapOf("keep" to keep.id,"drop" to drop.id))
                 db.update("delete from incident where id=:drop",mapOf("drop" to drop.id))
                 keep.shots += drop.shots
                 keep.car = Car(keep.car.brand.ifBlank { drop.car.brand },keep.car.plate.ifBlank { drop.car.plate })
-                db.update("""update incident set revision=revision+1,brand=:brand,plate=:plate where id=:id""",
-                    mapOf("id" to keep.id,"brand" to keep.car.brand,"plate" to keep.car.plate))
+                db.update("""update incident set revision=revision+1,brand=:brand,plate=:plate,
+                    brand_source=coalesce(:source,brand_source) where id=:id""",
+                    mapOf("id" to keep.id,"brand" to keep.car.brand,"plate" to keep.car.plate,"source" to source))
                 log.info("Połączono sprawę #{} z #{}",drop.id,keep.id)
                 merged = true
                 break@loop

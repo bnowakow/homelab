@@ -34,6 +34,8 @@ class DatabaseTest {
             assertEquals(2,db.jdbcTemplate.queryForObject("select count(*) from photo where latitude=54.4",Int::class.java))
             assertEquals(1,(panel.list()["rows"] as List<*>).size)
             panel.decide(1, Decision(2,"BRAND",brand="Opel"))
+            assertEquals("MANUAL",db.jdbcTemplate.queryForObject("select brand_source from incident",String::class.java))
+            assertEquals("MANUAL",panel.status().single { it["id"] == 1L }["brandSource"])
             assertEquals("Opel",db.jdbcTemplate.queryForObject("select brand from incident",String::class.java))
             assertEquals("REVIEW",db.jdbcTemplate.queryForObject("select state from incident",String::class.java))
             assertFails { panel.decide(1, Decision(2,"BRAND",brand="Ford")) }
