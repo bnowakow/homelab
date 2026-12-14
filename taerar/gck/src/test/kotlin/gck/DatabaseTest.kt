@@ -39,7 +39,7 @@ class DatabaseTest {
             assertEquals("Opel",db.jdbcTemplate.queryForObject("select brand from incident",String::class.java))
             assertEquals("REVIEW",db.jdbcTemplate.queryForObject("select state from incident",String::class.java))
             assertFails { panel.decide(1, Decision(2,"BRAND",brand="Ford")) }
-            val review = Decision(3,"READY","Ford","GD12345",1,"31","od 10:00 do 10:02",listOf("abc","def"),true)
+            val review = Decision(3,"READY","Ford","GD12345",1,"33","od 10:00 do 10:02",listOf("abc","def"),true)
             panel.decide(1,review)
             assertFails { panel.decide(1,review) }
             assertEquals("READY",db.jdbcTemplate.queryForObject("select state from incident",String::class.java))

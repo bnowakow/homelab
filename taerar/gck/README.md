@@ -25,7 +25,7 @@ make panel
 ## Obsługa
 
 1. W [panelu na Macu](http://127.0.0.1:8876/) otwórz zdjęcia w pełnym rozmiarze. Sprawdź grupowanie. Aby połączyć sprawy, wybierz zdjęcia i numer sprawy docelowej. Aby je rozdzielić, wybierz część zdjęć i „Nowa sprawa”. Kliknij „Przenieś zaznaczone” przed edycją pól.
-2. Wybierz 1–5 zdjęć z jednego dnia do 200 MB każde. Sprawdź markę, numer, godzinę lub zakres i treść oświadczeń. Kliknij zatokę na mapie albo wybierz ją z listy. Zatoka 1 wymaga wskazania numeru 31 lub 33. Przy Opackiej 19 wybierz 5 od wschodu lub 6 od południa. Godziny wynikają z czasu pierwszego i ostatniego zaznaczonego zdjęcia. Czas obserwacji 2 min pochodzi z opisu użytkownika. Jeśli opis lub odpowiedzi nie pasują, nie potwierdzaj sprawy. Zmień ustawienia i uruchom aplikację ponownie przed weryfikacją.
+2. Wybierz 1–5 zdjęć z jednego dnia do 200 MB każde. Sprawdź markę, numer, godzinę lub zakres i treść oświadczeń. Kliknij zatokę na mapie albo wybierz ją z listy. Zatoka 1 to zawsze Opacka 33, bez wyboru numeru. Przy Opackiej 19 wybierz 5 od wschodu lub 6 od południa. Godziny wynikają z czasu pierwszego i ostatniego zaznaczonego zdjęcia. Czas obserwacji 2 min pochodzi z opisu użytkownika. Jeśli opis lub odpowiedzi nie pasują, nie potwierdzaj sprawy. Zmień ustawienia i uruchom aplikację ponownie przed weryfikacją.
 3. „Potwierdź i przygotuj szkic” zezwala na wprowadzenie danych i dodanie zdjęć w GCK w następnym cyklu. Najpierw otworzy się najstarsza gotowa sprawa. Nie zamykaj okna podczas wypełniania.
 4. Aplikacja klika „Zgłoś” raz, po uzupełnieniu formularza i potwierdzeniu załączników. Jeśli Chrome pokaże dodatkową weryfikację lub wynik jest niepewny, sprawdź okno i „Moje zgłoszenia” przed ponowieniem.
 

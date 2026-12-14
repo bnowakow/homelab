@@ -73,6 +73,19 @@ class RulesTest {
         assertFalse(Gps(Double.NaN,18.0).valid())
     }
 
+    @Test fun carStayingInTheSameSpotJoinsItsCase() {
+        val first = java.time.Instant.parse("2026-12-02T18:20:05Z")
+        val earlier = Asset("a",first,Gps(54.41497,18.56468))
+        val later = Asset("b",first.plusSeconds(22 * 60),Gps(54.414955,18.56460))
+        assertTrue(nearbyParking(later,earlier,first,Car("Audi","GSP3W68"),Car("Audi")))
+        assertTrue(nearbyParking(later,earlier,first,Car("Audi"),Car("Audi","GSP3W68")))
+        assertFalse(nearbyParking(later,earlier,first,Car("Audi","GSP3W68"),Car("Audi","GD11111")))
+        assertFalse(nearbyParking(later,earlier,first,Car("Audi","GSP3W68"),Car("Opel")))
+        assertFalse(nearbyParking(later,earlier,first,Car("","GSP3W68"),Car()))
+        assertFalse(nearbyParking(later.copy(taken=first.plusSeconds(61 * 60)),earlier,first,Car("Audi"),Car("Audi")))
+        assertFalse(nearbyParking(later.copy(gps=Gps(54.4155,18.5646)),earlier,first,Car("Audi"),Car("Audi")))
+    }
+
     @Test fun nearbyParkingCoversMultipleAngles() {
         val start = java.time.Instant.parse("2026-12-13T17:37:58Z")
         val front = Asset("front",start,Gps(54.4157,18.5634))
@@ -109,7 +122,8 @@ class RulesTest {
     }
 
     @Test fun addresses() {
-        assertTrue(valid(validCase.copy(building="31")))
+        assertTrue(valid(validCase.copy(building="33")))
+        assertFalse(valid(validCase.copy(building="31")))
         assertFalse(valid(validCase.copy(building="35")))
         assertTrue(valid(validCase.copy(bay=2,building="35")))
         assertEquals(listOf("37","21","19","19"),(3..6).map { bays.getValue(it).single() })

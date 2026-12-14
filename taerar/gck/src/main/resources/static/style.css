@@ -250,6 +250,9 @@ input[aria-invalid=true],.bay-picker select[aria-invalid=true]{
 .cycle-controls [role=status]:empty{display:none}
 .cycle-controls [role=status]{margin:.75rem 0 0}
 button:disabled{opacity:.65;cursor:default}
+.copy-title{display:inline-flex;align-items:center;justify-content:center;padding:.3rem;min-height:0;background:transparent;color:var(--accent)}
+.copy-title[data-copied=yes]{color:var(--ok,#2e7d32);border-color:currentColor}
+.copy-title[data-copied=no]{color:#b3261e;border-color:currentColor}
 button:not(:disabled):hover{border-color:var(--accent)}
 .case-heading{
     display:flex;

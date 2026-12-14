@@ -37,7 +37,7 @@ REVIEW → READY → OPENING → DRAFT → SENT. SKIP ukrywa pominiętą sprawę
 
 | Zatoka | Opacka | Rozróżnienie |
 | --- | --- | --- |
-| 1 | 33 lub 31 | Wybiera użytkownik |
+| 1 | 33 | Zawsze 33, bez wyboru 31 |
 | 2 | 35 | |
 | 3 | 37 | |
 | 4 | 21 | |

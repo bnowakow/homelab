@@ -5,6 +5,29 @@ function add(parent, tag, text = '') {
     parent.append(node)
     return node
 }
+function copyButton(parent, text) {
+    const button = add(parent,'button')
+    button.type = 'button'
+    button.className = 'copy-title'
+    button.title = 'Kopiuj „'+text+'”'
+    button.setAttribute('aria-label',button.title)
+    button.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" ' +
+        'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/>' +
+        '<path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>'
+    button.onclick = async () => {
+        try {
+            await navigator.clipboard.writeText(text)
+            button.title = 'Skopiowano'
+        } catch {
+            button.title = 'Nie udało się skopiować'
+        }
+        button.dataset.copied = button.title === 'Skopiowano' ? 'yes' : 'no'
+        setTimeout(()=>{
+            button.title = 'Kopiuj „'+text+'”'
+            delete button.dataset.copied
+        },1500)
+    }
+}
 function locationInfo(picker,row,checks) {
     const section = add(picker,'section')
     section.className = 'location-info'
@@ -127,7 +150,9 @@ async function show() {
         function caseHeading() {
             const heading = add(box,'div')
             heading.className = 'case-heading'
-            add(heading,'h3','Sprawa #'+row.id)
+            const title = 'Sprawa #'+row.id
+            add(heading,'h3',title)
+            copyButton(heading,title)
             const status = add(heading,'span',states[row.state])
             status.className = 'case-state'
             status.dataset.state = row.state

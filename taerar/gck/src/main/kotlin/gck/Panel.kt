@@ -13,7 +13,7 @@ import org.springframework.http.HttpStatus
 import java.time.Instant
 import java.time.format.DateTimeFormatter
 
-val bays = mapOf(1 to listOf("33","31"), 2 to listOf("35"), 3 to listOf("37"),
+val bays = mapOf(1 to listOf("33"), 2 to listOf("35"), 3 to listOf("37"),
     4 to listOf("21"), 5 to listOf("19"), 6 to listOf("19"))
 fun side(bay: Int) = when(bay) { 5 -> "od wschodu"; 6 -> "od południa"; else -> "" }
 fun local(t: Instant, pattern: String) = DateTimeFormatter.ofPattern(pattern).withZone(warsaw).format(t)

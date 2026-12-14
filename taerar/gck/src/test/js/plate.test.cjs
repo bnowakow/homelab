@@ -45,3 +45,8 @@ test('theme persists only the user preference and defaults to the system', () =>
     }
     assert.deepEqual(Object.keys(localStorage).filter(k=>k.startsWith('gck.')),['gck.theme'])
 })
+
+test('plate read together with the EU strip letters is still accepted', () => {
+    assert.ok(plateScore({text:'ALGTC50180',confidence:0.3},'GTC50180') > 0)
+    assert.equal(plateScore({text:'ALGTC5018099',confidence:0.3},'GD12345'),-1)
+})

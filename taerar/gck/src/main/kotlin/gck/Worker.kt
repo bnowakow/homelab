@@ -31,12 +31,17 @@ fun nearbyParking(incoming: Asset, existing: Asset, started: Instant, a: Car, b:
     val time = incoming.taken
     val point = incoming.gps?.takeIf { it.valid() } ?: return false
     val other = existing.gps?.takeIf { it.valid() } ?: return false
-    return (a.plate.isBlank() || b.plate.isBlank()) &&
+    val sameDay = existing.taken.atZone(warsaw).toLocalDate() == time.atZone(warsaw).toLocalDate()
+    val sameSpot = point.metres(other) <= 25
+    val shortBurst = (a.plate.isBlank() || b.plate.isBlank()) &&
         (a.brand.isBlank() || b.brand.isBlank() || a.brand.equals(b.brand, true)) &&
         Duration.between(existing.taken, time).abs() <= Duration.ofSeconds(30) &&
-        Duration.between(started, time).abs() <= Duration.ofSeconds(90) &&
-        existing.taken.atZone(warsaw).toLocalDate() == time.atZone(warsaw).toLocalDate() &&
-        point.metres(other) <= 25
+        Duration.between(started, time).abs() <= Duration.ofSeconds(90)
+    // A car that stays in the same spot: the same known brand, no conflicting plate, photos up to an hour apart.
+    val stayed = a.brand.isNotBlank() && a.brand.equals(b.brand, true) &&
+        (a.plate.isBlank() || b.plate.isBlank() || a.plate == b.plate) &&
+        Duration.between(existing.taken, time).abs() <= Duration.ofMinutes(60)
+    return sameDay && sameSpot && (shortBurst || stayed)
 }
 
 fun command(vararg args: String): String {
@@ -231,9 +236,9 @@ class Worker(private val db: NamedParameterJdbcTemplate, manager: PlatformTransa
         val candidates = db.query("""select i.id,i.brand,i.plate,i.taken as started,
             p.taken,p.latitude,p.longitude from incident i
             join photo p on p.incident_id=i.id
-            where i.state='REVIEW' and i.taken between :taken - interval '10 minutes' and :taken + interval '10 minutes'
+            where i.state='REVIEW' and i.taken between :taken - interval '60 minutes' and :taken + interval '60 minutes'
             and not exists (select 1 from photo later where later.incident_id=i.id
-                and later.taken > :taken + interval '10 minutes')
+                and later.taken > :taken + interval '60 minutes')
             order by i.taken desc,i.id for update of i""",args) { rs,_ ->
             val started = rs.getTimestamp("started").toInstant()
             val taken = rs.getTimestamp("taken").toInstant()

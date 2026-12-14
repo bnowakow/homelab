@@ -9,6 +9,8 @@ function plateBox(r) {
 function plateScore(region,expected) {
     const text = region.text
     // Put exact readings first, but retain single-character mistakes for verification.
+    // OCR often reads the blue EU strip as extra letters ("PL", "AL") in front of the plate: keep that region.
+    if (expected.length >= 5 && text.length > expected.length && text.includes(expected)) return 1 + region.confidence
     if (expected && text !== expected) {
         const [short,long] = text.length <= expected.length ? [text,expected] : [expected,text]
         if (long.length - short.length > 1) return -1
