@@ -1,4 +1,4 @@
-const statusGroups = {review:'REVIEW', ready:'READY', chrome:'chrome', error:'ERROR', photos:'PHOTOS'}
+const statusGroups = {review:'REVIEW', ready:'READY', chrome:'chrome', error:'ERROR', photos:'PHOTOS', done:'DONE'}
 
 function matchesStatus(filter, state) {
     return !filter || (filter === 'chrome' ? ['OPENING','DRAFT'].includes(state) : filter === state)

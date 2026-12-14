@@ -54,6 +54,12 @@
                     <span class="metric-track" aria-hidden="true"><span></span></span>
                 </span>
             </button>
+            <button type="button" aria-pressed="false" data-group="done">
+                <span class="metric-label">Zakończone · GCK i Zdjęcia</span>
+                <span class="metric-value"><span id="count-done">—</span>
+                    <span class="metric-track" aria-hidden="true"><span></span></span>
+                </span>
+            </button>
         </div>
     </section>
     <section class="cycle-controls" aria-labelledby="schedule-title">
@@ -84,6 +90,7 @@
                 <option value="DRAFT">Szkic w Chrome</option>
                 <option value="ERROR">Błędy przygotowania</option>
                 <option value="PHOTOS">Wysłane do GCK · zdjęcia czekają</option>
+                <option value="DONE">Zakończone · GCK i Zdjęcia</option>
             </select>
         </label>
         <label class="status-filter">Filtruj po marce

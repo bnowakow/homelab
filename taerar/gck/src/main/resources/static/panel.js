@@ -113,7 +113,7 @@ function bayPicker(grid, select, bays, row, checks) {
     highlight(selectedNumber())
 }
 
-const states = {PHOTOS:'Wysłano do GCK · zdjęcia czekają w Apple Photos', REVIEW:'Do weryfikacji', READY:'Gotowe do przygotowania w GCK', OPENING:'Otwieram Chrome',
+const states = {DONE:'Zakończone · GCK i Apple Photos', PHOTOS:'Wysłano do GCK · zdjęcia czekają w Apple Photos', REVIEW:'Do weryfikacji', READY:'Gotowe do przygotowania w GCK', OPENING:'Otwieram Chrome',
     DRAFT:'Szkic w Chrome · sprawdź wynik', ERROR:'Nie udało się przygotować szkicu'}
 async function show() {
     const {rows,bays,defaults} = await (await fetch('/queue')).json()
