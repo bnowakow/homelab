@@ -482,8 +482,6 @@ def main():
                     print(f"GCK: sprawdzenie historii nie powiodło się ({type(error).__name__}): {str(error)[:200]}", file=sys.stderr)
                 finally:
                     history.close()
-            if not page.is_closed():
-                page.wait_for_event("close", timeout=0)
     except Exception as error:
         if isinstance(error, (HistoryError, FormFieldError, AttachmentError)):
             stage = str(error)
