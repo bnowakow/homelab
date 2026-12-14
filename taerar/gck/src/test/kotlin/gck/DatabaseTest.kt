@@ -130,4 +130,36 @@ class DatabaseTest {
                 "select max(n) from (select count(*) n from photo group by incident_id) x",Int::class.java))
         }
     }
+
+    @Test fun splitCaseStaysSeparate() {
+        PostgreSQLContainer("postgres:18").use { pg ->
+            pg.start()
+            val ds = DriverManagerDataSource(pg.jdbcUrl,pg.username,pg.password)
+            Flyway.configure().dataSource(ds).load().migrate()
+            val db = NamedParameterJdbcTemplate(ds)
+            val worker = Worker(db, DataSourceTransactionManager(ds), JsonMapper.builder().build(), Agents(), Notices(db))
+            val panel = Panel(db)
+            val t = Instant.parse("2026-12-07T07:56:51Z")
+            listOf(Asset("a",t),Asset("b",t.plusSeconds(6)),Asset("c",t.plusSeconds(15))).forEach { worker.save(it,Car(),byteArrayOf(1)) }
+            worker.backfillGps(listOf(Asset("a",t,Gps(54.41491,18.56475)),Asset("b",t,Gps(54.41498,18.56467)),
+                Asset("c",t,Gps(54.41498,18.56462))))
+            worker.mergeReview()
+            val id = db.jdbcTemplate.queryForObject("select id from incident",Long::class.java)!!
+            fun revision(case: Long) = db.jdbcTemplate.queryForObject("select revision from incident where id=$case",Long::class.java)!!
+            assertFails { panel.decide(id,Decision(revision(id),"SPLIT",photos=listOf("a","b","c"))) }
+            assertFails { panel.decide(id,Decision(revision(id),"SPLIT",photos=listOf("zzz"))) }
+            assertEquals(1,db.jdbcTemplate.queryForObject("select count(*) from incident",Int::class.java))
+            panel.decide(id,Decision(revision(id),"SPLIT",photos=listOf("c")))
+            assertEquals(2,db.jdbcTemplate.queryForObject("select count(*) from incident",Int::class.java))
+            val created = db.jdbcTemplate.queryForObject("select incident_id from photo where asset='c'",Long::class.java)!!
+            assertNotEquals(id,created)
+            assertEquals(2,db.jdbcTemplate.queryForObject("select count(*) from photo where incident_id=$id",Int::class.java))
+            assertEquals("REVIEW",db.jdbcTemplate.queryForObject("select state from incident where id=$created",String::class.java))
+            assertEquals(1,db.jdbcTemplate.queryForObject(
+                "select count(*) from audit_log where action='incident.split' and incident_id=$id",Int::class.java))
+            worker.mergeReview()
+            assertEquals(2,db.jdbcTemplate.queryForObject("select count(*) from incident",Int::class.java))
+            assertEquals(created,db.jdbcTemplate.queryForObject("select incident_id from photo where asset='c'",Long::class.java))
+        }
+    }
 }

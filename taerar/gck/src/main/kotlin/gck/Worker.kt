@@ -115,7 +115,11 @@ class Worker(private val db: NamedParameterJdbcTemplate, manager: PlatformTransa
                 Car(rs.getString("brand"),rs.getString("plate")),mutableListOf()).also { cases += it }
             current.shots += Shot(rs.getString("asset"),rs.getTimestamp("taken").toInstant(),rs.gps())
         }
-        fun related(a: Case, b: Case) = b.shots.any { incoming ->
+        val blocked = db.queryForList("select asset_a || '|' || asset_b from merge_block",emptyMap<String,Any>(),String::class.java).toSet()
+        fun separated(a: Case, b: Case) = a.shots.any { x -> b.shots.any { y ->
+            (if (x.asset < y.asset) x.asset + "|" + y.asset else y.asset + "|" + x.asset) in blocked
+        } }
+        fun related(a: Case, b: Case) = !separated(a,b) && b.shots.any { incoming ->
             val first = Asset(incoming.asset,incoming.taken,incoming.gps)
             a.shots.any { other ->
                 val seconds = Duration.between(minOf(a.started,incoming.taken),maxOf(a.started,incoming.taken)).seconds

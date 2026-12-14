@@ -122,6 +122,26 @@ class Panel(private val db: NamedParameterJdbcTemplate) {
                 done("move")
                 return
             }
+            d.action=="SPLIT" && state=="REVIEW" && d.photos.isNotEmpty() && d.photos.distinct()==d.photos -> {
+                // d.photos go to a new case. At least one photo stays, and none may come from another case.
+                args["assets"] = d.photos
+                val all = db.queryForList("select asset from photo where incident_id=:id",args,String::class.java)
+                if (!all.containsAll(d.photos) || d.photos.size >= all.size) conflict()
+                val created = db.queryForObject("insert into incident(taken,brand,plate) select taken,'','' from incident where id=:id returning id",args,Long::class.java)!!
+                args["target"] = created
+                db.update("update photo set incident_id=:target,selected=true where incident_id=:id and asset in (:assets)",args)
+                db.update("""update incident i set taken=(select min(taken) from photo where incident_id=i.id),
+                    revision=revision+1 where id in (:id,:target)""",args)
+                for (stays in all - d.photos.toSet()) for (moved in d.photos) {
+                    db.update("""insert into merge_block(asset_a,asset_b) values(least(:a,:b),greatest(:a,:b))
+                        on conflict do nothing""",mapOf("a" to stays,"b" to moved))
+                }
+                details["new"] = created
+                details["photos"] = d.photos.size
+                details["stayed"] = all.size - d.photos.size
+                done("split")
+                return
+            }
             d.action=="READY" && state=="REVIEW" && valid(d) -> {
                 args.putAll(mapOf("brand" to d.brand.trim(),"plate" to normalize(d.plate),"bay" to d.bay,
                     "building" to d.building,"hours" to d.hours,"assets" to d.photos))
