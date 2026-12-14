@@ -81,6 +81,13 @@ class Clock(private val operator: JobOperator, private val hourly: Job, private 
         }
     }
 
+    @Scheduled(fixedDelay = 60000, initialDelay = 30000)
+    fun prepareWhenDue() {
+        runCatching { portal.prepareIfDue() }.onFailure {
+            LoggerFactory.getLogger(Clock::class.java).error("Automatyczne przygotowanie: {}", it.javaClass.simpleName)
+        }
+    }
+
     @Scheduled(fixedRate = 3600000, initialDelay = 5000)
     fun run() {
         nextCycle = (nextCycle ?: Instant.now()).plusSeconds(3600)
@@ -92,7 +99,8 @@ class Clock(private val operator: JobOperator, private val hourly: Job, private 
 class CyclePanel(private val clock: Clock, private val portal: Portal) {
     @GetMapping("/cycle")
     fun status() = mapOf("cycle" to clock.nextCycle?.toEpochMilli(),
-        "archive" to portal.nextArchive?.toEpochMilli(), "pending" to clock.manualPending())
+        "archive" to portal.nextArchive?.toEpochMilli(),
+        "report" to portal.nextReportAllowed()?.toEpochMilli(), "pending" to clock.manualPending(), "waiting" to portal.waitingReason())
 
     @PostMapping("/cycle/prepare")
     fun prepare() {

@@ -94,6 +94,12 @@ class Portal(private val db: NamedParameterJdbcTemplate, private val json: Objec
         if (process != null && process.isAlive) process.onExit().thenRun { directory.deleteRecursively() }
     }
 
+    /** When the minimum interval since the last confirmed report ends; null when no limit applies now. */
+    fun nextReportAllowed(): java.time.Instant? = db.queryForObject(
+        "select max(sent_at) + make_interval(mins => :minutes) from incident",
+        mapOf("minutes" to minimumMinutes(config)), java.sql.Timestamp::class.java)
+        ?.toInstant()?.takeIf { it.isAfter(java.time.Instant.now()) }
+
     fun claim(minutes: Int): Map<String,Any>? {
         require(minutes > 0)
         return db.query("""update incident set state='OPENING', failure_stage=null,revision=revision+1 where id=(
@@ -106,6 +112,25 @@ class Portal(private val db: NamedParameterJdbcTemplate, private val json: Objec
         }.singleOrNull()
     }
 
+    /** Why nothing would be prepared right now, or null when the next READY case may start. */
+    fun waitingReason(): String? {
+        if (browser?.isAlive == true || confirmation != null) return "Chrome ma otwarty szkic. Czekam na jego zakończenie."
+        db.queryForList("select id from incident where state='DRAFT' order by id limit 1",emptyMap<String,Any>(),Long::class.java)
+            .firstOrNull()?.let { return "Szkic sprawy #$it jest nadal otwarty. Zakończ go w panelu lub w GCK." }
+        val ready = db.queryForObject("select count(*) from incident where state='READY'",emptyMap<String,Any>(),Long::class.java) ?: 0L
+        if (ready == 0L) return "Brak spraw gotowych do przygotowania."
+        val left = db.queryForObject("""select coalesce(ceil(extract(epoch from (max(sent_at) + make_interval(mins => :minutes) - clock_timestamp())) / 60), 0)
+            from incident where sent_at is not null""",mapOf("minutes" to minimumMinutes(config)),Long::class.java) ?: 0L
+        return if (left > 0) "Ostatnie zgłoszenie było niedawno. Następne za około $left min." else null
+    }
+
+    /** Called every minute: starts the next READY case as soon as the minimum interval has passed. */
+    @Synchronized
+    fun prepareIfDue() {
+        if (waitingReason() == null) prepare()
+    }
+
+    @Synchronized
     fun prepare() {
         if (browser?.isAlive == true || confirmation != null) return
         db.update("update incident set state='ERROR',revision=revision+1 where state='OPENING'",emptyMap<String,Any>())

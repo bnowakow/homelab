@@ -54,8 +54,13 @@ class DatabaseTest {
             assertEquals(1L,pending["position"])
             assertNotNull(pending["blockedUntil"])
             assertNull(portal.claim(65))
+            assertTrue(portal.waitingReason()!!.contains("min"))
+            db.jdbcTemplate.update("update incident set state='DRAFT' where id=:id".replace(":id",nextId.toString()))
+            assertTrue(portal.waitingReason()!!.contains("#$nextId"))
+            db.jdbcTemplate.update("update incident set state='READY' where id=$nextId")
             assertEquals(1,db.jdbcTemplate.queryForObject("select count(*) from incident where state='READY'",Int::class.java))
             db.jdbcTemplate.update("update incident set sent_at=current_timestamp - interval '65 minutes' where state='SENT'")
+            assertNull(portal.waitingReason())
             assertNull(portal.claim(90))
             assertEquals(nextId,portal.claim(65)?.get("id"))
 

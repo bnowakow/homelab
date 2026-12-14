@@ -15,6 +15,9 @@ function updateCountdowns() {
         document.getElementById(element).textContent = !schedule ? 'brak danych' :
             !deadline || deadline <= Date.now() ? 'w toku lub oczekuje na wykonanie' : remaining(deadline)
     }
+    // The limit only counts down while it applies; afterwards a prepared case may go out at once.
+    document.getElementById('next-report').textContent = !schedule ? 'brak danych' :
+        schedule.report && schedule.report > Date.now() ? remaining(schedule.report) : 'możliwe teraz'
 }
 
 async function loadSchedule() {
@@ -34,6 +37,11 @@ prepareNow.onclick = async () => {
     posting = true
     prepareNow.disabled = true
     try {
+        const status = await (await fetch('/cycle')).json()
+        if (status.waiting) {
+            feedback.textContent = status.waiting
+            return
+        }
         const response = await fetch('/cycle/prepare', {method:'POST'})
         if (!response.ok) throw Error()
         feedback.textContent = 'Zlecono przygotowanie szkicu. Aktualny wynik zobaczysz w kolejce.'

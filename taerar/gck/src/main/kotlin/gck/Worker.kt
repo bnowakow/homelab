@@ -82,13 +82,8 @@ class Worker(private val db: NamedParameterJdbcTemplate, manager: PlatformTransa
                 }
                 val preview = File(dir,"preview.jpg")
                 command("sips","-Z","1600",jpeg.path,"--out",preview.path)
-                // Badge text read by Apple Vision is explicit evidence; agents look at the whole photo.
-                val ocr = runCatching {
-                    val reading = json.readValue(command("build/ocr",jpeg.path),TextReading::class.java)
-                    Car(fromLabels(reading.labels), reading.plate)
-                }.getOrDefault(Car())
-                val car = if (ocr.brand.isEmpty() || ocr.plate.isEmpty()) recognize(preview) else Car()
-                save(asset, Car(ocr.brand.ifBlank { car.brand },ocr.plate.ifBlank { car.plate }), jpeg.readBytes())
+                val found = identify(jpeg,preview)
+                save(asset, found, jpeg.readBytes())
             } catch (_: Exception) {
                 failed = true
                 log.error("Nie udało się zaimportować zdjęcia. Kolejna próba za godzinę.")
@@ -162,6 +157,41 @@ class Worker(private val db: NamedParameterJdbcTemplate, manager: PlatformTransa
         val response = http.send(req, HttpResponse.BodyHandlers.ofString())
         check(response.statusCode() in 200..299) { "HTTP ${response.statusCode()}" }
         return response.body()
+    }
+
+    /** Badge text read by Apple Vision is explicit evidence; the agents look at the whole photo only when it is not enough. */
+    private fun identify(jpeg: File, preview: File): Car {
+        val ocr = runCatching {
+            val reading = json.readValue(command("build/ocr",jpeg.path),TextReading::class.java)
+            Car(fromLabels(reading.labels), reading.plate)
+        }.getOrDefault(Car())
+        val agent = if (ocr.brand.isEmpty() || ocr.plate.isEmpty()) recognize(preview) else Car()
+        return Car(ocr.brand.ifBlank { agent.brand },ocr.plate.ifBlank { agent.plate })
+    }
+
+    /** Detects the brand and plate again for a REVIEW case, for example one imported before detection worked. */
+    fun recognizeIncident(id: Long): Map<String,Any> {
+        val photos = db.query("select jpeg from photo where incident_id=:id order by selected desc,taken,asset limit 3",
+            mapOf("id" to id)) { rs,_ -> rs.getBytes(1) }
+        check(photos.isNotEmpty()) { "Brak zdjęć" }
+        var car = Car()
+        for (bytes in photos) {
+            if (car.brand.isNotEmpty() && car.plate.isNotEmpty()) break
+            val dir = Files.createTempDirectory("gck-recognize").toFile()
+            try {
+                val jpeg = File(dir,"photo.jpg").also { it.writeBytes(bytes) }
+                val preview = File(dir,"preview.jpg")
+                command("sips","-Z","1600",jpeg.path,"--out",preview.path)
+                val found = identify(jpeg,preview)
+                car = Car(car.brand.ifBlank { found.brand },car.plate.ifBlank { found.plate })
+            } finally { dir.deleteRecursively() }
+        }
+        val revision = db.queryForObject("""update incident set brand=coalesce(nullif(brand,''),:brand),
+            plate=coalesce(nullif(plate,''),:plate),revision=revision+1 where id=:id and state='REVIEW' returning revision""",
+            mapOf("id" to id,"brand" to car.brand,"plate" to car.plate),Long::class.java)
+        checkNotNull(revision) { "Sprawa nie jest do weryfikacji" }
+        val saved = db.queryForMap("select brand,plate from incident where id=:id",mapOf("id" to id))
+        return mapOf("brand" to saved.getValue("brand").toString(),"plate" to saved.getValue("plate").toString(),"revision" to revision)
     }
 
     /** Claude first, Codex second, local Ollama last. When all fail the panel shows an error and the fields stay empty. */

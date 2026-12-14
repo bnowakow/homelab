@@ -193,6 +193,8 @@ async function show() {
             rowControls.className = 'brand-row'
             rowControls.append(brand.parentElement)
             const save = add(rowControls,'button','Zapisz markę')
+            const recognize = add(rowControls,'button','Rozpoznaj automatycznie')
+            recognize.className = 'recognize'
             const message = add(rowControls,'span')
             message.setAttribute('role','status')
             save.onclick = async () => {
@@ -217,6 +219,28 @@ async function show() {
             }
         }
         const plate = input('Rejestracja',row.plate)
+        if (review) {
+            const recognize = brand.closest('.brand-row').querySelector('.recognize')
+            const message = brand.closest('.brand-row').querySelector('[role=status]')
+            recognize.onclick = async () => {
+                recognize.disabled = true
+                message.textContent = 'Rozpoznaję… to może potrwać kilka minut.'
+                try {
+                    const res = await fetch('/queue/'+row.id+'/recognize',{method:'POST'})
+                    if (!res.ok) throw Error()
+                    const found = await res.json()
+                    row.revision = found.revision
+                    if (!brand.value.trim()) brand.value = found.brand
+                    if (!plate.value.trim()) plate.value = found.plate
+                    brand.dispatchEvent(new Event('input'))
+                    message.textContent = found.brand || found.plate
+                        ? 'Rozpoznano: '+[found.brand,found.plate].filter(Boolean).join(' · ')+'. Sprawdź przed zatwierdzeniem.'
+                        : 'Nie udało się rozpoznać. Wpisz markę ręcznie.'
+                } catch {
+                    message.textContent = 'Rozpoznawanie nie powiodło się. Sprawdź komunikat u góry strony albo wpisz markę ręcznie.'
+                } finally { recognize.disabled = false }
+            }
+        }
         if (review) platePreview(fields,plate,row,gallery)
         const bay = input('Zatoka · Opacka',null,'select')
         add(bay,'option','Wybierz…').value = ''
