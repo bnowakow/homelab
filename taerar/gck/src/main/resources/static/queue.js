@@ -34,7 +34,7 @@ function startQueue() {
             position.textContent = row.position ? 'Pozycja '+row.position : 'Sprawa #'+row.id
             const car = document.createElement('div')
             const title = document.createElement('b')
-            title.textContent = [row.brand,row.plate].filter(Boolean).join(' ') || 'Pojazd do uzupełnienia'
+            title.textContent = [row.brand,formatPlate(row.plate)].filter(Boolean).join(' ') || 'Pojazd do uzupełnienia'
             const details = document.createElement('small')
             details.textContent = (row.position ? '#'+row.id+' · ' : '')+row.taken+(row.bay ? ' · Zatoka '+row.bay : '')
             car.append(title,details)

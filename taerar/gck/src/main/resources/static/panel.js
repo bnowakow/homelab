@@ -247,7 +247,7 @@ async function show() {
                 } finally { save.disabled = false }
             }
         }
-        const plate = input('Rejestracja',row.plate)
+        const plate = input('Rejestracja',formatPlate(row.plate))
         if (review) {
             const recognize = brand.closest('.brand-row').querySelector('.recognize')
             const message = brand.closest('.brand-row').querySelector('[role=status]')
@@ -266,10 +266,10 @@ async function show() {
                         box.dataset.brand = brandKind(row)
                         applyStatusFilter()
                     }
-                    if (!plate.value.trim()) plate.value = found.plate
+                    if (!plate.value.trim()) plate.value = formatPlate(found.plate)
                     brand.dispatchEvent(new Event('input'))
                     message.textContent = found.brand || found.plate
-                        ? 'Rozpoznano: '+[found.brand,found.plate].filter(Boolean).join(' · ')+'. Sprawdź przed zatwierdzeniem.'
+                        ? 'Rozpoznano: '+[found.brand,formatPlate(found.plate)].filter(Boolean).join(' · ')+'. Sprawdź przed zatwierdzeniem.'
                         : 'Nie udało się rozpoznać. Wpisz markę ręcznie.'
                 } catch {
                     message.textContent = 'Rozpoznawanie nie powiodło się. Sprawdź komunikat u góry strony albo wpisz markę ręcznie.'
@@ -310,7 +310,7 @@ async function show() {
             target.setAttribute('aria-label','Przenieś do sprawy')
             add(target,'option','Nowa sprawa').value = 0
             rows.filter(r=>r.id!==row.id && r.state==='REVIEW').forEach(r=>{
-                add(target,'option','#'+r.id+' '+r.brand+' '+r.plate+' '+r.photos[0].date).value = r.id
+                add(target,'option','#'+r.id+' '+r.brand+' '+formatPlate(r.plate)+' '+r.photos[0].date).value = r.id
             })
         }
         function button(text,action,question) {
@@ -343,7 +343,7 @@ async function show() {
                     box.dataset.brand = brandKind(row)
                     caseHeading().setAttribute('role','status')
                     renderOverview(rows)
-                    add(box,'p',body.brand+' · '+body.plate+' · Zatoka '+body.bay+' · Opacka '+body.building)
+                    add(box,'p',body.brand+' · '+formatPlate(body.plate)+' · Zatoka '+body.bay+' · Opacka '+body.building)
                     add(box,'p','Sprawa jest w kolejce. Po wgraniu zdjęć aplikacja kliknie „Zgłoś” i sprawdzi wynik w GCK.')
                     add(box,'a','Sprawdź pozycję w kolejce').href = '/kolejka.html#sprawa-'+row.id
                     footer.replaceChildren()

@@ -1,3 +1,10 @@
+// Plates are stored without spaces (that is how they are compared); people see them as on the plate:
+// the 2-3 letter county prefix, a space, the rest ("GTC 50180"). Anything else stays as it is.
+function formatPlate(value) {
+    const m = /^([A-Z]{2,3})([0-9][A-Z0-9]{2,5})$/.exec((value || '').toUpperCase().replace(/[^A-Z0-9]/g,''))
+    return m ? m[1] + ' ' + m[2] : (value || '')
+}
+
 // Normalized, top-left image coordinates. Preserve the photographed characters.
 function plateBox(r) {
     const x = Math.max(0, r.x - r.width * .12)

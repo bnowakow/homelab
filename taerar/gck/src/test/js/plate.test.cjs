@@ -5,7 +5,7 @@ const vm = require('node:vm')
 const script = name => fs.readFileSync(__dirname+'/../../main/resources/static/'+name+'.js','utf8')
 const context = {}
 vm.runInNewContext(script('plate'), context)
-const {plateScore, plateBox, drawCrop} = context
+const {plateScore, plateBox, drawCrop, formatPlate} = context
 
 test('exact match before errors, retain a changed, missing or extra character', () => {
     const score = text => plateScore({text,confidence:0.9},'GD12345')
@@ -49,4 +49,12 @@ test('theme persists only the user preference and defaults to the system', () =>
 test('plate read together with the EU strip letters is still accepted', () => {
     assert.ok(plateScore({text:'ALGTC50180',confidence:0.3},'GTC50180') > 0)
     assert.equal(plateScore({text:'ALGTC5018099',confidence:0.3},'GD12345'),-1)
+})
+
+test('plate is shown with a space after the county prefix', () => {
+    assert.equal(formatPlate('GTC50180'),'GTC 50180')
+    assert.equal(formatPlate('gd1e273'),'GD 1E273')
+    assert.equal(formatPlate('GTC 50180'),'GTC 50180')
+    assert.equal(formatPlate(''),'')
+    assert.equal(formatPlate('PARKING'),'PARKING')
 })
