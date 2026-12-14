@@ -94,7 +94,53 @@ class Worker(private val db: NamedParameterJdbcTemplate, manager: PlatformTransa
                 log.error("Nie udało się zaimportować zdjęcia. Kolejna próba za godzinę.")
             } finally { dir.deleteRecursively() }
         }
+        // GPS can arrive after the first import, so related cases are joined again on every scan.
+        mergeReview()
         check(!failed)
+    }
+
+    /**
+     * Joins REVIEW cases that are the same parking: nearby photos from within 30 seconds and 25 m, or the
+     * same plate within 10 minutes. The older case survives; the photos and known brand and plate move to it.
+     */
+    fun mergeReview() = tx.executeWithoutResult {
+        class Shot(val asset: String, val taken: Instant, val gps: Gps?)
+        class Case(val id: Long, var started: Instant, var car: Car, val shots: MutableList<Shot>)
+        val cases = mutableListOf<Case>()
+        db.query("""select i.id,i.taken as started,i.brand,i.plate,p.asset,p.taken,p.latitude,p.longitude
+            from incident i join photo p on p.incident_id=i.id where i.state='REVIEW'
+            order by i.taken,i.id,p.taken,p.asset for update of i""",emptyMap<String,Any>()) { rs,_ ->
+            val id = rs.getLong("id")
+            val current = cases.lastOrNull()?.takeIf { it.id == id } ?: Case(id,rs.getTimestamp("started").toInstant(),
+                Car(rs.getString("brand"),rs.getString("plate")),mutableListOf()).also { cases += it }
+            current.shots += Shot(rs.getString("asset"),rs.getTimestamp("taken").toInstant(),rs.gps())
+        }
+        fun related(a: Case, b: Case) = b.shots.any { incoming ->
+            val first = Asset(incoming.asset,incoming.taken,incoming.gps)
+            a.shots.any { other ->
+                val seconds = Duration.between(minOf(a.started,incoming.taken),maxOf(a.started,incoming.taken)).seconds
+                compatible(b.car,a.car,seconds) ||
+                    nearbyParking(first,Asset(other.asset,other.taken,other.gps),a.started,b.car,a.car)
+            }
+        }
+        var merged = true
+        while (merged) {
+            merged = false
+            loop@ for (i in cases.indices) for (j in i + 1 until cases.size) {
+                if (!related(cases[i],cases[j])) continue
+                val keep = cases[i]
+                val drop = cases.removeAt(j)
+                db.update("update photo set incident_id=:keep where incident_id=:drop",mapOf("keep" to keep.id,"drop" to drop.id))
+                db.update("delete from incident where id=:drop",mapOf("drop" to drop.id))
+                keep.shots += drop.shots
+                keep.car = Car(keep.car.brand.ifBlank { drop.car.brand },keep.car.plate.ifBlank { drop.car.plate })
+                db.update("""update incident set revision=revision+1,brand=:brand,plate=:plate where id=:id""",
+                    mapOf("id" to keep.id,"brand" to keep.car.brand,"plate" to keep.car.plate))
+                log.info("Połączono sprawę #{} z #{}",drop.id,keep.id)
+                merged = true
+                break@loop
+            }
+        }
     }
 
     fun backfillGps(assets: List<Asset>) {

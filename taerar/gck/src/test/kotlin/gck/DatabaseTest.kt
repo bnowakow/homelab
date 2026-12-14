@@ -86,4 +86,27 @@ class DatabaseTest {
             assertNotEquals(incidentOf("front"),incidentOf("later"))
         }
     }
+
+    @Test fun gpsArrivingLaterJoinsTheSameParking() {
+        PostgreSQLContainer("postgres:18").use { pg ->
+            pg.start()
+            val ds = DriverManagerDataSource(pg.jdbcUrl,pg.username,pg.password)
+            Flyway.configure().dataSource(ds).load().migrate()
+            val db = NamedParameterJdbcTemplate(ds)
+            val worker = Worker(db, DataSourceTransactionManager(ds), JsonMapper.builder().build(), Agents(), Notices(db))
+            val t = Instant.parse("2026-12-07T07:56:51Z")
+            val shots = listOf(Asset("a",t),Asset("b",t.plusSeconds(6)),Asset("c",t.plusSeconds(15)),
+                Asset("far",t.plusSeconds(20)))
+            shots.forEach { worker.save(it,Car(),byteArrayOf(1)) }
+            assertEquals(4,db.jdbcTemplate.queryForObject("select count(*) from incident",Int::class.java))
+            worker.mergeReview()
+            assertEquals(4,db.jdbcTemplate.queryForObject("select count(*) from incident",Int::class.java))
+            worker.backfillGps(listOf(Asset("a",t,Gps(54.41491,18.56475)),Asset("b",t,Gps(54.41498,18.56467)),
+                Asset("c",t,Gps(54.41498,18.56462)),Asset("far",t,Gps(54.42,18.57))))
+            worker.mergeReview()
+            assertEquals(2,db.jdbcTemplate.queryForObject("select count(*) from incident",Int::class.java))
+            assertEquals(3,db.jdbcTemplate.queryForObject(
+                "select max(n) from (select count(*) n from photo group by incident_id) x",Int::class.java))
+        }
+    }
 }
