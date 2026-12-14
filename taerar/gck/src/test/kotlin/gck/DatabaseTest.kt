@@ -64,6 +64,17 @@ class DatabaseTest {
             val nextId = db.jdbcTemplate.queryForObject("select id from incident where state='REVIEW'",Long::class.java)!!
             assertEquals(1,LocationHints(db).hint(nextId,listOf("ghi")).nearby)
             panel.decide(nextId,review.copy(revision=1, photos=listOf("ghi")))
+            panel.decide(nextId,Decision(2,"REVIEW"))
+            panel.decide(nextId,Decision(3,"SET_LOCATION",street=" Przykładowa ",building=" 12A "))
+            panel.decide(nextId,Decision(4,"RESET_LOCATION"))
+            assertEquals("33",db.jdbcTemplate.queryForObject("select building from incident where id=$nextId",String::class.java))
+            assertNull(db.jdbcTemplate.queryForObject("select street from incident where id=$nextId",String::class.java))
+            assertFails { panel.decide(nextId,Decision(4,"SET_LOCATION",street="Przykładowa",building="12A")) }
+            assertFails { panel.decide(nextId,Decision(5,"SET_LOCATION",street="Przykładowa",building=" ")) }
+            panel.decide(nextId,Decision(5,"SET_LOCATION",street=" Przykładowa ",building=" 12A "))
+            panel.decide(nextId,review.copy(revision=6,bay=0,building="",photos=listOf("ghi")))
+            assertEquals(0,db.jdbcTemplate.queryForObject(
+                "select count(*) from audit_log where details::text like '%Przykładowa%' or details::text like '%12A%'",Int::class.java))
             val portal = Portal(db,JsonMapper.builder().build(),Agents(),notices)
             val pending = panel.status().single()
             assertEquals(nextId,pending["id"])
@@ -78,7 +89,11 @@ class DatabaseTest {
             db.jdbcTemplate.update("update incident set sent_at=current_timestamp - interval '65 minutes' where state='SENT'")
             assertNull(portal.waitingReason())
             assertNull(portal.claim(90))
-            assertEquals(nextId,portal.claim(65)?.get("id"))
+            val claimed = assertNotNull(portal.claim(65))
+            assertEquals(nextId,claimed["id"])
+            assertEquals("Przykładowa",claimed["street"])
+            assertEquals("12A",claimed["building"])
+            assertEquals("",claimed["side"])
 
             val session = t.plusSeconds(3600)
             val gps = Gps(54.4,18.55)

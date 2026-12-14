@@ -34,9 +34,11 @@ class LocalOnly : OncePerRequestFilter() {
 
 data class Decision(val revision: Long, val action: String, val brand: String="", val plate: String="",
                     val bay: Int=0, val building: String="", val hours: String="", val photos: List<String> = emptyList(),
-                    val confirmed: Boolean=false, val target: Long=0, val reason: String="")
+                    val confirmed: Boolean=false, val target: Long=0, val reason: String="",
+                    val street: String="")
 
-fun valid(d: Decision) = d.confirmed && d.building in bays[d.bay].orEmpty() &&
+fun valid(d: Decision, customLocation: Boolean = false) = d.confirmed &&
+    (customLocation || d.building in bays[d.bay].orEmpty()) &&
     d.brand.trim().length in 1..60 && normalize(d.plate).length in 1..16 &&
     d.hours.isNotBlank() && d.hours.length <= 60 && d.photos.distinct().size in 1..5 && d.photos.distinct()==d.photos
 
@@ -50,7 +52,7 @@ class Panel @org.springframework.beans.factory.annotation.Autowired constructor(
         with throttle as (
             select max(sent_at) + make_interval(mins => :minutes) as until_at from incident
         )
-        select id, state, photos_archived_at is not null as archived, brand, brand_source, plate, bay, taken, failure_stage, hidden_reason,
+        select id, state, photos_archived_at is not null as archived, brand, brand_source, plate, bay, street, custom_building, taken, failure_stage, hidden_reason,
             case when state='READY' then row_number() over (partition by state order by taken,id) end as position,
             case when state='READY' and until_at > current_timestamp then until_at end as blocked_until
         from incident cross join throttle where state not in ('SENT','SKIP') or (state='SENT' and gck_report is not null)
@@ -60,6 +62,7 @@ class Panel @org.springframework.beans.factory.annotation.Autowired constructor(
         mapOf("id" to rs.getLong("id"), "state" to rs.getString("state").let { if (it == "SENT") (if (rs.getBoolean("archived")) "DONE" else "PHOTOS") else it },
             "brand" to rs.getString("brand"), "brandSource" to rs.getString("brand_source"),
             "plate" to rs.getString("plate"), "bay" to rs.getObject("bay"),
+            "street" to rs.getString("street"), "customBuilding" to rs.getString("custom_building"),
             "taken" to local(rs.getTimestamp("taken").toInstant(),"dd.MM.yyyy HH:mm"),
             "failureStage" to rs.getString("failure_stage"), "hiddenReason" to rs.getString("hidden_reason"), "position" to rs.getObject("position"),
             "blockedUntil" to rs.getTimestamp("blocked_until")?.let { local(it.toInstant(),"dd.MM.yyyy HH:mm:ss") })
@@ -77,7 +80,8 @@ class Panel @org.springframework.beans.factory.annotation.Autowired constructor(
             }
             mapOf("id" to id,"state" to rs.getString("state").let { if (it == "SENT") (if (rs.getTimestamp("photos_archived_at") != null) "DONE" else "PHOTOS") else it },"revision" to rs.getLong("revision"),
                 "failureStage" to (rs.getString("failure_stage") ?: ""), "hiddenReason" to rs.getString("hidden_reason"), "brand" to rs.getString("brand"),"brandSource" to rs.getString("brand_source"),"plate" to rs.getString("plate"),"bay" to rs.getInt("bay"),
-                "building" to rs.getString("building"),"hours" to rs.getString("hours"),"photos" to photos)
+                "building" to rs.getString("building"),"street" to rs.getString("street"),
+                "customBuilding" to rs.getString("custom_building"),"hours" to rs.getString("hours"),"photos" to photos)
         }
         return mapOf("rows" to rows, "bays" to bays.flatMap { (bay, numbers) -> numbers.map {
             mapOf("bay" to bay,"building" to it,"side" to side(bay))
@@ -106,9 +110,25 @@ class Panel @org.springframework.beans.factory.annotation.Autowired constructor(
         val state = db.queryForList("select state from incident where id=:id and revision=:revision for update",args,String::class.java)
             .singleOrNull() ?: conflict()
         val hidden = db.queryForObject("select hidden_reason is not null from incident where id=:id",args,Boolean::class.java) == true
+        val customLocation = db.queryForObject("select street is not null from incident where id=:id",args,Boolean::class.java) == true
         val details = mutableMapOf<String,Any?>("from" to state)
         fun done(action: String) = audit(db,"incident.$action",id,details)
         when {
+            d.action=="SET_LOCATION" && state=="REVIEW" &&
+                d.street.trim().length in 1..120 && d.building.trim().length in 1..30 -> {
+                args["street"] = d.street.trim()
+                args["building"] = d.building.trim()
+                db.update("""update incident set street=:street,custom_building=:building,revision=revision+1
+                    where id=:id""",args)
+                done("set_location")
+                return
+            }
+            d.action=="RESET_LOCATION" && state=="REVIEW" && customLocation -> {
+                db.update("""update incident set street=null,custom_building=null,revision=revision+1
+                    where id=:id""",args)
+                done("reset_location")
+                return
+            }
             d.action=="BRAND" && state=="REVIEW" && d.brand.trim().length in 1..60 -> {
                 args["brand"] = d.brand.trim()
                 db.update("""update incident set brand_source=case when lower(brand)=lower(:brand) then brand_source else 'MANUAL' end,
@@ -160,19 +180,20 @@ class Panel @org.springframework.beans.factory.annotation.Autowired constructor(
                 done("split")
                 return
             }
-            d.action=="READY" && state=="REVIEW" && valid(d) -> {
+            d.action=="READY" && state=="REVIEW" && valid(d,customLocation) -> {
                 args.putAll(mapOf("brand" to d.brand.trim(),"plate" to normalize(d.plate),"bay" to d.bay,
-                    "building" to d.building,"hours" to d.hours,"assets" to d.photos))
+                    "building" to d.building,"custom" to customLocation,"hours" to d.hours,"assets" to d.photos))
                 val dates = db.query("""select taken from photo where incident_id=:id and asset in (:assets)
                     and octet_length(jpeg)<=200000000 order by taken""",args) { rs,_ -> rs.getTimestamp(1).toInstant() }
                 if (dates.size != d.photos.size || dates.map { local(it,"yyyy-MM-dd") }.distinct().size!=1) conflict()
                 db.update("update photo set selected=(asset in (:assets)) where incident_id=:id",args)
                 args["taken"] = dates.first().atOffset(java.time.ZoneOffset.UTC)
                 db.update("""update incident set brand_source=case when lower(brand)=lower(:brand) then brand_source else 'MANUAL' end,
-                    brand=:brand,plate=:plate,bay=:bay,building=:building,
+                    brand=:brand,plate=:plate,bay=case when :custom then bay else :bay end,
+                    building=case when :custom then building else :building end,
                     hours=:hours,taken=:taken,hidden_reason=null,hidden_at=null where id=:id""",args)
-                details.putAll(mapOf("brand" to d.brand.trim(),"bay" to d.bay,"building" to d.building,
-                    "photos" to d.photos.size,"unhid" to hidden))
+                details.putAll(mapOf("brand" to d.brand.trim(),"photos" to d.photos.size,"unhid" to hidden))
+                if (!customLocation) details.putAll(mapOf("bay" to d.bay,"building" to d.building))
             }
             d.action=="HIDE" && state=="REVIEW" && !hidden && d.reason.trim().length in 1..200 -> {
                 args["reason"] = d.reason.trim()

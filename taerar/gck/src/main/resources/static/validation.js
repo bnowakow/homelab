@@ -36,14 +36,14 @@ function showFieldError(input, message, id, container = input.parentElement) {
     input.setAttribute('aria-describedby',id)
 }
 
-function validateReview({id,fields,gallery,selected,buildingChoice}) {
+function validateReview({id,fields,gallery,selected,buildingChoice,customLocation = () => false}) {
     let attempted = false
     function validate(focus = false) {
         if (!focus && !attempted) return
         attempted = true
         const {brand,plate,hours,bay} = fields
         const errors = reviewErrors({photos:selected(),brand:brand.value,plate:plate.value,
-            hours:hours.value,bay:bay.value,needsBuilding:!buildingChoice.hidden})
+            hours:hours.value,bay:customLocation() || bay.value,needsBuilding:!buildingChoice.hidden})
         for (const [name,input] of Object.entries(fields)) {
             showFieldError(input,errors[name],'error-'+id+'-'+name,name==='photos' ? gallery : input.parentElement)
         }

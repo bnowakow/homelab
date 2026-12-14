@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-repo_root=$(git rev-parse --show-toplevel)
+# Resolve the relative script path before changing the working directory.
+gck_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+repo_root=$(git -C "$gck_dir" rev-parse --show-toplevel)
 cd "$repo_root"
 
 tmp_files=()
@@ -572,7 +574,6 @@ if ! resolve_agent_command; then
 	exit 1
 fi
 
-gck_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 version_file="${gck_dir#"$repo_root"/}/build.gradle.kts"
 
 has_version_change() {

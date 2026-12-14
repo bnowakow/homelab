@@ -145,9 +145,12 @@ class Portal(private val db: NamedParameterJdbcTemplate, private val json: Objec
             select id from incident where state='READY' and not exists(select 1 from incident where state='DRAFT')
             and not exists(select 1 from incident where sent_at > current_timestamp - make_interval(mins => :minutes))
             order by taken,id limit 1 for update skip locked) returning *""",mapOf("minutes" to minutes)) { rs,_ ->
+            val street = rs.getString("street")
             mapOf("minutes" to minutes,"id" to rs.getLong("id"),"date" to local(rs.getTimestamp("taken").toInstant(),"yyyy-MM-dd"),
                 "hours" to rs.getString("hours"),"plate" to rs.getString("plate"),"brand" to rs.getString("brand"),
-                "building" to rs.getString("building"),"side" to side(rs.getInt("bay")))
+                "street" to street.orEmpty(),
+                "building" to rs.getString(if (street == null) "building" else "custom_building"),
+                "side" to if (street == null) side(rs.getInt("bay")) else "")
         }.singleOrNull()
     }
 

@@ -262,7 +262,7 @@ def fill(page, row, cfg):
     gck.check_page(page, FORM)
     label = "Ulica"
     try:
-        choose_street(page, cfg["STREET"])
+        choose_street(page, row.get("street") or cfg["STREET"])
         for label, value in [
             ("Numer budynku", row["building"]), ("Opis", cfg["DESCRIPTION"]),
             ("Adres korespondencyjny", cfg["ADDRESS"]), ("Marka pojazdu", row["brand"]),

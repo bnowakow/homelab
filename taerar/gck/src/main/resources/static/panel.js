@@ -42,6 +42,7 @@ function locationInfo(picker,row,checks) {
     let request = 0
     async function update() {
         const version = ++request
+        if (row.street) return
         const photos = row.photos.filter((p,i) => checks[i].checked)
         const fixes = photos.filter(p => p.gps)
         lines.forEach((line,i) => line.hidden = !checks[i].checked)
@@ -81,7 +82,7 @@ function locationInfo(picker,row,checks) {
         }
     }
     checks.forEach(check => check.addEventListener('change',update))
-    update()
+    picker.addEventListener('locationchange',update)
 }
 
 /** Splits one REVIEW case into two: the user decides per photo whether it stays or goes to a new case. */
@@ -270,6 +271,86 @@ function bayPicker(grid, select, bays, row, checks) {
         }
     }
     highlight(selectedNumber())
+    return picker
+}
+
+function locationControls(grid, picker, bay, row) {
+    const panel = add(grid,'div')
+    grid.insertBefore(panel,picker)
+    panel.className = 'bay-picker'
+    picker.classList.remove('bay-picker')
+    panel.append(picker)
+    const custom = add(panel,'section')
+    add(custom,'h3','Lokalizacja inna niż Opacka')
+    const address = add(custom,'p')
+    const link = add(panel,'a')
+    link.href = '#location-modal'
+    link.className = 'location-link'
+    const message = add(panel,'p')
+    message.className = 'field-error'
+    message.setAttribute('role','status')
+
+    function refresh() {
+        picker.hidden = Boolean(row.street)
+        custom.hidden = !row.street
+        address.textContent = [row.street,row.customBuilding].filter(Boolean).join(' ')
+        link.textContent = row.street ? 'cofnij lokalizację do Opackiej' : 'zmień lokalizację na inną niż Opacka'
+        bay.dispatchEvent(new Event('change'))
+        picker.dispatchEvent(new Event('locationchange'))
+    }
+    refresh()
+
+    async function save(action, street = '', building = '') {
+        const response = await fetch('/queue/'+row.id,{method:'POST',headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({action,revision:row.revision,street,building})})
+        if (!response.ok) throw Error()
+        row.revision++
+        row.street = street
+        row.customBuilding = building
+        refresh()
+    }
+
+    const error = 'Nie udało się zapisać lokalizacji. Sprawdź połączenie i odśwież kolejkę.'
+    let saving = false
+    link.onclick = async event => {
+        event.preventDefault()
+        if (saving) return
+        message.textContent = ''
+        if (row.street) {
+            saving = true
+            try { await save('RESET_LOCATION') }
+            catch { message.textContent = error }
+            finally { saving = false }
+            return
+        }
+        const modal = document.querySelector('#location-modal')
+        const form = modal.querySelector('form')
+        const status = form.querySelector('[role=status]')
+        const submit = form.querySelector('[type=submit]')
+        const cancel = form.querySelector('.location-cancel')
+        form.reset()
+        status.textContent = ''
+        cancel.onclick = () => modal.close()
+        modal.oncancel = event => { if (saving) event.preventDefault() }
+        form.onsubmit = async event => {
+            event.preventDefault()
+            const street = form.elements.street.value.trim()
+            const building = form.elements.building.value.trim()
+            if (!street || !building) {
+                status.textContent = 'Podaj ulicę i numer budynku.'
+                form.elements[street ? 'building' : 'street'].focus()
+                return
+            }
+            saving = submit.disabled = cancel.disabled = true
+            try {
+                await save('SET_LOCATION',street,building)
+                modal.close()
+                link.focus()
+            } catch { status.textContent = error }
+            finally { saving = submit.disabled = cancel.disabled = false }
+        }
+        modal.showModal()
+    }
 }
 
 const states = {DONE:'Zakończone · GCK i Apple Photos', PHOTOS:'Wysłano do GCK · zdjęcia czekają w Apple Photos', REVIEW:'Do weryfikacji', READY:'Gotowe do przygotowania w GCK', OPENING:'Otwieram Chrome',
@@ -329,7 +410,7 @@ async function show() {
             link.href = '/image?asset='+encodeURIComponent(p.asset)
             link.onclick = event => {
                 event.preventDefault()
-                openPhoto(link.href,review ? bay : null,bays)
+                openPhoto(link.href,review && !row.street ? bay : null,bays)
             }
             const img = add(link,'img')
             img.loading = 'lazy'
@@ -431,7 +512,11 @@ async function show() {
             opt.value = i
             opt.selected = row.bay === b.bay && row.building === b.building
         })
-        if (review) bayPicker(grid,bay,bays,row,checks)
+        if (review) locationControls(grid,bayPicker(grid,bay,bays,row,checks),bay,row)
+        else if (row.street) {
+            bay.parentElement.remove()
+            add(fields,'p','Lokalizacja inna niż Opacka · '+row.street+' '+row.customBuilding)
+        }
         const hours = input('Godzina / zakres',row.hours)
         const selected = () => row.photos.filter((p,i) => checks[i].checked)
         function times() {
@@ -448,7 +533,7 @@ async function show() {
         }
         const validate = review && validateReview({
             id:row.id,fields:{photos:checks[0],brand,plate,hours,bay},gallery,selected,
-            buildingChoice:grid.querySelector('.building-choice')
+            buildingChoice:grid.querySelector('.building-choice'),customLocation:() => Boolean(row.street)
         })
         const footer = add(box,'footer')
         let target
@@ -480,7 +565,7 @@ async function show() {
                         return alert('Aby rozdzielić sprawę, wybierz część zdjęć.')
                 }
                 if (action === 'READY') {
-                    Object.assign(body,bays[bay.value],{brand:brand.value,plate:plate.value,hours:hours.value,
+                    Object.assign(body,row.street ? {} : bays[bay.value],{brand:brand.value,plate:plate.value,hours:hours.value,
                         photos:selected().map(p=>p.asset),confirmed:true})
                 }
                 const res = await fetch('/queue/'+row.id,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
@@ -499,7 +584,8 @@ async function show() {
                     box.dataset.brand = brandKind(row)
                     caseHeading().setAttribute('role','status')
                     renderOverview(rows)
-                    add(box,'p',body.brand+' · '+formatPlate(body.plate)+' · Zatoka '+body.bay+' · Opacka '+body.building)
+                    const address = row.street ? row.street+' '+row.customBuilding : 'Zatoka '+body.bay+' · Opacka '+body.building
+                    add(box,'p',body.brand+' · '+formatPlate(body.plate)+' · '+address)
                     add(box,'p','Sprawa jest w kolejce. Po wgraniu zdjęć aplikacja kliknie „Zgłoś” i sprawdzi wynik w GCK.')
                     add(box,'a','Sprawdź pozycję w kolejce').href = '/kolejka.html#sprawa-'+row.id
                     footer.replaceChildren()

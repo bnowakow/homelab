@@ -37,7 +37,8 @@ function startQueue() {
             const title = document.createElement('b')
             title.textContent = [row.brand,formatPlate(row.plate)].filter(Boolean).join(' ') || 'Pojazd do uzupełnienia'
             const details = document.createElement('small')
-            details.textContent = (row.position ? '#'+row.id+' · ' : '')+row.taken+(row.bay ? ' · Zatoka '+row.bay : '')
+            const address = row.street ? row.street+' '+row.customBuilding : row.bay ? 'Zatoka '+row.bay : ''
+            details.textContent = [row.position ? '#'+row.id : '',row.taken,address].filter(Boolean).join(' · ')
             car.append(title,details)
             if (row.hiddenReason) {
                 const note = document.createElement('small')

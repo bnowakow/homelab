@@ -134,7 +134,7 @@ class Worker(private val db: NamedParameterJdbcTemplate, manager: PlatformTransa
                 val keep = cases[i]
                 val drop = cases.removeAt(j)
                 // A brand taken over from the dropped case keeps its source.
-                val dropped = db.queryForMap("select brand_source,hidden_reason,hidden_at from incident where id=:id",mapOf("id" to drop.id))
+                val dropped = db.queryForMap("select brand_source,hidden_reason,hidden_at,street,custom_building from incident where id=:id",mapOf("id" to drop.id))
                 val source = if (keep.car.brand.isBlank()) dropped["brand_source"] else null
                 db.update("update photo set incident_id=:keep where incident_id=:drop",mapOf("keep" to keep.id,"drop" to drop.id))
                 db.update("delete from incident where id=:drop",mapOf("drop" to drop.id))
@@ -142,9 +142,11 @@ class Worker(private val db: NamedParameterJdbcTemplate, manager: PlatformTransa
                 keep.car = Car(keep.car.brand.ifBlank { drop.car.brand },keep.car.plate.ifBlank { drop.car.plate })
                 db.update("""update incident set revision=revision+1,brand=:brand,plate=:plate,
                     brand_source=coalesce(:source,brand_source),
-                    hidden_reason=coalesce(hidden_reason,:reason),hidden_at=coalesce(hidden_at,:hiddenAt) where id=:id""",
+                    hidden_reason=coalesce(hidden_reason,:reason),hidden_at=coalesce(hidden_at,:hiddenAt),
+                    street=coalesce(street,:street),custom_building=coalesce(custom_building,:building) where id=:id""",
                     mapOf("id" to keep.id,"brand" to keep.car.brand,"plate" to keep.car.plate,"source" to source,
-                        "reason" to dropped["hidden_reason"],"hiddenAt" to dropped["hidden_at"]))
+                        "reason" to dropped["hidden_reason"],"hiddenAt" to dropped["hidden_at"],
+                        "street" to dropped["street"],"building" to dropped["custom_building"]))
                 log.info("Połączono sprawę #{} z #{}",drop.id,keep.id)
                 merged = true
                 break@loop
