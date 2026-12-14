@@ -84,6 +84,47 @@ function locationInfo(picker,row,checks) {
     update()
 }
 
+/** Shows a photo large, with the bay map next to it. Picking a bay (or clicking outside) closes the modal. */
+function openPhoto(href, select, bays) {
+    const modal = document.querySelector('#photo-modal')
+    const map = modal.querySelector('#photo-modal-map')
+    modal.querySelector('#photo-modal-img').src = href
+    map.replaceChildren()
+    if (select) {
+        const picker = document.querySelector('#bay-map').content.firstElementChild.cloneNode(true)
+        picker.querySelector('.building-choice').remove()
+        picker.querySelector('p').textContent = 'Wybierz zatokę, aby zamknąć podgląd.'
+        const options = bays.map((b,i) => ({...b,index:String(i)}))
+        const current = options.find(b => b.index === select.value)?.bay
+        for (const marker of picker.querySelectorAll('[data-bay]')) {
+            const number = Number(marker.dataset.bay)
+            const choices = options.filter(b => b.bay === number)
+            if (!choices.length) {
+                marker.hidden = true
+                continue
+            }
+            const address = choices.map(b=>b.building).join(' / ')
+            marker.querySelector('span').textContent = 'Nr '+address+(choices[0].side ? '\n'+choices[0].side : '')
+            marker.setAttribute('aria-label','Zatoka '+number+', Opacka '+address+' '+choices[0].side)
+            marker.setAttribute('aria-pressed',String(number === current))
+            marker.onclick = () => {
+                // With several buildings the choice is made in the case itself.
+                select.value = choices.length === 1 ? choices[0].index : ''
+                select.dispatchEvent(new CustomEvent('change',{detail:number}))
+                modal.close()
+            }
+        }
+        map.append(picker)
+    }
+    modal.classList.toggle('with-map',Boolean(select))
+    modal.showModal()
+}
+if (typeof document !== 'undefined') {
+    const modal = document.querySelector('#photo-modal')
+    modal.addEventListener('click',event => { if (event.target === modal) modal.close() })
+    modal.querySelector('#photo-modal-close').onclick = () => modal.close()
+}
+
 function bayPicker(grid, select, bays, row, checks) {
     const picker = document.querySelector('#bay-map').content.firstElementChild.cloneNode(true)
     grid.append(picker)
@@ -189,10 +230,14 @@ async function show() {
             const link = add(label,'a')
             link.target = '_blank'
             link.href = '/image?asset='+encodeURIComponent(p.asset)
+            link.onclick = event => {
+                event.preventDefault()
+                openPhoto(link.href,review ? bay : null,bays)
+            }
             const img = add(link,'img')
             img.loading = 'lazy'
             img.src = link.href
-            img.alt = 'Otwórz zdjęcie'
+            img.alt = 'Powiększ zdjęcie'
             const check = add(label,'input')
             check.type = 'checkbox'
             check.checked = p.selected
