@@ -83,13 +83,17 @@ class DatabaseTest {
             assertNull(portal.claim(65))
             assertTrue(portal.waitingReason()!!.contains("min"))
             db.jdbcTemplate.update("update incident set state='DRAFT' where id=:id".replace(":id",nextId.toString()))
-            assertTrue(portal.waitingReason()!!.contains("#$nextId"))
+            assertEquals("Brak spraw gotowych do przygotowania.",portal.waitingReason())
             db.jdbcTemplate.update("update incident set state='READY' where id=$nextId")
             assertEquals(1,db.jdbcTemplate.queryForObject("select count(*) from incident where state='READY'",Int::class.java))
             db.jdbcTemplate.update("update incident set sent_at=current_timestamp - interval '65 minutes' where state='SENT'")
             assertNull(portal.waitingReason())
             assertNull(portal.claim(90))
+            db.jdbcTemplate.update("update incident set state='DRAFT', draft_at=current_timestamp where id=1")
+            assertNull(portal.claim(65))
+            db.jdbcTemplate.update("update incident set draft_at=current_timestamp - interval '65 minutes' where id=1")
             val claimed = assertNotNull(portal.claim(65))
+            db.jdbcTemplate.update("update incident set state='SENT', draft_at=null where id=1")
             assertEquals(nextId,claimed["id"])
             assertEquals("Przykładowa",claimed["street"])
             assertEquals("12A",claimed["building"])
@@ -189,6 +193,20 @@ class DatabaseTest {
             db.jdbcTemplate.update("update incident set brand='Opel',plate='GD11111' where id=$second")
             panel.decide(second,Decision(revision(second),"SPLIT",photos=listOf("e")))
             assertEquals("",db.jdbcTemplate.queryForObject("select brand||plate from incident where id=$second",String::class.java))
+
+            val mergeStart = Instant.parse("2026-12-14T12:00:00Z")
+            worker.save(Asset("merge-a",mergeStart),Car(),byteArrayOf(1))
+            worker.save(Asset("merge-b",mergeStart.plusSeconds(5)),Car(),byteArrayOf(2))
+            val selected = db.query("""select distinct i.id,i.revision from incident i join photo p on p.incident_id=i.id
+                where p.asset in ('merge-a','merge-b')""",emptyMap<String,Any>()) { rs,_ ->
+                rs.getLong("id") to rs.getLong("revision")
+            }.toMap()
+            assertEquals(2,selected.size)
+            val target = selected.keys.min()
+            assertFails { panel.merge(selected + (target to -1L)) }
+            assertEquals(target,panel.merge(selected).getValue("id"))
+            assertEquals(2,db.jdbcTemplate.queryForObject(
+                "select count(*) from photo where asset in ('merge-a','merge-b') and incident_id=$target",Int::class.java))
         }
     }
 }

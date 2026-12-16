@@ -135,17 +135,17 @@ class Portal(private val db: NamedParameterJdbcTemplate, private val json: Objec
         if (process != null && process.isAlive) process.onExit().thenRun { directory.deleteRecursively() }
     }
 
-    /** When the minimum interval since the last confirmed report ends; null when no limit applies now. */
+    /** When the minimum interval since the last attempted or confirmed report ends; null when no limit applies now. */
     fun nextReportAllowed(): java.time.Instant? = db.queryForObject(
-        "select max(sent_at) + make_interval(mins => :minutes) from incident",
+        "select max(greatest(sent_at,draft_at)) + make_interval(mins => :minutes) from incident",
         mapOf("minutes" to minimumMinutes(config)), java.sql.Timestamp::class.java)
         ?.toInstant()?.takeIf { it.isAfter(java.time.Instant.now()) }
 
     fun claim(minutes: Int): Map<String,Any>? {
         require(minutes > 0)
         return db.query("""update incident set state='OPENING', failure_stage=null,error_notified=false,revision=revision+1 where id=(
-            select id from incident where state='READY' and not exists(select 1 from incident where state='DRAFT')
-            and not exists(select 1 from incident where sent_at > current_timestamp - make_interval(mins => :minutes))
+            select id from incident where state='READY' and not exists(select 1 from incident where state='OPENING')
+            and not exists(select 1 from incident where greatest(sent_at,draft_at) > current_timestamp - make_interval(mins => :minutes))
             order by taken,id limit 1 for update skip locked) returning *""",mapOf("minutes" to minutes)) { rs,_ ->
             val street = rs.getString("street")
             mapOf("minutes" to minutes,"id" to rs.getLong("id"),"date" to local(rs.getTimestamp("taken").toInstant(),"yyyy-MM-dd"),
@@ -159,21 +159,19 @@ class Portal(private val db: NamedParameterJdbcTemplate, private val json: Objec
     /** Why nothing would be prepared right now, or null when the next READY case may start. */
     fun waitingReason(): String? {
         if (browser?.isAlive == true || confirmation != null) return "Trwa przygotowanie zgłoszenia lub sprawdzanie historii GCK."
-        db.queryForList("select id from incident where state='DRAFT' order by id limit 1",emptyMap<String,Any>(),Long::class.java)
-            .firstOrNull()?.let { return "Sprawa #$it czeka na potwierdzenie zapisu w historii GCK." }
         val ready = db.queryForObject("select count(*) from incident where state='READY'",emptyMap<String,Any>(),Long::class.java) ?: 0L
         if (ready == 0L) return "Brak spraw gotowych do przygotowania."
-        val left = db.queryForObject("""select coalesce(ceil(extract(epoch from (max(sent_at) + make_interval(mins => :minutes) - clock_timestamp())) / 60), 0)
-            from incident where sent_at is not null""",mapOf("minutes" to minimumMinutes(config)),Long::class.java) ?: 0L
-        return if (left > 0) "Ostatnie zgłoszenie było niedawno. Następne za około $left min." else null
+        val left = db.queryForObject("""select coalesce(ceil(extract(epoch from (max(greatest(sent_at,draft_at)) + make_interval(mins => :minutes) - clock_timestamp())) / 60), 0)
+            from incident""",mapOf("minutes" to minimumMinutes(config)),Long::class.java) ?: 0L
+        return if (left > 0) "Ostatnia próba wysyłki była niedawno. Następne za około $left min." else null
     }
 
     fun readyCount(): Long = db.queryForObject("select count(*) from incident where state='READY'",emptyMap<String,Any>(),Long::class.java) ?: 0L
 
     fun readyDoneAt(): java.time.Instant? {
         val busy = browser?.isAlive == true || confirmation != null || (db.queryForObject(
-            "select count(*) from incident where state in ('DRAFT','OPENING')",emptyMap<String,Any>(),Long::class.java) ?: 0L) > 0
-        val lastSent = db.queryForObject("select max(sent_at) from incident",emptyMap<String,Any>(),java.sql.Timestamp::class.java)?.toInstant()
+            "select count(*) from incident where state='OPENING'",emptyMap<String,Any>(),Long::class.java) ?: 0L) > 0
+        val lastSent = db.queryForObject("select max(greatest(sent_at,draft_at)) from incident",emptyMap<String,Any>(),java.sql.Timestamp::class.java)?.toInstant()
         return readyDoneAt(java.time.Instant.now(),lastSent,minimumMinutes(config),readyCount().toInt(),busy)
     }
 
@@ -192,16 +190,18 @@ class Portal(private val db: NamedParameterJdbcTemplate, private val json: Objec
     @Synchronized
     fun reconcileInterruptedDraft() {
         if (browser?.isAlive == true || confirmation != null) return
-        val draft = db.query("""select id,revision,taken,coalesce(draft_at,current_timestamp - interval '12 hours') as since
-            from incident where state='DRAFT' order by id limit 1""", emptyMap<String,Any>()) { rs,_ ->
+        val drafts = db.query("""select id,revision,taken,coalesce(draft_at,current_timestamp - interval '12 hours') as since
+            from incident where state='DRAFT' order by draft_at nulls first,id""", emptyMap<String,Any>()) { rs,_ ->
             DraftCheck(rs.getLong("id"),rs.getLong("revision"),rs.getTimestamp("since").toInstant(),
                 rs.getTimestamp("taken").toInstant())
-        }.firstOrNull() ?: return
-        val (id, revision, since, observed) = draft
-        reconciliationFailures.keys.retainAll(setOf(id))
-        reconciliationPaused.retainAll(setOf(id))
+        }
+        val pendingIds = drafts.map { it.id }.toSet()
+        reconciliationFailures.keys.retainAll(pendingIds)
+        reconciliationPaused.retainAll(pendingIds)
+        val (id, revision, since, observed) = drafts.firstOrNull {
+            it.id !in reconciliationPaused || !notices.has("reconcile-${it.id}")
+        } ?: return
         val key = "reconcile-$id"
-        if (id in reconciliationPaused && notices.has(key)) return
         reconciliationPaused.remove(id)
         val args = mapOf("id" to id,"revision" to revision)
         val directory = Files.createTempDirectory("gck-reconcile").toFile()

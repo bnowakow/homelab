@@ -385,3 +385,7 @@ article:target{border-color:var(--accent)}
 #location-modal::backdrop{background:#030b14d9}
 #location-modal h3{margin-top:0}
 #location-modal label{display:block;margin-bottom:.75rem}
+
+#case-merge-controls{margin-block:1rem}
+#cases .merge-checkbox{display:none}
+#cases.merge-mode .merge-checkbox{display:inline-flex;align-items:center}

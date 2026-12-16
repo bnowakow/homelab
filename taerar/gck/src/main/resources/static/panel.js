@@ -355,6 +355,50 @@ function locationControls(grid, picker, bay, row) {
 
 const states = {DONE:'Zakończone · GCK i Apple Photos', PHOTOS:'Wysłano do GCK · zdjęcia czekają w Apple Photos', REVIEW:'Do weryfikacji', READY:'Oczekujące na wysyłkę do GCK', OPENING:'Przygotowuję szkic w tle',
     DRAFT:'W trakcie weryfikacji zapisu w GCK', ERROR:'Nie udało się przygotować szkicu'}
+let mergeMode = false
+const startMerge = document.querySelector('#start-merge')
+const submitMerge = document.querySelector('#submit-merge')
+const mergeStatus = document.querySelector('#merge-status')
+
+startMerge.onclick = () => {
+    mergeMode = !mergeMode
+    startMerge.setAttribute('aria-pressed',String(mergeMode))
+    startMerge.textContent = mergeMode ? 'Anuluj łączenie' : 'Połącz sprawy'
+    cases.classList.toggle('merge-mode',mergeMode)
+    submitMerge.hidden = !mergeMode
+    mergeStatus.hidden = !mergeMode
+    mergeStatus.textContent = 'Zaznacz co najmniej dwie widoczne sprawy do weryfikacji.'
+    if (!mergeMode) cases.querySelectorAll('.merge-checkbox input').forEach(input=>{ input.checked = false })
+}
+
+submitMerge.onclick = async () => {
+    const inputs = [...cases.querySelectorAll('article:not([hidden]) .merge-checkbox input:checked:not(:disabled)')]
+    if (inputs.length < 2) {
+        mergeStatus.textContent = 'Zaznacz co najmniej dwie widoczne sprawy do weryfikacji.'
+        return
+    }
+    const ids = inputs.map(input=>Number(input.value)).sort((a,b)=>a-b)
+    if (!confirm('Połączyć sprawy '+ids.map(id=>'#'+id).join(', ')+' w sprawę #'+ids[0]+
+        '? Wszystkie zdjęcia zostaną przeniesione. Zachowamy wpisane dane sprawy docelowej.')) return
+    submitMerge.disabled = startMerge.disabled = true
+    try {
+        const response = await fetch('/queue/merge',{method:'POST',headers:{'Content-Type':'application/json'},
+            body:JSON.stringify(Object.fromEntries(inputs.map(input=>[input.value,input.mergeRevision])))})
+        if (!response.ok) {
+            mergeStatus.textContent = response.status === 409 ? 'Sprawy zmieniły się. Odśwież panel i zaznacz je ponownie.' :
+                'Nie udało się połączyć spraw.'
+            return
+        }
+        const result = await response.json()
+        location.hash = 'sprawa-'+result.id
+        location.reload()
+    } catch {
+        mergeStatus.textContent = 'Nie udało się sprawdzić wyniku. Odśwież panel przed ponowieniem.'
+    } finally {
+        submitMerge.disabled = startMerge.disabled = false
+    }
+}
+
 async function show() {
     const {rows,bays,defaults} = await (await fetch('/queue')).json()
     renderOverview(rows)
@@ -368,6 +412,14 @@ async function show() {
         function caseHeading() {
             const heading = add(box,'div')
             heading.className = 'case-heading'
+            const selection = add(heading,'label')
+            selection.className = 'merge-checkbox'
+            const checkbox = add(selection,'input')
+            checkbox.type = 'checkbox'
+            checkbox.value = row.id
+            checkbox.disabled = row.state !== 'REVIEW' || Boolean(row.hiddenReason)
+            checkbox.setAttribute('aria-label','Zaznacz sprawę #'+row.id+' do połączenia')
+            Object.defineProperty(checkbox,'mergeRevision',{get:()=>row.revision})
             const title = 'Sprawa #'+row.id
             add(heading,'h3',title)
             copyButton(heading,title)

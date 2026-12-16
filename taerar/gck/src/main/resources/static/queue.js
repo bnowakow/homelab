@@ -8,7 +8,7 @@ function queueStatus(row, active) {
         case 'REVIEW': return 'Do weryfikacji'
         case 'READY': {
             const reasons = []
-            if (active) reasons.push('czeka na sprawę #'+active.id)
+            if (active?.state === 'OPENING') reasons.push('czeka na sprawę #'+active.id)
             if (row.blockedUntil) reasons.push('limit GCK do '+row.blockedUntil)
             if (!reasons.length) reasons.push(row.position === 1 ? 'czeka na kolejny cykl' : 'czeka na wcześniejsze sprawy')
             return 'Gotowe · '+reasons.join(' · ')
@@ -23,7 +23,7 @@ function startQueue() {
     const updated = document.querySelector('#updated')
     let previous
     function render(rows) {
-        const active = rows.find(row=>['DRAFT','OPENING'].includes(row.state))
+        const active = rows.find(row=>row.state === 'OPENING')
         const cards = rows.map(row=>{
             const card = document.createElement('a')
             card.id = 'sprawa-'+row.id

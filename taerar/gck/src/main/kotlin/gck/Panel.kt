@@ -50,7 +50,7 @@ class Panel @org.springframework.beans.factory.annotation.Autowired constructor(
     @GetMapping("/queue/status")
     fun status(): List<Map<String,Any?>> = db.query("""
         with throttle as (
-            select max(sent_at) + make_interval(mins => :minutes) as until_at from incident
+            select max(greatest(sent_at,draft_at)) + make_interval(mins => :minutes) as until_at from incident
         )
         select id, state, photos_archived_at is not null as archived, brand, brand_source, plate, bay, street, custom_building, taken, failure_stage, hidden_reason,
             case when state='READY' then row_number() over (partition by state order by taken,id) end as position,
@@ -100,6 +100,27 @@ class Panel @org.springframework.beans.factory.annotation.Autowired constructor(
                     override fun afterCommit() = action()
                 })
         } else action()
+    }
+
+    @Transactional
+    @PostMapping("/queue/merge")
+    fun merge(@RequestBody selected: Map<Long, Long>): Map<String, Long> {
+        if (selected.size < 2) throw ResponseStatusException(HttpStatus.BAD_REQUEST)
+        val ids = selected.keys.sorted()
+        val target = ids.first()
+        val args = mapOf("ids" to ids, "sources" to ids.drop(1), "target" to target)
+        val locked = db.query("""select id, revision from incident
+            where id in (:ids) and state='REVIEW' and hidden_reason is null order by id for update""",args) { rs,_ ->
+            rs.getLong("id") to rs.getLong("revision")
+        }.toMap()
+        if (locked != selected) throw ResponseStatusException(HttpStatus.CONFLICT)
+        val moved = db.update("update photo set incident_id=:target where incident_id in (:sources)",args)
+        if (moved == 0) throw ResponseStatusException(HttpStatus.CONFLICT)
+        db.update("""update incident set taken=(select min(taken) from photo where incident_id=:target),
+            revision=revision+1 where id=:target""",args)
+        db.update("delete from incident where id in (:sources)",args)
+        audit(db,"incident.merge",target,mapOf("sources" to ids.drop(1),"photos" to moved))
+        return mapOf("id" to target)
     }
 
     @Transactional

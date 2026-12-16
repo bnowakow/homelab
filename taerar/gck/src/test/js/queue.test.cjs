@@ -6,8 +6,9 @@ const status = vm.runInNewContext(fs.readFileSync('src/main/resources/static/que
 test('queue distinguishes ready order, a pending draft and the GCK delay',()=>{
     const row = {state:'READY',position:1}
     assert.match(status(row),/kolejny cykl/)
+    assert.doesNotMatch(status(row,{id:4,state:'DRAFT'}),/#4/)
     assert.match(status({...row,position:2}),/wcześniejsze/)
-    assert.match(status({...row,blockedUntil:'12:00'},{id:4}),/#4.*12:00/)
+    assert.match(status({...row,blockedUntil:'12:00'},{id:4,state:'OPENING'}),/#4.*12:00/)
     assert.match(status({state:'REVIEW'}),/weryfikacji/)
     assert.match(status({state:'ERROR'}),/Błąd/)
 })
