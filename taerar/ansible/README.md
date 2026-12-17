@@ -101,6 +101,8 @@ eligible installed packages outside the catalogs and skip missing entries.
 From this directory, run `./upgrade.sh` in Terminal as your normal user.
 It runs `brew update`, upgrades eligible casks and formulae using Homebrew defaults,
 and runs `sudo -A mas update` if mas is installed. Sign in to the App Store first.
+After the formulae upgrade succeeds, it runs `brew cleanup` to remove old versions
+and stale downloads.
 Self-updating casks, vendor downloads and macOS updates remain separate.
 The script stops on failure. Fix the reported problem and rerun it.
 

@@ -44,6 +44,7 @@
         MAS_PATH: "{{ mas_path.stdout }}"
       when: mas_path.rc == 0
 
-    # Ansible and its Python interpreter may themselves be upgraded.
-    - name: Upgrade Homebrew formulae last
-      ansible.builtin.shell: brew upgrade --formula < "$PROVISION_TTY" > "$PROVISION_TTY" 2>&1
+    # Ansible and its Python interpreter may themselves be upgraded, so clean up in
+    # the same task: a later task might not start once the old versions are gone.
+    - name: Upgrade Homebrew formulae and clean up last
+      ansible.builtin.shell: (brew upgrade --formula && brew cleanup) < "$PROVISION_TTY" > "$PROVISION_TTY" 2>&1
