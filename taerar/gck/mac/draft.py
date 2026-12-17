@@ -1,3 +1,4 @@
+import os
 """Prepare a reviewed GCK draft and verify its submission in Chrome."""
 from contextlib import contextmanager
 from datetime import date, datetime, timedelta, timezone
@@ -174,21 +175,57 @@ def same_photo(first, second):
     return sum(differences) <= 4 * len(differences) and sum(d > 20 for d in differences) <= len(differences) / 20
 
 
+def diagnostic(message):
+    """Write structured operational details, without URLs, photos or message text."""
+    try:
+        log_path = Path(__file__).resolve().parents[1] / "run" / "gck-verification.log"
+        log_path.parent.mkdir(mode=0o700, exist_ok=True)
+        if log_path.exists() and log_path.stat().st_size >= 512 * 1024:
+            log_path.replace(log_path.with_suffix(".log.1"))
+        with open(log_path, "a", opener=lambda path, flags: os.open(path, flags, 0o600)) as log:
+            print(f"{datetime.now(timezone.utc).isoformat()} pid={os.getpid()} {message}", file=log)
+    except OSError:
+        print("GCK: nie udało się zapisać osobnego logu weryfikacji", file=sys.stderr)
+
+
+def diagnostic_error(step, error):
+    raw = str(error)
+    operation = re.match(r"^(Page|Locator|BrowserContext|APIRequestContext)\.([A-Za-z_]+):", raw)
+    network = re.search(r"net::ERR_[A-Z_0-9]+", raw)
+    if "Failed to open a new tab" in raw:
+        category = "new-tab-failed"
+    elif "Target page, context or browser has been closed" in raw:
+        category = "browser-closed"
+    else:
+        category = network[0] if network else "unknown"
+    name = operation[0][:-1] if operation else "-"
+    diagnostic(f"failure step={step} type={type(error).__name__} operation={name} category={category}")
+
+
 def report_from_mail_candidates(page, files, candidates):
     """Use a mail reference only after all selected photos match the portal originals."""
     if not files or not candidates:
         return None
     expected = {hashlib.sha256(data).hexdigest() for data in files}
     matches = []
-    preview = page.context.new_page()
+    diagnostic(f"mail-compare start candidates={len(candidates)} photos={len(files)}")
     try:
-        for number in candidates:
+        preview = page.context.new_page()
+    except Exception as error:
+        diagnostic_error("mail-preview-new-page", error)
+        raise
+    try:
+        for index, number in enumerate(candidates, 1):
             if type(number) is not int or number <= 0:
                 continue
             try:
-                if expected <= set(attachment_hashes(preview, number)):
+                actual = set(attachment_hashes(preview, number))
+                matched = expected <= actual
+                diagnostic(f"mail-candidate index={index} attachments={len(actual)} match={matched}")
+                if matched:
                     matches.append(number)
             except Exception as error:
+                diagnostic_error(f"mail-candidate-{index}", error)
                 print(f"GCK: sprawdzenie załączników kandydata z Mail: {type(error).__name__}", file=sys.stderr)
     finally:
         preview.close()
@@ -453,7 +490,9 @@ def open_gck_browser(interactive):
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(channel="chrome", headless=not interactive)
         try:
-            yield browser.new_page(locale="pl-PL")
+            # Reconciliation needs sibling tabs in the same authenticated context.
+            context = browser.new_context(locale="pl-PL")
+            yield context.new_page()
         finally:
             browser.close()
 
@@ -470,13 +509,20 @@ def main():
                 return
             row = json.load(sys.stdin)
             if sys.argv[1] == "--reconcile":
+                diagnostic("reconcile start authenticated")
                 # Read-only: tells the app whether an interrupted draft was accepted by GCK.
                 since = datetime.fromisoformat(row["since"]).astimezone(timezone.utc).replace(second=0, microsecond=0)
                 stage = "porównanie zdjęć w historii"
                 observed = datetime.fromisoformat(row["observed"]).astimezone(timezone.utc)
                 files = [Path(file).read_bytes() for file in row["files"]]
+                stage = "porównanie zdjęć zgłoszeń wskazanych przez Apple Mail"
                 number = report_from_mail_candidates(page, files, row.get("mailCandidates", []))
-                print(number or report_since(page, files, since, observed) or "NO_MATCH")
+                if number is None:
+                    print("GCK: brak zgodności kandydatów z Mail; sprawdzam całą historię", file=sys.stderr)
+                    stage = "porównanie zdjęć w pełnej historii"
+                    number = report_since(page, files, since, observed)
+                diagnostic(f"reconcile complete matched={number is not None}")
+                print(number or "NO_MATCH")
                 return
             stage = "czas ostatniego zgłoszenia"
             if recent_report(page, row.get("minutes", int(cfg.get("GCK_MIN_INTERVAL_MINUTES", "65")))):
@@ -517,7 +563,12 @@ def main():
         if isinstance(error, (HistoryError, FormFieldError, AttachmentError)):
             stage = str(error)
         if sys.argv[1] in ("--login", "--reconcile"):
-            print(f"GCK: błąd etapu {stage} ({type(error).__name__})", file=sys.stderr)
+            diagnostic_error(stage, error)
+            # Playwright may include portal URLs and form data in the exception.
+            # Keep only the operation name, never the exception payload.
+            operation = re.match(r"^(Page|Locator|BrowserContext|APIRequestContext)\.([A-Za-z_]+):", str(error))
+            detail = f", {operation[1]}.{operation[2]}" if operation else ""
+            print(f"GCK: błąd etapu {stage} ({type(error).__name__}{detail})", file=sys.stderr)
             sys.exit(1)
         if Path(sys.argv[1], "ready").exists():
             return

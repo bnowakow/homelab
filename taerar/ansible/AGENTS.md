@@ -203,6 +203,18 @@
   manifests) that this Dia has not registered; the user clicks Add to Dia, TEST
   opens one. Share the Full Disk Access and share-mounted conditions with
   the folders: skip only when all backup-reading questions are declined.
+- Keep Homebrew upgrades non-interactive by default in upgrade.sh. Export
+  NONINTERACTIVE=1 and HOMEBREW_NO_ASK=1 for both casks and formulae, even
+  without --automatically-approve. Only accept a pending Xcode license with
+  explicit consent or --automatically-approve. Never auto-answer passwords or
+  macOS dialogs. Keep provision.sh confirmation defaults unchanged.
+- Add packages once for both provision.sh and upgrade.sh. Use files/dev-tools.txt
+  for developer tools (one name|install name|tap|formula or name|install name|tap|cask
+  per line, empty tap for core packages) and files/apps.json for applications.
+  Do not duplicate these lists in playbooks. Provisioning installs missing entries.
+  Upgrades preview matching outdated Homebrew packages and must still upgrade all
+  eligible installed packages, including those outside the catalogs. Never install
+  missing catalog entries during an upgrade.
 - App installs: keep files/apps.json (casks, mas ids, manual notes, from_backup
   entries, "test": true representatives) aligned with README. apps_playbook.yml
   installs missing apps (TEST installs only the "test" ones), records casks in

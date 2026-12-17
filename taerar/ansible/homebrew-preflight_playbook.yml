@@ -1,0 +1,9 @@
+- name: Check Homebrew prerequisites
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    ansible_python_interpreter: "{{ ansible_playbook_python }}"
+  tasks:
+    - name: Make sure the Xcode license does not block git, make and Homebrew
+      ansible.builtin.include_tasks: tasks/xcode-license.yml

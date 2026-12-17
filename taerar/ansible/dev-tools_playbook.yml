@@ -19,40 +19,12 @@
         if [[ "$AUTO_APPROVE" != true ]]; then unset HOMEBREW_NO_ASK; fi
         tty() { "$@" < "$PROVISION_TTY" > "$PROVISION_TTY" 2>&1; }
         append() { { [[ -f "$2" ]] && cat "$2"; printf '%s\n' "$1"; } | sed '/^$/d' | sort -u > "$2.tmp"; mv "$2.tmp" "$2"; }
-        # name|install name|tap|kind (formula/cask)
-        items=(
-          'sdkman-cli|sdkman/tap/sdkman-cli|sdkman/tap|formula'
-          'screen|screen||formula'
-          'wget|wget||formula'
-          'curl|curl||formula'
-          'git|git||formula'
-          'gnu-sed|gnu-sed||formula'
-          'ffmpeg|ffmpeg||formula'
-          'ggshield|ggshield||formula'
-          'macmon|macmon||formula'
-          'mole|mole||formula'
-          'mtr|mtr||formula'
-          'node|node||formula'
-          'ollama|ollama||formula'
-          'pipx|pipx||formula'
-          'pyenv|pyenv||formula'
-          'pyenv-virtualenv|pyenv-virtualenv||formula'
-          'python|python||formula'
-          'readline|readline||formula'
-          'ruby|ruby||formula'
-          'sshpass|sshpass||formula'
-          'tree|tree||formula'
-          'yt-dlp|yt-dlp||formula'
-          'ansible|ansible||formula'
-          'dialog|dialog||formula'
-          'rar|rar||cask'
-          'znotch|zkondor/dist/znotch|zkondor/dist|cask'
-          'wine-stable|gcenx/wine/wine-stable|gcenx/wine|cask'
-        )
+        catalog="$PLAYBOOK_DIR/files/dev-tools.txt"
+        [[ -r "$catalog" ]] || { echo "Cannot read $catalog" >&2; exit 1; }
         architecture=$(uname -m)
         wanted_formulae=(); wanted_casks=(); install_formulae=(); install_casks=()
-        for item in "${items[@]}"; do
-          IFS='|' read -r name install tap kind <<< "$item"
+        while IFS='|' read -r name install tap kind || [[ -n "$name" ]]; do
+          [[ -n "$name" ]] || continue
           if [[ "$name" == macmon && "$architecture" != arm64 ]]; then continue; fi
           if [[ "$name" == wine-stable ]] && command -v wine >/dev/null 2>&1; then continue; fi
           if brew list "--$kind" "$name" >/dev/null 2>&1; then continue; fi
@@ -69,7 +41,7 @@
           else
             wanted_casks+=("$name"); install_casks+=("$install")
           fi
-        done
+        done < "$catalog"
         if [[ -z "${install_formulae[*]-}${install_casks[*]-}" ]]; then echo already-installed; exit 0; fi
         if [[ -n "${install_formulae[*]-}" ]]; then
           dependencies=$(brew deps --missing --formula "${install_formulae[@]}")
@@ -100,6 +72,7 @@
       args:
         executable: /bin/bash
       environment:
+        PLAYBOOK_DIR: "{{ playbook_dir }}"
         STATE_DIR: "{{ lookup('env', 'HOME') }}/.homelab-provision-state"
         AUTO_APPROVE: "{{ provision_auto_approve | default(false) | bool | lower }}"
         PROVISION_TTY: "{{ lookup('env', 'HOMELAB_PROVISION_TTY') }}"

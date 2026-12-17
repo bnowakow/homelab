@@ -79,6 +79,23 @@ Local playbooks explicitly use `ansible_playbook_python`, the interpreter runnin
 Ansible, rather than discovering `/usr/bin/python3`. No separate Python manager
 or additional Python installation is required for these playbooks.
 
+## Upgrade installed apps
+
+Add developer packages once in `files/dev-tools.txt` (for example
+`wget|wget||formula`) and applications in `files/apps.json`. Both provisioning
+and the Homebrew upgrade preview read these catalogs. Upgrades also cover
+eligible installed packages outside the catalogs and skip missing entries.
+
+From this directory, run `./upgrade.sh` in Terminal as your normal user.
+It runs `brew update`, upgrades eligible casks and formulae using Homebrew defaults,
+and runs `sudo -A mas update` if mas is installed. Sign in to the App Store first.
+Self-updating casks, vendor downloads and macOS updates remain separate.
+The script stops on failure. Fix the reported problem and rerun it.
+
+Homebrew upgrades proceed without confirmation by default. Use
+`./upgrade.sh --automatically-approve` to also accept a pending Xcode license. macOS can still request credentials.
+Upgrades are independent of provisioning and cannot be reversed by `undo-provision.sh`.
+
 ## Logs
 
 Every `provision.sh` run writes one log, `~/Library/Logs/homelab-provision/provision-YYYYmmdd-HHMMSS.log`

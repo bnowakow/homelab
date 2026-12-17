@@ -33,6 +33,7 @@ class Portal(private val db: NamedParameterJdbcTemplate, private val json: Objec
     private var browser: Process? = null
     private var confirmation: Pair<Long,File>? = null
     private val reconciliationFailures = mutableMapOf<Long,Int>()
+    private val reconciliationLastCheck = mutableMapOf<Long,java.time.Instant>()
     private val reconciliationPaused = mutableSetOf<Long>()
 
     @Volatile final var nextArchive: java.time.Instant? = null
@@ -197,6 +198,7 @@ class Portal(private val db: NamedParameterJdbcTemplate, private val json: Objec
         }
         val pendingIds = drafts.map { it.id }.toSet()
         reconciliationFailures.keys.retainAll(pendingIds)
+        reconciliationLastCheck.keys.retainAll(pendingIds)
         reconciliationPaused.retainAll(pendingIds)
         var mailCandidates = emptyList<GckMail>()
         if (drafts.isNotEmpty() && config["GCK_APPLE_MAIL_CONFIRMATION"].toBoolean()) {
@@ -243,9 +245,10 @@ class Portal(private val db: NamedParameterJdbcTemplate, private val json: Objec
                 }
             }
         }
-        val (id, revision, since, observed) = drafts.firstOrNull {
+        val (id, revision, since, observed) = drafts.asSequence().filter {
             it.id !in reconciliationPaused || !notices.has("reconcile-${it.id}")
-        } ?: return
+        }.minByOrNull { reconciliationLastCheck[it.id] ?: java.time.Instant.MIN } ?: return
+        reconciliationLastCheck[id] = java.time.Instant.now()
         val key = "reconcile-$id"
         reconciliationPaused.remove(id)
         val args = mapOf("id" to id,"revision" to revision)
