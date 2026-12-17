@@ -2491,6 +2491,40 @@ check_rollout_ready() {
   local resource
   while IFS= read -r resource; do
     [ -z "$resource" ] && continue
+    if [[ "$resource" == daemonset/* ]]; then
+      local ds_name ds_strategy
+      ds_name="${resource#daemonset/}"
+      ds_strategy="$(kubectl get daemonset "$ds_name" -n "$namespace" \
+        --kubeconfig "$kubeconfig_path" -o jsonpath='{.spec.updateStrategy.type}' 2>>"$log_file")" || return 1
+      if [ "$ds_strategy" = "OnDelete" ]; then
+        log "$app [$phase]: checking readiness for OnDelete DaemonSet $resource (timeout=$rollout_timeout)" \
+          "$(color_blue "$app") [$phase]: checking readiness for OnDelete DaemonSet $resource (timeout=$rollout_timeout)"
+        local deadline now ds_status
+        deadline=$((SECONDS + $(rollout_timeout_seconds)))
+        while :; do
+          ds_status="$(kubectl get daemonset "$ds_name" -n "$namespace" \
+            --kubeconfig "$kubeconfig_path" -o json 2>>"$log_file")" || return 1
+          if jq -e '
+              (.metadata.generation <= (.status.observedGeneration // 0)) and
+              ((.status.desiredNumberScheduled // 0) == (.status.numberReady // 0)) and
+              ((.status.numberMisscheduled // 0) == 0) and
+              ((.status.numberUnavailable // 0) == 0)
+            ' <<< "$ds_status" >/dev/null; then
+            log "$app [$phase]: OnDelete DaemonSet $resource is ready" \
+              "$(color_blue "$app") [$phase]: OnDelete DaemonSet $resource is ready"
+            break
+          fi
+          now=$SECONDS
+          if [ "$now" -ge "$deadline" ]; then
+            log "$app [$phase]: OnDelete DaemonSet $resource did not become ready; status=$(jq -c '.status' <<< "$ds_status")" \
+              "$(color_blue "$app") [$phase]: OnDelete DaemonSet $resource did not become ready"
+            return 1
+          fi
+          sleep 5
+        done
+        continue
+      fi
+    fi
     log "$app [$phase]: waiting for rollout status: $resource (timeout=$rollout_timeout)" "$(color_blue "$app") [$phase]: waiting for rollout status: $resource (timeout=$rollout_timeout)"
     # Wait in 30s slices so a known unrecoverable mount error ends the wait
     # early instead of burning the whole rollout timeout.

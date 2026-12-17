@@ -6,7 +6,7 @@ dependsOn:
 
 helm:
   chart: oci://oci.trueforge.org/truecharts/scrutiny
-  version: 16.2.0
+  version: 16.3.0
   releaseName: scrutiny
   waitForJobs: true
   valuesFiles:
