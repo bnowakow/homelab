@@ -2,6 +2,7 @@
   "note": "Applications installed by apps_playbook.yml. Exactly one of cask, mas or manual per entry. app = bundle name without .app; manual = why it cannot be installed automatically.",
   "app_store_accounts": ["sup3r0@gmail.com", "dobrowolski.nowakowski@gmail.com"],
   "apps": [
+    {"name": "Google Antigravity", "app": "Antigravity", "cask": "antigravity"},
     {"name": "Google Chrome", "app": "Google Chrome", "cask": "google-chrome"},
     {"name": "Arc", "app": "Arc", "cask": "arc"},
     {"name": "Docker Desktop", "app": "Docker", "cask": "docker-desktop"},

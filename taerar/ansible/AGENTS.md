@@ -208,7 +208,8 @@
   without --automatically-approve. Only accept a pending Xcode license with
   explicit consent or --automatically-approve. Never auto-answer passwords or
   macOS dialogs. Keep provision.sh confirmation defaults unchanged.
-- Add packages once for both provision.sh and upgrade.sh. Use files/dev-tools.txt
+- Add packages once for install.sh, provision.sh and upgrade.sh. Keep shared
+  installation steps in install_playbook.yml, imported by full provisioning. Use files/dev-tools.txt
   for developer tools (one name|install name|tap|formula or name|install name|tap|cask
   per line, empty tap for core packages) and files/apps.json for applications.
   Do not duplicate these lists in playbooks. Provisioning installs missing entries.

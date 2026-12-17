@@ -7,6 +7,7 @@ gnu-sed|gnu-sed||formula
 ffmpeg|ffmpeg||formula
 ggshield|ggshield||formula
 macmon|macmon||formula
+mas|mas||formula
 mole|mole||formula
 mtr|mtr||formula
 node|node||formula
@@ -22,6 +23,7 @@ tree|tree||formula
 yt-dlp|yt-dlp||formula
 ansible|ansible||formula
 dialog|dialog||formula
+antigravity-cli|antigravity-cli||cask
 rar|rar||cask
 znotch|zkondor/dist/znotch|zkondor/dist|cask
 wine-stable|gcenx/wine/wine-stable|gcenx/wine|cask

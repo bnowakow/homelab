@@ -1,0 +1,3 @@
+- import_playbook: make-dependencies_playbook.yml
+- import_playbook: dev-tools_playbook.yml
+- import_playbook: apps_playbook.yml
