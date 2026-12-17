@@ -202,11 +202,38 @@ def diagnostic_error(step, error):
     diagnostic(f"failure step={step} type={type(error).__name__} operation={name} category={category}")
 
 
+def all_photos_match(expected, downloaded, signature):
+    """Match each distinct source photo to a distinct attachment."""
+    missing = expected.keys() - downloaded.keys()
+    if not missing:
+        return True
+    if len(downloaded) < len(expected):
+        return False
+
+    candidates = [signature(data) for digest, data in downloaded.items() if digest not in expected]
+    sources = [signature(expected[digest]) for digest in sorted(missing)]
+    edges = [[index for index, candidate in enumerate(candidates) if same_photo(source, candidate)]
+             for source in sources]
+    owners = {}
+
+    def assign(source, visited):
+        for index in edges[source]:
+            if index in visited:
+                continue
+            visited.add(index)
+            if index not in owners or assign(owners[index], visited):
+                owners[index] = source
+                return True
+        return False
+
+    return all(assign(source, set()) for source in range(len(sources)))
+
+
 def report_from_mail_candidates(page, files, candidates):
     """Use a mail reference only after all selected photos match the portal originals."""
     if not files or not candidates:
         return None
-    expected = {hashlib.sha256(data).hexdigest() for data in files}
+    expected = {hashlib.sha256(data).hexdigest(): data for data in files}
     matches = []
     diagnostic(f"mail-compare start candidates={len(candidates)} photos={len(files)}")
     try:
@@ -214,13 +241,15 @@ def report_from_mail_candidates(page, files, candidates):
     except Exception as error:
         diagnostic_error("mail-preview-new-page", error)
         raise
+    canvas = None
     try:
+        canvas = page.context.new_page()
         for index, number in enumerate(candidates, 1):
             if type(number) is not int or number <= 0:
                 continue
             try:
-                actual = set(attachment_hashes(preview, number))
-                matched = expected <= actual
+                actual = {hashlib.sha256(data).hexdigest(): data for data in attachments(preview, number)}
+                matched = all_photos_match(expected, actual, lambda data: photo_signature(canvas, data))
                 diagnostic(f"mail-candidate index={index} attachments={len(actual)} match={matched}")
                 if matched:
                     matches.append(number)
@@ -228,6 +257,8 @@ def report_from_mail_candidates(page, files, candidates):
                 diagnostic_error(f"mail-candidate-{index}", error)
                 print(f"GCK: sprawdzenie załączników kandydata z Mail: {type(error).__name__}", file=sys.stderr)
     finally:
+        if canvas is not None:
+            canvas.close()
         preview.close()
     if len(matches) > 1:
         raise HistoryError("Kilka zgłoszeń z Apple Mail pasuje do szkicu")

@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import MagicMock, Mock, patch
 from datetime import datetime, timezone
-from draft import cooldown_active, parse_portal_time, photos_match, file_hashes, FORM, date_value, gck, login, attach, choose_street, fill_offence_date, submit_report, report_since, same_photo, HistoryError
+from draft import cooldown_active, parse_portal_time, photos_match, file_hashes, FORM, date_value, gck, login, attach, choose_street, fill_offence_date, submit_report, report_since, report_from_mail_candidates, same_photo, HistoryError
 
 
 class PortalTest(unittest.TestCase):
@@ -60,6 +60,22 @@ class PortalTest(unittest.TestCase):
              patch("draft.attachments", side_effect=lambda _page, number: images[number]), \
              patch("draft.photo_signature", side_effect=lambda _canvas, data: pixels[data]):
             self.assertEqual("10", report_since(page, [b"first", b"second"], since, observed))
+
+    def test_mail_candidate_matches_two_recompressed_photos(self):
+        page = Mock()
+        images = {10: [b"resized-first", b"unrelated"], 20: [b"resized-second", b"resized-first"]}
+        pixels = {
+            b"first": [0.75, [80] * 32],
+            b"resized-first": [0.75, [82] * 32],
+            b"second": [1.33, [120] * 32],
+            b"resized-second": [1.33, [121] * 32],
+            b"unrelated": [1.33, [20] * 32],
+        }
+        with patch("draft.attachments", side_effect=lambda _page, number: images[number]), \
+             patch("draft.photo_signature", side_effect=lambda _canvas, data: pixels[data]), \
+             patch("draft.diagnostic"):
+            self.assertIsNone(report_from_mail_candidates(page, [b"first", b"second"], [10]))
+            self.assertEqual(20, report_from_mail_candidates(page, [b"first", b"second"], [10, 20]))
 
     def test_reconciliation_does_not_treat_attachment_error_as_no_match(self):
         page = Mock()

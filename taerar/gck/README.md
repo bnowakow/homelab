@@ -178,4 +178,4 @@ Automatyzację. Adapter czyta odebrane wiadomości z folderu Przychodzące.
 Potwierdzenie wymaga tematu „Nowe zgłoszenie #…”, zgodnego nadawcy, czasu
 odbioru po rozpoczęciu próby oraz zgodnej rejestracji i daty zdarzenia w
 treści. Wiadomość musi pasować do jednej sprawy. Sam numer GCK i godzina
-odbioru nie wystarczą. Jeśli wiadomość nie zawiera tych danych, aplikacja sprawdza wskazany numer w portalu i wymaga zgodności wszystkich wybranych zdjęć. Bez dopasowania nadal sprawdza historię GCK.
+odbioru nie wystarczą. Jeśli wiadomość nie zawiera tych danych, aplikacja sprawdza wskazany numer w portalu i wymaga osobnego odpowiednika dla każdego wybranego zdjęcia w tym samym zgłoszeniu. Najpierw porównuje SHA-256, a dla pozostałych załączników porównuje obraz w mniejszej rozdzielczości, aby uwzględnić zmianę rozmiaru i kompresję. Bez dopasowania nadal sprawdza historię GCK.

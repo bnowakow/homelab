@@ -9,7 +9,7 @@ plugins {
 }
 
 group = "pl.bnowakowski"
-version = "0.1.9-SNAPSHOT"
+version = "0.1.10-SNAPSHOT"
 repositories { mavenCentral() }
 kotlin {
     jvmToolchain(17)
