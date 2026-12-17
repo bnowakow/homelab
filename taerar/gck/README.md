@@ -169,3 +169,13 @@ panel pokazuje alert wymagający reakcji. Po potwierdzeniu przez Pushover
 aplikacja zapisuje informację o dostarczeniu. Do wiadomości nie trafiają
 zdjęcia, rejestracje ani adresy. Starsze konfiguracje mogą nadal używać
 `PUSHOVER_TOKEN`.
+
+### Potwierdzenie przez Apple Mail
+
+Ustaw `GCK_APPLE_MAIL_CONFIRMATION=true` w lokalnym `.env` i zrestartuj
+GCK. macOS może wymagać zezwolenia aplikacji na odczyt Apple Mail przez
+Automatyzację. Adapter czyta odebrane wiadomości z folderu Przychodzące.
+Potwierdzenie wymaga tematu „Nowe zgłoszenie #…”, zgodnego nadawcy, czasu
+odbioru po rozpoczęciu próby oraz zgodnej rejestracji i daty zdarzenia w
+treści. Wiadomość musi pasować do jednej sprawy. Sam numer GCK i godzina
+odbioru nie wystarczą. Jeśli wiadomość nie zawiera tych danych, aplikacja sprawdza wskazany numer w portalu i wymaga zgodności wszystkich wybranych zdjęć. Bez dopasowania nadal sprawdza historię GCK.

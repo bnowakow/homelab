@@ -190,14 +190,59 @@ class Portal(private val db: NamedParameterJdbcTemplate, private val json: Objec
     @Synchronized
     fun reconcileInterruptedDraft() {
         if (browser?.isAlive == true || confirmation != null) return
-        val drafts = db.query("""select id,revision,taken,coalesce(draft_at,current_timestamp - interval '12 hours') as since
+        val drafts = db.query("""select id,revision,taken,plate,coalesce(draft_at,current_timestamp - interval '12 hours') as since
             from incident where state='DRAFT' order by draft_at nulls first,id""", emptyMap<String,Any>()) { rs,_ ->
             DraftCheck(rs.getLong("id"),rs.getLong("revision"),rs.getTimestamp("since").toInstant(),
-                rs.getTimestamp("taken").toInstant())
+                rs.getTimestamp("taken").toInstant(),rs.getString("plate"))
         }
         val pendingIds = drafts.map { it.id }.toSet()
         reconciliationFailures.keys.retainAll(pendingIds)
         reconciliationPaused.retainAll(pendingIds)
+        var mailCandidates = emptyList<GckMail>()
+        if (drafts.isNotEmpty() && config["GCK_APPLE_MAIL_CONFIRMATION"].toBoolean()) {
+            val read = runCatching {
+                val since = drafts.minOf { it.since }
+                json.readValue(command("osascript","-l","JavaScript","mac/gck-mail.js",since.toString()),
+                    GckMailRead::class.java)
+            }.onFailure { log.warn("Apple Mail GCK: nie udało się uruchomić lub odczytać adaptera ({})",
+                it.javaClass.simpleName) }.getOrNull()
+            if (read?.errorStage != null) {
+                val stage = read.errorStage.takeIf { it in setOf("application","not-running","inbox","query","metadata","content") }
+                log.warn("Apple Mail GCK: etap={}, kod={}",stage ?: "unknown",read.errorCode)
+            }
+            if (read != null && read.errorStage == null) {
+                mailCandidates = read.messages
+                log.info("Apple Mail GCK: sprawdzono {} wiadomości, {} potwierdzeń, {} spraw w weryfikacji.",
+                    read.scanned,read.messages.size,drafts.size)
+                val matches = read.messages.distinct().mapNotNull { mail ->
+                    val evaluations = drafts.map { it to gckMailMismatch(mail,it.since,it.observed,it.plate) }
+                    val matching = evaluations.filter { it.second == null }
+                    if (matching.size != 1) {
+                        val reasons = evaluations.mapNotNull { it.second }.groupingBy { it }.eachCount()
+                        log.info("Apple Mail GCK: pominięto potwierdzenie, pasujące sprawy={}, przyczyny={}",
+                            matching.size,reasons)
+                    }
+                    matching.singleOrNull()?.let { it.first to mail.number }
+                }.groupBy({ it.first }, { it.second })
+                for ((draft, numbers) in matches) {
+                    val number = numbers.distinct().singleOrNull()
+                    if (number == null) {
+                        log.warn("Apple Mail GCK: kilka numerów pasuje do sprawy #{}.",draft.id)
+                        continue
+                    }
+                    val updated = db.update("""update incident set state='SENT',
+                        sent_at=clock_timestamp(),gck_report=:number,revision=revision+1
+                        where id=:id and revision=:revision and state='DRAFT'
+                        and not exists (select 1 from incident where gck_report=:number)""",
+                        mapOf("id" to draft.id,"revision" to draft.revision,"number" to number))
+                    if (updated == 1) {
+                        notices.clear("reconcile-${draft.id}")
+                        log.info("Potwierdzono sprawę #{} na podstawie Apple Mail.",draft.id)
+                        return
+                    }
+                }
+            }
+        }
         val (id, revision, since, observed) = drafts.firstOrNull {
             it.id !in reconciliationPaused || !notices.has("reconcile-${it.id}")
         } ?: return
@@ -212,7 +257,15 @@ class Portal(private val db: NamedParameterJdbcTemplate, private val json: Objec
             }
             val process = ProcessBuilder("../../../cozadzban_non-public/.venv/bin/python3","-B","mac/draft.py","--reconcile")
                 .redirectError(ProcessBuilder.Redirect.INHERIT).redirectOutput(output).start()
-            process.outputStream.bufferedWriter().use { it.write(json.writeValueAsString(mapOf("files" to files,"since" to since.toString(),"observed" to observed.toString()))) }
+            val candidates = mailCandidates.filter {
+                val received = runCatching { java.time.Instant.parse(it.received) }.getOrNull()
+                received != null && !received.isBefore(since) && it.number > 0
+            }.sortedBy { it.received }.map { it.number }.distinct().take(12)
+            log.info("GCK #{}: {} kandydatów z Apple Mail do porównania zdjęć.", id, candidates.size)
+            process.outputStream.bufferedWriter().use {
+                it.write(json.writeValueAsString(mapOf("files" to files,"since" to since.toString(),
+                    "observed" to observed.toString(),"mailCandidates" to candidates)))
+            }
             if (!process.waitFor(5,TimeUnit.MINUTES)) {
                 process.destroyForcibly()
                 error("Timeout")
@@ -246,7 +299,7 @@ class Portal(private val db: NamedParameterJdbcTemplate, private val json: Objec
     }
 
     private data class DraftCheck(val id: Long, val revision: Long, val since: java.time.Instant,
-                                  val observed: java.time.Instant)
+                                  val observed: java.time.Instant, val plate: String)
 
     @Synchronized
     fun prepare() {

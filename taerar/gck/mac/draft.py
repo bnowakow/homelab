@@ -174,6 +174,29 @@ def same_photo(first, second):
     return sum(differences) <= 4 * len(differences) and sum(d > 20 for d in differences) <= len(differences) / 20
 
 
+def report_from_mail_candidates(page, files, candidates):
+    """Use a mail reference only after all selected photos match the portal originals."""
+    if not files or not candidates:
+        return None
+    expected = {hashlib.sha256(data).hexdigest() for data in files}
+    matches = []
+    preview = page.context.new_page()
+    try:
+        for number in candidates:
+            if type(number) is not int or number <= 0:
+                continue
+            try:
+                if expected <= set(attachment_hashes(preview, number)):
+                    matches.append(number)
+            except Exception as error:
+                print(f"GCK: sprawdzenie załączników kandydata z Mail: {type(error).__name__}", file=sys.stderr)
+    finally:
+        preview.close()
+    if len(matches) > 1:
+        raise HistoryError("Kilka zgłoszeń z Apple Mail pasuje do szkicu")
+    return matches[0] if matches else None
+
+
 def report_since(page, files, since, observed):
     """Search the account history for the photos, including earlier reports of the same observation."""
     expected = {hashlib.sha256(data).hexdigest(): data for data in files}
@@ -451,7 +474,9 @@ def main():
                 since = datetime.fromisoformat(row["since"]).astimezone(timezone.utc).replace(second=0, microsecond=0)
                 stage = "porównanie zdjęć w historii"
                 observed = datetime.fromisoformat(row["observed"]).astimezone(timezone.utc)
-                print(report_since(page, [Path(file).read_bytes() for file in row["files"]], since, observed) or "NO_MATCH")
+                files = [Path(file).read_bytes() for file in row["files"]]
+                number = report_from_mail_candidates(page, files, row.get("mailCandidates", []))
+                print(number or report_since(page, files, since, observed) or "NO_MATCH")
                 return
             stage = "czas ostatniego zgłoszenia"
             if recent_report(page, row.get("minutes", int(cfg.get("GCK_MIN_INTERVAL_MINUTES", "65")))):
@@ -492,7 +517,7 @@ def main():
         if isinstance(error, (HistoryError, FormFieldError, AttachmentError)):
             stage = str(error)
         if sys.argv[1] in ("--login", "--reconcile"):
-            print("GCK: błąd etapu " + stage, file=sys.stderr)
+            print(f"GCK: błąd etapu {stage} ({type(error).__name__})", file=sys.stderr)
             sys.exit(1)
         if Path(sys.argv[1], "ready").exists():
             return
