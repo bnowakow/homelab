@@ -91,3 +91,9 @@ Tabela `audit_log` (V10): `id`, `at` (UTC), `action`, `incident_id` (bez klucza 
 | 4 | 21 | |
 | 5 | 19 | Od wschodu |
 | 6 | 19 | Od południa |
+
+## Log przebiegu w GCK
+
+`run/gck-verification.log` zapisuje dla szkicu, sprawdzania historii i logowania: numer sprawy, czas każdego etapu, status i ścieżkę odpowiedzi portalu (bez parametrów), wynik kliknięcia wysyłki, próby potwierdzenia oraz operację i limit czasu przy błędzie. Numer sprawy przy sprawdzaniu historii pojawia się po restarcie usługi.
+
+Portal bywa bardzo wolny, więc `draft.py` czeka na strony do 90 s, a na załączniki do 180 s. Aplikacja daje przygotowaniu szkicu 15 minut, a sprawdzaniu historii 30 minut.

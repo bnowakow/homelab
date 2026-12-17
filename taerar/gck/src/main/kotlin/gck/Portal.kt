@@ -266,10 +266,10 @@ class Portal(private val db: NamedParameterJdbcTemplate, private val json: Objec
             }.sortedBy { it.received }.map { it.number }.distinct().take(12)
             log.info("GCK #{}: {} kandydatów z Apple Mail do porównania zdjęć.", id, candidates.size)
             process.outputStream.bufferedWriter().use {
-                it.write(json.writeValueAsString(mapOf("files" to files,"since" to since.toString(),
+                it.write(json.writeValueAsString(mapOf("id" to id,"files" to files,"since" to since.toString(),
                     "observed" to observed.toString(),"mailCandidates" to candidates)))
             }
-            if (!process.waitFor(5,TimeUnit.MINUTES)) {
+            if (!process.waitFor(30,TimeUnit.MINUTES)) {
                 process.destroyForcibly()
                 error("Timeout")
             }
@@ -324,7 +324,7 @@ class Portal(private val db: NamedParameterJdbcTemplate, private val json: Objec
                 .redirectError(ProcessBuilder.Redirect.INHERIT).start()
             browser = process
             process.outputStream.bufferedWriter().use { it.write(json.writeValueAsString(row + ("files" to files))) }
-            repeat(180) {
+            repeat(900) {
                 if (signal.exists()) {
                     db.update("update incident set state='DRAFT',draft_at=clock_timestamp(),revision=revision+1 where id=:id",mapOf("id" to id))
                     // Keep the photos until the browser has finished checking the report.

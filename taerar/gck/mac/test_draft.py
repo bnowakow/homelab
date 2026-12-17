@@ -128,7 +128,7 @@ class PortalTest(unittest.TestCase):
         submit_report(page)
         page.get_by_role.assert_called_once_with("button", name="Zgłoś", exact=True)
         dialog_text = page.get_by_text.return_value
-        dialog_text.wait_for.assert_called_once_with(state="visible", timeout=10000)
+        dialog_text.wait_for.assert_called_once_with(state="visible", timeout=90000)
         confirm = dialog_text.locator.return_value.get_by_role
         confirm.assert_called_once_with("button", name="Wyślij", exact=True)
         confirm.return_value.click.assert_called_once_with(timeout=10000)

@@ -9,7 +9,7 @@ import json
 from pathlib import Path
 import re
 import sys
-from time import sleep
+from time import monotonic, sleep
 from urllib.parse import urlsplit
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError, sync_playwright
 
@@ -20,6 +20,10 @@ import refresh_gck as gck
 
 gck.SECRETS = ROOT / ".env"
 FORM = "/mcity/incidents/add-problem/category.107"
+# The portal can take tens of seconds to answer (login alone was measured at 18 s), so a short
+# limit turns a slow day into a failed report. Attachments are large originals.
+PORTAL_TIMEOUT = 90_000
+DOWNLOAD_TIMEOUT = 180_000
 
 
 def settings():
@@ -39,7 +43,7 @@ def login(page, from_history=False):
     if cookies.is_visible():
         cookies.click()
     gck.submit_login(page, credentials)
-    page.wait_for_url(lambda url: not url.startswith(gck.LOGIN), timeout=15000)
+    page.wait_for_url(lambda url: not url.startswith(gck.LOGIN), timeout=PORTAL_TIMEOUT)
     gck.open_report_list(page)
 
 
@@ -86,7 +90,7 @@ def recent_report(page, minutes):
     grid = page.locator(gck.REPORT_GRID)
     rows = grid.locator(gck.REPORT_ROWS).filter(has=page.locator(gck.DETAILS_LINK))
     try:
-        rows.first.wait_for(state="attached", timeout=10000)
+        rows.first.wait_for(state="attached", timeout=PORTAL_TIMEOUT)
     except PlaywrightTimeoutError:
         raise HistoryError("Brak zgłoszeń do sprawdzenia") from None
     dates = [gck.read_list_fields(row)["Data zgłoszenia"] for row in rows.all()]
@@ -96,7 +100,7 @@ def recent_report(page, minutes):
 def report_rows(page):
     gck.check_page(page, "/mcity/incidents/list/user")
     rows = page.locator(gck.REPORT_GRID).locator(gck.REPORT_ROWS).filter(has=page.locator(gck.DETAILS_LINK))
-    rows.first.wait_for(state="attached", timeout=10000)
+    rows.first.wait_for(state="attached", timeout=PORTAL_TIMEOUT)
     return [gck.read_list_fields(row) for row in rows.all()]
 
 
@@ -110,14 +114,14 @@ def attachments(page, number):
     path = f"/mcity/incidents/preview/id.{number}/view.horizontal"
     gck.navigate(page, gck.ORIGIN + path)
     gck.check_page(page, path)
-    page.get_by_text(f"Podgląd zgłoszenia #{number}", exact=True).first.wait_for(timeout=10000)
+    page.get_by_text(f"Podgląd zgłoszenia #{number}", exact=True).first.wait_for(timeout=PORTAL_TIMEOUT)
     urls = dict.fromkeys(page.locator("#attachmentsContainer a.attachment-download")
                          .evaluate_all("links => links.map(link => link.href)"))
     files = []
     for url in urls:
         if (urlsplit(url).scheme, urlsplit(url).netloc) != ("https", "zglos.gdansk.pl"):
             raise HistoryError("Załącznik spoza portalu GCK")
-        response = page.request.get(url, max_redirects=0)
+        response = page.request.get(url, max_redirects=0, timeout=DOWNLOAD_TIMEOUT)
         try:
             if not response.ok:
                 raise HistoryError(f"Nie udało się odczytać załącznika GCK (HTTP {response.status})")
@@ -188,7 +192,28 @@ def diagnostic(message):
         print("GCK: nie udało się zapisać osobnego logu weryfikacji", file=sys.stderr)
 
 
-def diagnostic_error(step, error):
+class Trace:
+    """Timed stages of one run, so a slow or failing portal step can be told apart later."""
+
+    def __init__(self, mode):
+        self.mode, self.incident = mode, "-"
+        self.stage = "Chrome"
+        self.started = self.since = monotonic()
+
+    def log(self, message):
+        diagnostic(f"incident={self.incident} mode={self.mode} {message}")
+
+    def enter(self, stage):
+        now = monotonic()
+        self.log(f"stage-done step={self.stage} seconds={now - self.since:.1f}")
+        self.stage, self.since = stage, now
+        return stage
+
+    def elapsed(self):
+        return f"stage_seconds={monotonic() - self.since:.1f} total_seconds={monotonic() - self.started:.1f}"
+
+
+def diagnostic_error(step, error, context=""):
     raw = str(error)
     operation = re.match(r"^(Page|Locator|BrowserContext|APIRequestContext)\.([A-Za-z_]+):", raw)
     network = re.search(r"net::ERR_[A-Z_0-9]+", raw)
@@ -199,7 +224,9 @@ def diagnostic_error(step, error):
     else:
         category = network[0] if network else "unknown"
     name = operation[0][:-1] if operation else "-"
-    diagnostic(f"failure step={step} type={type(error).__name__} operation={name} category={category}")
+    limit = re.search(r"Timeout (\d+)ms", raw)
+    diagnostic(f"failure step={step} type={type(error).__name__} operation={name} category={category}"
+               f" timeout_ms={limit[1] if limit else '-'} {context}".rstrip())
 
 
 def all_photos_match(expected, downloaded, signature):
@@ -507,7 +534,7 @@ def submit_report(page):
     gck.check_page(page, FORM)
     page.get_by_role("button", name="Zgłoś", exact=True).click(timeout=10000)
     question = page.get_by_text("Czy na pewno wysłać zgłoszenie?", exact=True)
-    question.wait_for(state="visible", timeout=10000)
+    question.wait_for(state="visible", timeout=PORTAL_TIMEOUT)
     dialog = question.locator(
         "xpath=ancestor::*[@role='dialog' or contains(concat(' ',normalize-space(@class),' '),' modal-content ')][1]"
     )
@@ -523,6 +550,7 @@ def open_gck_browser(interactive):
         try:
             # Reconciliation needs sibling tabs in the same authenticated context.
             context = browser.new_context(locale="pl-PL")
+            context.set_default_timeout(PORTAL_TIMEOUT)
             yield context.new_page()
         finally:
             browser.close()
@@ -531,70 +559,83 @@ def open_gck_browser(interactive):
 def main():
     cfg = settings()
     stage = "Chrome"
+    trace = Trace(sys.argv[1] if sys.argv[1].startswith("--") else "draft")
+    row = None
     try:
+        if sys.argv[1] != "--login":
+            row = json.load(sys.stdin)
+            trace.incident = row.get("id", "-")
         with open_gck_browser(interactive=sys.argv[1] == "--login") as page:
-            stage = "logowanie"
+            stage = trace.enter("logowanie")
+            # Portal answers, without query strings: status and time of every page load.
+            page.on("response", lambda response: response.request.is_navigation_request() and trace.log(
+                f"response status={response.status} path={urlsplit(response.url).path} {trace.elapsed()}"))
             login(page, from_history=sys.argv[1] == "--reconcile")
             if sys.argv[1] == "--login":
                 print("GCK OK")
                 return
-            row = json.load(sys.stdin)
             if sys.argv[1] == "--reconcile":
                 diagnostic("reconcile start authenticated")
                 # Read-only: tells the app whether an interrupted draft was accepted by GCK.
                 since = datetime.fromisoformat(row["since"]).astimezone(timezone.utc).replace(second=0, microsecond=0)
-                stage = "porównanie zdjęć w historii"
+                stage = trace.enter("porównanie zdjęć w historii")
                 observed = datetime.fromisoformat(row["observed"]).astimezone(timezone.utc)
                 files = [Path(file).read_bytes() for file in row["files"]]
-                stage = "porównanie zdjęć zgłoszeń wskazanych przez Apple Mail"
+                stage = trace.enter("porównanie zdjęć zgłoszeń wskazanych przez Apple Mail")
                 number = report_from_mail_candidates(page, files, row.get("mailCandidates", []))
                 if number is None:
                     print("GCK: brak zgodności kandydatów z Mail; sprawdzam całą historię", file=sys.stderr)
-                    stage = "porównanie zdjęć w pełnej historii"
+                    stage = trace.enter("porównanie zdjęć w pełnej historii")
                     number = report_since(page, files, since, observed)
                 diagnostic(f"reconcile complete matched={number is not None}")
                 print(number or "NO_MATCH")
                 return
-            stage = "czas ostatniego zgłoszenia"
+            stage = trace.enter("czas ostatniego zgłoszenia")
             if recent_report(page, row.get("minutes", int(cfg.get("GCK_MIN_INTERVAL_MINUTES", "65")))):
                 sys.exit(75)
             baseline = max(int(report["Numer"]) for report in report_rows(page))
-            stage = "kategoria"
+            stage = trace.enter("kategoria")
             gck.navigate(page, gck.ORIGIN + "/mcity/incidents/category")
             gck.check_page(page, "/mcity/incidents/category")
             page.get_by_role("button", name=re.compile(re.escape(cfg["CATEGORY"]), re.I)).click()
             page.get_by_role("link", name=re.compile(re.escape(cfg["SUBCATEGORY"]), re.I)).click()
             page.wait_for_url(gck.ORIGIN + FORM + "*")
-            stage = "pola formularza"
+            stage = trace.enter("pola formularza")
             fill(page, row, cfg)
-            stage = "załączniki"
+            stage = trace.enter("załączniki")
             attach(page, row["files"])
             Path(sys.argv[1], "ready").touch()
             # Once submission is attempted, leave the case in DRAFT until verified.
             # Do not retry the click if its outcome is uncertain.
             try:
+                trace.enter("wysyłka")
                 submit_report(page)
-            except Exception:
+                trace.log(f"submit clicked {trace.elapsed()}")
+            except Exception as error:
+                diagnostic_error("wysyłka", error, f"incident={trace.incident} {trace.elapsed()}")
                 print("GCK: kliknięcie wysyłki nie dało potwierdzenia; sprawdzam historię", file=sys.stderr)
             # After three checks, the scheduler takes over reconciliation of the DRAFT.
             hashes = file_hashes(row["files"])
             history = page.context.new_page()
-            for _ in range(3):
+            trace.enter("potwierdzenie w historii")
+            for attempt in range(1, 4):
                 sleep(30)
                 try:
                     number = confirmed_report(history, baseline, hashes)
+                    trace.log(f"confirm attempt={attempt} matched={bool(number)} {trace.elapsed()}")
                     if number:
                         marker = Path(sys.argv[1], "confirmed.tmp")
                         marker.write_text(number)
                         marker.replace(Path(sys.argv[1], "confirmed"))
                         return
                 except Exception as error:
+                    diagnostic_error(f"potwierdzenie-{attempt}", error, f"incident={trace.incident} {trace.elapsed()}")
                     print(f"GCK: sprawdzenie historii nie powiodło się ({type(error).__name__})", file=sys.stderr)
     except Exception as error:
         if isinstance(error, (HistoryError, FormFieldError, AttachmentError)):
             stage = str(error)
+        diagnostic_error(stage, error, f"incident={trace.incident} mode={trace.mode} {trace.elapsed()}")
         if sys.argv[1] in ("--login", "--reconcile"):
-            diagnostic_error(stage, error)
             # Playwright may include portal URLs and form data in the exception.
             # Keep only the operation name, never the exception payload.
             operation = re.match(r"^(Page|Locator|BrowserContext|APIRequestContext)\.([A-Za-z_]+):", str(error))
