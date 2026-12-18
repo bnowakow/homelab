@@ -6,19 +6,19 @@ Generated from live, read-only host collection. Models and capacities are system
 
 | Inventory host | Status | Type | Privileged scan | Collected UTC |
 | --- | --- | --- | --- | --- |
-| crashplan.localdomain.bnowakowski.pl | collected | kvm | yes | 2026-12-18T19:37:15+00:00 |
-| proxmox-backup-server.localdomain.bnowakowski.pl | collected | kvm | yes | 2026-12-18T19:37:16+00:00 |
-| proxmox2-old.localdomain.bnowakowski.pl | collected | none | yes | 2026-12-18T19:37:16+00:00 |
-| proxmox3.localdomain.bnowakowski.pl | collected | none | yes | 2026-12-18T19:37:15+00:00 |
-| proxmox4.localdomain.bnowakowski.pl | collected | none | yes | 2026-12-18T19:37:15+00:00 |
-| proxmox5.localdomain.bnowakowski.pl | collected | none | yes | 2026-12-18T19:37:15+00:00 |
-| transmission.localdomain.bnowakowski.pl | collected | kvm | yes | 2026-12-18T19:37:15+00:00 |
-| localhost | collected | none | yes | 2026-12-18T19:37:24+00:00 |
-| aeonus.localdomain.bnowakowski.pl | collected | none | yes | 2026-12-18T19:37:31+00:00 |
+| crashplan.localdomain.bnowakowski.pl | collected | kvm | yes | 2026-12-18T19:38:53+00:00 |
+| proxmox-backup-server.localdomain.bnowakowski.pl | collected | kvm | yes | 2026-12-18T19:38:54+00:00 |
+| proxmox2-old.localdomain.bnowakowski.pl | collected | none | yes | 2026-12-18T19:38:55+00:00 |
+| proxmox3.localdomain.bnowakowski.pl | collected | none | yes | 2026-12-18T19:38:53+00:00 |
+| proxmox4.localdomain.bnowakowski.pl | collected | none | yes | 2026-12-18T19:38:53+00:00 |
+| proxmox5.localdomain.bnowakowski.pl | collected | none | yes | 2026-12-18T19:38:54+00:00 |
+| transmission.localdomain.bnowakowski.pl | collected | kvm | yes | 2026-12-18T19:38:53+00:00 |
+| localhost | collected | none | yes | 2026-12-18T19:39:07+00:00 |
+| aeonus.localdomain.bnowakowski.pl | collected | none | yes | 2026-12-18T19:40:51+00:00 |
 
 ## crashplan.localdomain.bnowakowski.pl
 
-**Type:** Virtual machine (kvm); **collected:** 2026-12-18T19:37:15+00:00; **privileged scan:** yes.
+**Type:** Virtual machine (kvm); **collected:** 2026-12-18T19:38:53+00:00; **privileged scan:** yes.
 
 The system reports virtual hardware. Its CPU, disks and PCI devices may be assigned by a hypervisor; confirm the physical host before selling them.
 
@@ -81,7 +81,7 @@ Power supply, cooling, chassis condition, cables, accessories and cosmetic condi
 
 ## proxmox-backup-server.localdomain.bnowakowski.pl
 
-**Type:** Virtual machine (kvm); **collected:** 2026-12-18T19:37:16+00:00; **privileged scan:** yes.
+**Type:** Virtual machine (kvm); **collected:** 2026-12-18T19:38:54+00:00; **privileged scan:** yes.
 
 The system reports virtual hardware. Its CPU, disks and PCI devices may be assigned by a hypervisor; confirm the physical host before selling them.
 
@@ -145,7 +145,7 @@ Power supply, cooling, chassis condition, cables, accessories and cosmetic condi
 
 ## proxmox2-old.localdomain.bnowakowski.pl
 
-**Type:** Physical or virtualization not detected; **collected:** 2026-12-18T19:37:16+00:00; **privileged scan:** yes.
+**Type:** Physical or virtualization not detected; **collected:** 2026-12-18T19:38:55+00:00; **privileged scan:** yes.
 
 ### System and processor
 
@@ -247,7 +247,7 @@ Power supply, cooling, chassis condition, cables, accessories and cosmetic condi
 
 ## proxmox3.localdomain.bnowakowski.pl
 
-**Type:** Physical or virtualization not detected; **collected:** 2026-12-18T19:37:15+00:00; **privileged scan:** yes.
+**Type:** Physical or virtualization not detected; **collected:** 2026-12-18T19:38:53+00:00; **privileged scan:** yes.
 
 ### System and processor
 
@@ -323,7 +323,7 @@ Power supply, cooling, chassis condition, cables, accessories and cosmetic condi
 
 ## proxmox4.localdomain.bnowakowski.pl
 
-**Type:** Physical or virtualization not detected; **collected:** 2026-12-18T19:37:15+00:00; **privileged scan:** yes.
+**Type:** Physical or virtualization not detected; **collected:** 2026-12-18T19:38:53+00:00; **privileged scan:** yes.
 
 ### System and processor
 
@@ -392,7 +392,7 @@ Power supply, cooling, chassis condition, cables, accessories and cosmetic condi
 
 ## proxmox5.localdomain.bnowakowski.pl
 
-**Type:** Physical or virtualization not detected; **collected:** 2026-12-18T19:37:15+00:00; **privileged scan:** yes.
+**Type:** Physical or virtualization not detected; **collected:** 2026-12-18T19:38:54+00:00; **privileged scan:** yes.
 
 ### System and processor
 
@@ -444,7 +444,7 @@ Power supply, cooling, chassis condition, cables, accessories and cosmetic condi
 
 ## transmission.localdomain.bnowakowski.pl
 
-**Type:** Virtual machine (kvm); **collected:** 2026-12-18T19:37:15+00:00; **privileged scan:** yes.
+**Type:** Virtual machine (kvm); **collected:** 2026-12-18T19:38:53+00:00; **privileged scan:** yes.
 
 The system reports virtual hardware. Its CPU, disks and PCI devices may be assigned by a hypervisor; confirm the physical host before selling them.
 
@@ -507,7 +507,7 @@ Power supply, cooling, chassis condition, cables, accessories and cosmetic condi
 
 ## localhost
 
-**Type:** Physical or virtualization not detected; **collected:** 2026-12-18T19:37:24+00:00; **privileged scan:** yes.
+**Type:** Physical or virtualization not detected; **collected:** 2026-12-18T19:39:07+00:00; **privileged scan:** yes.
 
 ### System and processor
 
@@ -626,7 +626,7 @@ Power supply, cooling, chassis condition, cables, accessories and cosmetic condi
 
 ## aeonus.localdomain.bnowakowski.pl
 
-**Type:** Physical or virtualization not detected; **collected:** 2026-12-18T19:37:31+00:00; **privileged scan:** yes.
+**Type:** Physical or virtualization not detected; **collected:** 2026-12-18T19:40:51+00:00; **privileged scan:** yes.
 
 ### System and processor
 
@@ -682,9 +682,9 @@ Power supply, cooling, chassis condition, cables, accessories and cosmetic condi
 
 | Device | Model | Vendor | Capacity (bytes) | Bus | SMART / wear / errors |
 | --- | --- | --- | --- | --- | --- |
-| sda | ST31000333AS | ATA      | 1000204886016 | sata | SMART unavailable |
-| sdb | SAMSUNG SSD PM871 2.5 7mm 128GB | ATA      | 128035676160 | sata | SMART unavailable |
-| sdc | SAMSUNG MZ7LN256HCHP-00000 | ATA      | 256060514304 | sata | SMART unavailable |
-| nvme0n1 | Lexar SSD NM710 1TB | — | 1000204886016 | nvme | SMART unavailable |
+| sda | ST31000333AS | ATA      | 1000204886016 | sata | passed=True; power_on_hours=54025; reallocated_sector_ct=91; current_pending_sector=0; offline_uncorrectable=0; smartctl_exit_code=32 |
+| sdb | SAMSUNG SSD PM871 2.5 7mm 128GB | ATA      | 128035676160 | sata | passed=False; reallocated_sector_ct=0; wear_leveling_count=2267; smartctl_exit_code=24 |
+| sdc | SAMSUNG MZ7LN256HCHP-00000 | ATA      | 256060514304 | sata | passed=True; power_on_hours=35229; reallocated_sector_ct=0; wear_leveling_count=190 |
+| nvme0n1 | Lexar SSD NM710 1TB | — | 1000204886016 | nvme | passed=True; power_on_hours=784; percentage_used=0; media_errors=0; critical_warning=0 |
 
 Power supply, cooling, chassis condition, cables, accessories and cosmetic condition need physical inspection when not reported above.
