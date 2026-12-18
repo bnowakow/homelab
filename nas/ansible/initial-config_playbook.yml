@@ -70,6 +70,15 @@
       become: true
       when: software_properties_package.rc == 0
 
+    # Physical hosts only: guests have no SMART-capable disks, and smartd
+    # fails to start without devices to monitor.
+    - name: Install smartmontools on physical hosts
+      ansible.builtin.apt:
+        name: smartmontools
+        state: present
+      become: true
+      when: ansible_virtualization_role | default('') != 'guest'
+
     - name: Find sup's home directory
       ansible.builtin.getent:
         database: passwd
