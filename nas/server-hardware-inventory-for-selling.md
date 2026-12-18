@@ -2,23 +2,23 @@
 
 Generated from live, read-only host collection. Models and capacities are system-reported; inspect the actual hardware before advertising it. Serial numbers, MAC addresses, IP addresses, UUIDs and asset tags are intentionally omitted.
 
-**Coverage:** 8 of 9 selected hosts returned usable hardware data. Failed hosts are listed below and must be retried. A VM section describes virtual resources, not independently sellable physical parts.
+**Coverage:** 9 of 9 selected hosts returned usable hardware data. Failed hosts are listed below and must be retried. A VM section describes virtual resources, not independently sellable physical parts.
 
 | Inventory host | Status | Type | Privileged scan | Collected UTC |
 | --- | --- | --- | --- | --- |
-| crashplan.localdomain.bnowakowski.pl | collected | kvm | yes | 2026-12-13T11:56:16+00:00 |
-| proxmox-backup-server.localdomain.bnowakowski.pl | collected | kvm | yes | 2026-12-13T11:56:17+00:00 |
-| proxmox2-old.localdomain.bnowakowski.pl | collected | none | yes | 2026-12-13T11:56:19+00:00 |
-| proxmox3.localdomain.bnowakowski.pl | collected | none | yes | 2026-12-13T11:56:16+00:00 |
-| proxmox4.localdomain.bnowakowski.pl | collected | none | yes | 2026-12-13T11:56:16+00:00 |
-| proxmox5.localdomain.bnowakowski.pl | collected | none | yes | 2026-12-13T11:56:17+00:00 |
-| transmission.localdomain.bnowakowski.pl | collected | kvm | yes | 2026-12-13T11:56:16+00:00 |
-| localhost | collected | none | yes | 2026-12-13T11:56:30+00:00 |
-| aeonus.localdomain.bnowakowski.pl | failed | — | no | — |
+| crashplan.localdomain.bnowakowski.pl | collected | kvm | yes | 2026-12-18T19:27:48+00:00 |
+| proxmox-backup-server.localdomain.bnowakowski.pl | collected | kvm | yes | 2026-12-18T19:27:49+00:00 |
+| proxmox2-old.localdomain.bnowakowski.pl | collected | none | yes | 2026-12-18T19:27:49+00:00 |
+| proxmox3.localdomain.bnowakowski.pl | collected | none | yes | 2026-12-18T19:27:48+00:00 |
+| proxmox4.localdomain.bnowakowski.pl | collected | none | yes | 2026-12-18T19:27:48+00:00 |
+| proxmox5.localdomain.bnowakowski.pl | collected | none | yes | 2026-12-18T19:27:48+00:00 |
+| transmission.localdomain.bnowakowski.pl | collected | kvm | yes | 2026-12-18T19:27:48+00:00 |
+| localhost | collected | none | yes | 2026-12-18T19:28:07+00:00 |
+| aeonus.localdomain.bnowakowski.pl | collected | none | yes | 2026-12-18T19:28:17+00:00 |
 
 ## crashplan.localdomain.bnowakowski.pl
 
-**Type:** Virtual machine (kvm); **collected:** 2026-12-13T11:56:16+00:00; **privileged scan:** yes.
+**Type:** Virtual machine (kvm); **collected:** 2026-12-18T19:27:48+00:00; **privileged scan:** yes.
 
 The system reports virtual hardware. Its CPU, disks and PCI devices may be assigned by a hypervisor; confirm the physical host before selling them.
 
@@ -81,7 +81,7 @@ Power supply, cooling, chassis condition, cables, accessories and cosmetic condi
 
 ## proxmox-backup-server.localdomain.bnowakowski.pl
 
-**Type:** Virtual machine (kvm); **collected:** 2026-12-13T11:56:17+00:00; **privileged scan:** yes.
+**Type:** Virtual machine (kvm); **collected:** 2026-12-18T19:27:49+00:00; **privileged scan:** yes.
 
 The system reports virtual hardware. Its CPU, disks and PCI devices may be assigned by a hypervisor; confirm the physical host before selling them.
 
@@ -145,7 +145,7 @@ Power supply, cooling, chassis condition, cables, accessories and cosmetic condi
 
 ## proxmox2-old.localdomain.bnowakowski.pl
 
-**Type:** Physical or virtualization not detected; **collected:** 2026-12-13T11:56:19+00:00; **privileged scan:** yes.
+**Type:** Physical or virtualization not detected; **collected:** 2026-12-18T19:27:49+00:00; **privileged scan:** yes.
 
 ### System and processor
 
@@ -216,48 +216,38 @@ Power supply, cooling, chassis condition, cables, accessories and cosmetic condi
 
 | Device | Model | Vendor | Capacity (bytes) | Bus | SMART / wear / errors |
 | --- | --- | --- | --- | --- | --- |
-| sda | VIRTUAL-DISK | IET      | 2164260864 | iscsi | passed=True; smartctl_exit_code=4 |
-| sdb | VIRTUAL-DISK | IET      | 10754195456 | iscsi | passed=True; smartctl_exit_code=4 |
-| sdc | VIRTUAL-DISK | IET      | 268435456 | iscsi | passed=True; smartctl_exit_code=4 |
-| sdd | VIRTUAL-DISK | IET      | 5385486336 | iscsi | passed=True; smartctl_exit_code=4 |
-| sde | VIRTUAL-DISK | IET      | 268435456 | iscsi | passed=True; smartctl_exit_code=4 |
-| sdf | VIRTUAL-DISK | IET      | 30064771072 | iscsi | passed=True; smartctl_exit_code=4 |
+| sda | VIRTUAL-DISK | IET      | 268435456 | iscsi | passed=True; smartctl_exit_code=4 |
+| sdb | VIRTUAL-DISK | IET      | 1073741824 | iscsi | passed=True; smartctl_exit_code=4 |
+| sdd | VIRTUAL-DISK | IET      | 1073741824 | iscsi | passed=True; smartctl_exit_code=4 |
+| sde | VIRTUAL-DISK | IET      | 10754195456 | iscsi | passed=True; smartctl_exit_code=4 |
+| sdf | VIRTUAL-DISK | IET      | 268435456 | iscsi | passed=True; smartctl_exit_code=4 |
 | sdg | VIRTUAL-DISK | IET      | 268435456 | iscsi | passed=True; smartctl_exit_code=4 |
-| sdh | VIRTUAL-DISK | IET      | 10737418240 | iscsi | passed=True; smartctl_exit_code=4 |
+| sdh | VIRTUAL-DISK | IET      | 12884901888 | iscsi | passed=True; smartctl_exit_code=4 |
 | sdi | VIRTUAL-DISK | IET      | 268435456 | iscsi | passed=True; smartctl_exit_code=4 |
 | sdj | VIRTUAL-DISK | IET      | 268435456 | iscsi | passed=True; smartctl_exit_code=4 |
-| sdk | VIRTUAL-DISK | IET      | 268435456 | iscsi | passed=True; smartctl_exit_code=4 |
+| sdk | VIRTUAL-DISK | IET      | 1073741824 | iscsi | passed=True; smartctl_exit_code=4 |
 | sdl | VIRTUAL-DISK | IET      | 268435456 | iscsi | passed=True; smartctl_exit_code=4 |
 | sdm | VIRTUAL-DISK | IET      | 268435456 | iscsi | passed=True; smartctl_exit_code=4 |
-| sdn | VIRTUAL-DISK | IET      | 268435456 | iscsi | passed=True; smartctl_exit_code=4 |
-| sdo | VIRTUAL-DISK | IET      | 268435456 | iscsi | passed=True; smartctl_exit_code=4 |
-| sdp | VIRTUAL-DISK | IET      | 1073741824 | iscsi | passed=True; smartctl_exit_code=4 |
-| sdq | VIRTUAL-DISK | IET      | 1073741824 | iscsi | passed=True; smartctl_exit_code=4 |
-| sdr | VIRTUAL-DISK | IET      | 12884901888 | iscsi | passed=True; smartctl_exit_code=4 |
-| sds | VIRTUAL-DISK | IET      | 1073741824 | iscsi | passed=True; smartctl_exit_code=4 |
+| sdn | VIRTUAL-DISK | IET      | 1073741824 | iscsi | passed=True; smartctl_exit_code=4 |
+| sdo | VIRTUAL-DISK | IET      | 10737418240 | iscsi | passed=True; smartctl_exit_code=4 |
+| sdp | VIRTUAL-DISK | IET      | 10737418240 | iscsi | passed=True; smartctl_exit_code=4 |
+| sdq | VIRTUAL-DISK | IET      | 268435456 | iscsi | passed=True; smartctl_exit_code=4 |
+| sdr | VIRTUAL-DISK | IET      | 1073741824 | iscsi | passed=True; smartctl_exit_code=4 |
+| sds | VIRTUAL-DISK | IET      | 268435456 | iscsi | passed=True; smartctl_exit_code=4 |
 | sdt | VIRTUAL-DISK | IET      | 268435456 | iscsi | passed=True; smartctl_exit_code=4 |
 | sdu | VIRTUAL-DISK | IET      | 268435456 | iscsi | passed=True; smartctl_exit_code=4 |
 | sdv | VIRTUAL-DISK | IET      | 268435456 | iscsi | passed=True; smartctl_exit_code=4 |
-| sdw | VIRTUAL-DISK | IET      | 268435456 | iscsi | passed=True; smartctl_exit_code=4 |
+| sdw | VIRTUAL-DISK | IET      | 5385486336 | iscsi | passed=True; smartctl_exit_code=4 |
 | sdx | VIRTUAL-DISK | IET      | 268435456 | iscsi | passed=True; smartctl_exit_code=4 |
-| sdy | VIRTUAL-DISK | IET      | 268435456 | iscsi | passed=True; smartctl_exit_code=4 |
-| sdz | VIRTUAL-DISK | IET      | 268435456 | iscsi | passed=True; smartctl_exit_code=4 |
-| sdaa | VIRTUAL-DISK | IET      | 1073741824 | iscsi | passed=True; smartctl_exit_code=4 |
-| sdab | VIRTUAL-DISK | IET      | 10737418240 | iscsi | passed=True; smartctl_exit_code=4 |
-| sdac | VIRTUAL-DISK | IET      | 268435456 | iscsi | passed=True; smartctl_exit_code=4 |
-| sdad | VIRTUAL-DISK | IET      | 19327352832 | iscsi | passed=True; smartctl_exit_code=4 |
-| sdae | VIRTUAL-DISK | IET      | 268435456 | iscsi | passed=True; smartctl_exit_code=4 |
-| sdaf | VIRTUAL-DISK | IET      | 1073741824 | iscsi | passed=True; smartctl_exit_code=4 |
-| sdag | VIRTUAL-DISK | IET      | 1073741824 | iscsi | passed=True; smartctl_exit_code=4 |
-| sdah | VIRTUAL-DISK | IET      | 1073741824 | iscsi | passed=True; smartctl_exit_code=4 |
-| sdai | VIRTUAL-DISK | IET      | 268435456 | iscsi | passed=True; smartctl_exit_code=4 |
-| nvme0n1 | WD Green SN3000 500GB | — | 500107862016 | nvme | passed=True; power_on_hours=256; percentage_used=3; media_errors=0; critical_warning=0 |
+| sdy | VIRTUAL-DISK | IET      | 2164260864 | iscsi | passed=True; smartctl_exit_code=4 |
+| sdz | VIRTUAL-DISK | IET      | 19327352832 | iscsi | passed=True; smartctl_exit_code=4 |
+| nvme0n1 | WD Green SN3000 500GB | — | 500107862016 | nvme | passed=True; power_on_hours=348; percentage_used=4; media_errors=0; critical_warning=0 |
 
 Power supply, cooling, chassis condition, cables, accessories and cosmetic condition need physical inspection when not reported above.
 
 ## proxmox3.localdomain.bnowakowski.pl
 
-**Type:** Physical or virtualization not detected; **collected:** 2026-12-13T11:56:16+00:00; **privileged scan:** yes.
+**Type:** Physical or virtualization not detected; **collected:** 2026-12-18T19:27:48+00:00; **privileged scan:** yes.
 
 ### System and processor
 
@@ -304,26 +294,36 @@ Power supply, cooling, chassis condition, cables, accessories and cosmetic condi
 
 | Device | Model | Vendor | Capacity (bytes) | Bus | SMART / wear / errors |
 | --- | --- | --- | --- | --- | --- |
-| sda | VIRTUAL-DISK | IET      | 268435456 | iscsi | passed=True; smartctl_exit_code=4 |
+| sda | VIRTUAL-DISK | IET      | 1073741824 | iscsi | passed=True; smartctl_exit_code=4 |
 | sdb | VIRTUAL-DISK | IET      | 1073741824 | iscsi | passed=True; smartctl_exit_code=4 |
 | sdc | VIRTUAL-DISK | IET      | 268435456 | iscsi | passed=True; smartctl_exit_code=4 |
 | sdd | VIRTUAL-DISK | IET      | 268435456 | iscsi | passed=True; smartctl_exit_code=4 |
 | sde | VIRTUAL-DISK | IET      | 268435456 | iscsi | passed=True; smartctl_exit_code=4 |
-| sdf | VIRTUAL-DISK | IET      | 1073741824 | iscsi | passed=True; smartctl_exit_code=4 |
+| sdf | VIRTUAL-DISK | IET      | 30064771072 | iscsi | passed=True; smartctl_exit_code=4 |
 | sdg | VIRTUAL-DISK | IET      | 1073741824 | iscsi | passed=True; smartctl_exit_code=4 |
-| sdh | VIRTUAL-DISK | IET      | 268435456 | iscsi | passed=True; smartctl_exit_code=4 |
+| sdh | VIRTUAL-DISK | IET      | 1073741824 | iscsi | passed=True; smartctl_exit_code=4 |
 | sdi | VIRTUAL-DISK | IET      | 268435456 | iscsi | passed=True; smartctl_exit_code=4 |
 | sdj | VIRTUAL-DISK | IET      | 268435456 | iscsi | passed=True; smartctl_exit_code=4 |
-| sdk | VIRTUAL-DISK | IET      | 4294967296 | iscsi | passed=True; smartctl_exit_code=4 |
-| sdl | VIRTUAL-DISK | IET      | 10485760 | iscsi | passed=True; smartctl_exit_code=4 |
-| sdm | VIRTUAL-DISK | IET      | 536870912 | iscsi | passed=True; smartctl_exit_code=4 |
-| nvme0n1 | Apacer AS2280P4 512GB | — | 512110190592 | nvme | passed=True; power_on_hours=21368; percentage_used=54; media_errors=0; critical_warning=0 |
+| sdk | VIRTUAL-DISK | IET      | 268435456 | iscsi | passed=True; smartctl_exit_code=4 |
+| sdl | VIRTUAL-DISK | IET      | 268435456 | iscsi | passed=True; smartctl_exit_code=4 |
+| sdm | VIRTUAL-DISK | IET      | 268435456 | iscsi | passed=True; smartctl_exit_code=4 |
+| sdn | VIRTUAL-DISK | IET      | 4294967296 | iscsi | passed=True; smartctl_exit_code=4 |
+| sdo | VIRTUAL-DISK | IET      | 268435456 | iscsi | passed=True; smartctl_exit_code=4 |
+| sdp | VIRTUAL-DISK | IET      | 268435456 | iscsi | passed=True; smartctl_exit_code=4 |
+| sdq | VIRTUAL-DISK | IET      | 536870912 | iscsi | passed=True; smartctl_exit_code=4 |
+| sdr | VIRTUAL-DISK | IET      | 268435456 | iscsi | passed=True; smartctl_exit_code=4 |
+| sds | VIRTUAL-DISK | IET      | 268435456 | iscsi | passed=True; smartctl_exit_code=4 |
+| sdt | VIRTUAL-DISK | IET      | 10485760 | iscsi | passed=True; smartctl_exit_code=4 |
+| sdu | VIRTUAL-DISK | IET      | 268435456 | iscsi | passed=True; smartctl_exit_code=4 |
+| sdv | VIRTUAL-DISK | IET      | 268435456 | iscsi | passed=True; smartctl_exit_code=4 |
+| sdw | VIRTUAL-DISK | IET      | 1073741824 | iscsi | passed=True; smartctl_exit_code=4 |
+| nvme0n1 | Apacer AS2280P4 512GB | — | 512110190592 | nvme | passed=True; power_on_hours=21497; percentage_used=54; media_errors=0; critical_warning=0 |
 
 Power supply, cooling, chassis condition, cables, accessories and cosmetic condition need physical inspection when not reported above.
 
 ## proxmox4.localdomain.bnowakowski.pl
 
-**Type:** Physical or virtualization not detected; **collected:** 2026-12-13T11:56:16+00:00; **privileged scan:** yes.
+**Type:** Physical or virtualization not detected; **collected:** 2026-12-18T19:27:48+00:00; **privileged scan:** yes.
 
 ### System and processor
 
@@ -386,13 +386,13 @@ Power supply, cooling, chassis condition, cables, accessories and cosmetic condi
 
 | Device | Model | Vendor | Capacity (bytes) | Bus | SMART / wear / errors |
 | --- | --- | --- | --- | --- | --- |
-| nvme0n1 | ADATA LEGEND 710 | — | 512110190592 | nvme | passed=True; power_on_hours=7068; percentage_used=52; media_errors=0; critical_warning=0 |
+| nvme0n1 | ADATA LEGEND 710 | — | 512110190592 | nvme | passed=True; power_on_hours=7133; percentage_used=52; media_errors=0; critical_warning=0 |
 
 Power supply, cooling, chassis condition, cables, accessories and cosmetic condition need physical inspection when not reported above.
 
 ## proxmox5.localdomain.bnowakowski.pl
 
-**Type:** Physical or virtualization not detected; **collected:** 2026-12-13T11:56:17+00:00; **privileged scan:** yes.
+**Type:** Physical or virtualization not detected; **collected:** 2026-12-18T19:27:48+00:00; **privileged scan:** yes.
 
 ### System and processor
 
@@ -438,13 +438,13 @@ Power supply, cooling, chassis condition, cables, accessories and cosmetic condi
 
 | Device | Model | Vendor | Capacity (bytes) | Bus | SMART / wear / errors |
 | --- | --- | --- | --- | --- | --- |
-| nvme0n1 | INTEL SSDPEKNW512G8H | — | 512110190592 | nvme | passed=True; power_on_hours=11393; percentage_used=14; media_errors=0; critical_warning=0 |
+| nvme0n1 | INTEL SSDPEKNW512G8H | — | 512110190592 | nvme | passed=True; power_on_hours=11520; percentage_used=15; media_errors=0; critical_warning=0 |
 
 Power supply, cooling, chassis condition, cables, accessories and cosmetic condition need physical inspection when not reported above.
 
 ## transmission.localdomain.bnowakowski.pl
 
-**Type:** Virtual machine (kvm); **collected:** 2026-12-13T11:56:16+00:00; **privileged scan:** yes.
+**Type:** Virtual machine (kvm); **collected:** 2026-12-18T19:27:48+00:00; **privileged scan:** yes.
 
 The system reports virtual hardware. Its CPU, disks and PCI devices may be assigned by a hypervisor; confirm the physical host before selling them.
 
@@ -454,7 +454,7 @@ The system reports virtual hardware. Its CPU, disks and PCI devices may be assig
 | --- | --- |
 | System | QEMU Standard PC (Q35 + ICH9, 2009) |
 | Motherboard | — |
-| CPU | AMD Ryzen 5 PRO 2400GE w/ Radeon Vega Graphics |
+| CPU | Intel(R) Core(TM) i9-10900T CPU @ 1.90GHz |
 | CPU topology | 1 socket(s), 4 cores/socket, 1 threads/core |
 | BIOS | Proxmox distribution of EDK II 4.2026.08-1; date 08/26/2026 |
 | Chassis | QEMU; Other |
@@ -507,7 +507,7 @@ Power supply, cooling, chassis condition, cables, accessories and cosmetic condi
 
 ## localhost
 
-**Type:** Physical or virtualization not detected; **collected:** 2026-12-13T11:56:30+00:00; **privileged scan:** yes.
+**Type:** Physical or virtualization not detected; **collected:** 2026-12-18T19:28:07+00:00; **privileged scan:** yes.
 
 ### System and processor
 
@@ -608,22 +608,83 @@ EDAC: mc0 131072 MiB.
 
 | Device | Model | Vendor | Capacity (bytes) | Bus | SMART / wear / errors |
 | --- | --- | --- | --- | --- | --- |
-| sda | ST8000VN004-3CP101 | ATA      | 8001563222016 | sas | passed=True; power_on_hours=15491; reallocated_sector_ct=0; current_pending_sector=0; offline_uncorrectable=0 |
-| sdb | ST8000NE001 | ATA      | 8001563222016 | sas | passed=True; power_on_hours=14843; reallocated_sector_ct=0; current_pending_sector=0; offline_uncorrectable=0 |
-| sdc | HGST HDN726040ALE614 | ATA      | 4000787030016 | sas | passed=True; power_on_hours=64924; reallocated_sector_ct=0; current_pending_sector=0; offline_uncorrectable=0 |
-| sdd | HGST HDN726040ALE614 | ATA      | 4000787030016 | sas | passed=True; power_on_hours=61179; reallocated_sector_ct=0; current_pending_sector=0; offline_uncorrectable=0; smartctl_exit_code=64 |
-| sde | TOSHIBA MG04ACA400NY | ATA      | 4000787030016 | sas | passed=True; power_on_hours=37970; reallocated_sector_ct=0; offline_uncorrectable=0 |
-| sdf | HGST HDN726040ALE614 | ATA      | 4000787030016 | sas | passed=True; power_on_hours=64662; reallocated_sector_ct=0; current_pending_sector=0; offline_uncorrectable=0; smartctl_exit_code=64 |
-| sdg | ST8000NM017B-2TJ103 | ATA      | 8001563222016 | sas | passed=True; power_on_hours=14844; reallocated_sector_ct=0; current_pending_sector=0; offline_uncorrectable=0 |
-| sdh | ST8000NM012A-2KE131 | ATA      | 8001563222016 | sas | passed=True; power_on_hours=8485; reallocated_sector_ct=0; current_pending_sector=0; offline_uncorrectable=0; smartctl_exit_code=32 |
-| sdi | HGST HDN726040ALE614 | ATA      | 4000787030016 | sas | passed=True; power_on_hours=44086; reallocated_sector_ct=0; current_pending_sector=0; offline_uncorrectable=0; smartctl_exit_code=64 |
-| sdj | ST8000NM012A-2KE131 | ATA      | 8001563222016 | sata | passed=True; power_on_hours=15327; reallocated_sector_ct=0; current_pending_sector=0; offline_uncorrectable=0 |
-| sdk | SSDPR-CX400-256-G2 | ATA      | 256060514304 | sata | passed=True; power_on_hours=13862; reallocated_sector_ct=0; wear_leveling_count=8258894; current_pending_sector=0; offline_uncorrectable=0 |
-| sdl | ST8000NM012A-2KE131 | ATA      | 8001563222016 | sata | passed=True; power_on_hours=15055; reallocated_sector_ct=0; current_pending_sector=0; offline_uncorrectable=0; smartctl_exit_code=32 |
-| sdm | Samsung SSD 750 EVO 250GB | ATA      | 250059350016 | sata | passed=True; power_on_hours=45346; reallocated_sector_ct=0; wear_leveling_count=1308 |
+| sda | ST8000VN004-3CP101 | ATA      | 8001563222016 | sas | passed=True; power_on_hours=15618; reallocated_sector_ct=0; current_pending_sector=0; offline_uncorrectable=0 |
+| sdb | TOSHIBA MG04ACA400NY | ATA      | 4000787030016 | sas | passed=True; power_on_hours=38097; reallocated_sector_ct=0; offline_uncorrectable=0 |
+| sdc | HGST HDN726040ALE614 | ATA      | 4000787030016 | sas | passed=True; power_on_hours=61307; reallocated_sector_ct=0; current_pending_sector=0; offline_uncorrectable=0; smartctl_exit_code=64 |
+| sdd | HGST HDN726040ALE614 | ATA      | 4000787030016 | sas | passed=True; power_on_hours=65052; reallocated_sector_ct=0; current_pending_sector=0; offline_uncorrectable=0 |
+| sde | ST8000NE001 | ATA      | 8001563222016 | sas | passed=True; power_on_hours=14971; reallocated_sector_ct=0; current_pending_sector=0; offline_uncorrectable=0 |
+| sdf | HGST HDN726040ALE614 | ATA      | 4000787030016 | sas | passed=True; power_on_hours=64789; reallocated_sector_ct=0; current_pending_sector=0; offline_uncorrectable=0; smartctl_exit_code=64 |
+| sdg | ST8000NM012A-2KE131 | ATA      | 8001563222016 | sata | passed=True; power_on_hours=15454; reallocated_sector_ct=0; current_pending_sector=0; offline_uncorrectable=0 |
+| sdh | SSDPR-CX400-256-G2 | ATA      | 256060514304 | sata | passed=True; power_on_hours=13990; reallocated_sector_ct=0; wear_leveling_count=12201030; current_pending_sector=0; offline_uncorrectable=0 |
+| sdi | ST8000NM012A-2KE131 | ATA      | 8001563222016 | sata | passed=True; power_on_hours=15182; reallocated_sector_ct=0; current_pending_sector=0; offline_uncorrectable=0; smartctl_exit_code=32 |
+| sdj | Samsung SSD 750 EVO 250GB | ATA      | 250059350016 | sata | passed=True; power_on_hours=45474; reallocated_sector_ct=0; wear_leveling_count=1316 |
+| sdk | ST8000NM017B-2TJ103 | ATA      | 8001563222016 | sas | passed=True; power_on_hours=14971; reallocated_sector_ct=0; current_pending_sector=0; offline_uncorrectable=0 |
+| sdl | ST8000NM012A-2KE131 | ATA      | 8001563222016 | sas | passed=True; power_on_hours=8613; reallocated_sector_ct=0; current_pending_sector=0; offline_uncorrectable=0; smartctl_exit_code=32 |
+| sdm | HGST HDN726040ALE614 | ATA      | 4000787030016 | sas | passed=True; power_on_hours=44213; reallocated_sector_ct=0; current_pending_sector=0; offline_uncorrectable=0; smartctl_exit_code=64 |
 
 Power supply, cooling, chassis condition, cables, accessories and cosmetic condition need physical inspection when not reported above.
 
 ## aeonus.localdomain.bnowakowski.pl
 
-**Collection failed:** no usable hardware record was returned for this host. Retry when it is reachable.
+**Type:** Physical or virtualization not detected; **collected:** 2026-12-18T19:28:17+00:00; **privileged scan:** yes.
+
+### System and processor
+
+| Component | Reported detail |
+| --- | --- |
+| System | Gigabyte Technology Co., Ltd. Z370 HD3P |
+| Motherboard | Gigabyte Technology Co., Ltd. Z370 HD3P-CF Default string |
+| CPU | Intel(R) Core(TM) i5-8600K CPU @ 3.60GHz |
+| CPU topology | 1 socket(s), 6 cores/socket, 1 threads/core |
+| BIOS | American Megatrends Inc. F14; date 11/13/2021 |
+| Chassis | Default string; Desktop |
+| Power supply | To Be Filled By O.E.M. To Be Filled By O.E.M. Unknown |
+
+### Memory
+
+| Slot | Capacity | Type | Part number | Configured speed | Width |
+| --- | --- | --- | --- | --- | --- |
+| ChannelA-DIMM1 | 16 GB | DDR4 | DDR4 3200 | 3200 MT/s | 64 bits data / 64 bits total |
+| ChannelB-DIMM1 | 16 GB | DDR4 | DDR4 3200 | 3200 MT/s | 64 bits data / 64 bits total |
+
+### PCI devices and controllers
+
+| PCI address | Device | Subsystem | Driver |
+| --- | --- | --- | --- |
+| 0000:00:00.0 | Host bridge [0600]: Intel Corporation 8th Gen Core Processor Host Bridge/DRAM Registers [8086:3ec2] (rev 07) | Gigabyte Technology Co., Ltd Device [1458:5000] | skl_uncore |
+| 0000:00:01.0 | PCI bridge [0604]: Intel Corporation 6th-10th Gen Core Processor PCIe Controller (x16) [8086:1901] (rev 07) | Gigabyte Technology Co., Ltd Device [1458:5000] | pcieport |
+| 0000:00:08.0 | System peripheral [0880]: Intel Corporation Xeon E3-1200 v5/v6 / E3-1500 v5 / 6th/7th/8th Gen Core Processor Gaussian Mixture Model [8086:1911] | Gigabyte Technology Co., Ltd Device [1458:5000] | — |
+| 0000:00:14.0 | USB controller [0c03]: Intel Corporation 200 Series/Z370 Chipset Family USB 3.0 xHCI Controller [8086:a2af] | Gigabyte Technology Co., Ltd Device [1458:5007] | xhci_hcd |
+| 0000:00:16.0 | Communication controller [0780]: Intel Corporation 200 Series PCH CSME HECI #1 [8086:a2ba] | Gigabyte Technology Co., Ltd Device [1458:1c3a] | mei_me |
+| 0000:00:17.0 | SATA controller [0106]: Intel Corporation 200 Series PCH SATA controller [AHCI mode] [8086:a282] | Gigabyte Technology Co., Ltd Device [1458:b005] | ahci |
+| 0000:00:1b.0 | PCI bridge [0604]: Intel Corporation 200 Series PCH PCI Express Root Port #17 [8086:a2e7] (rev f0) | Gigabyte Technology Co., Ltd Device [1458:5001] | pcieport |
+| 0000:00:1b.2 | PCI bridge [0604]: Intel Corporation 200 Series PCH PCI Express Root Port #19 [8086:a2e9] (rev f0) | Gigabyte Technology Co., Ltd Device [1458:5001] | pcieport |
+| 0000:00:1b.3 | PCI bridge [0604]: Intel Corporation 200 Series PCH PCI Express Root Port #20 [8086:a2ea] (rev f0) | Gigabyte Technology Co., Ltd Device [1458:5001] | pcieport |
+| 0000:00:1b.4 | PCI bridge [0604]: Intel Corporation 200 Series PCH PCI Express Root Port #21 [8086:a2eb] (rev f0) | Gigabyte Technology Co., Ltd Device [1458:5001] | pcieport |
+| 0000:00:1c.0 | PCI bridge [0604]: Intel Corporation 200 Series PCH PCI Express Root Port #1 [8086:a290] (rev f0) | Gigabyte Technology Co., Ltd Device [1458:5001] | pcieport |
+| 0000:00:1c.2 | PCI bridge [0604]: Intel Corporation 200 Series PCH PCI Express Root Port #3 [8086:a292] (rev f0) | Gigabyte Technology Co., Ltd Device [1458:5001] | pcieport |
+| 0000:00:1c.3 | PCI bridge [0604]: Intel Corporation 200 Series PCH PCI Express Root Port #4 [8086:a293] (rev f0) | Gigabyte Technology Co., Ltd Device [1458:5001] | pcieport |
+| 0000:00:1c.4 | PCI bridge [0604]: Intel Corporation 200 Series PCH PCI Express Root Port #5 [8086:a294] (rev f0) | Gigabyte Technology Co., Ltd Device [1458:5001] | pcieport |
+| 0000:00:1c.6 | PCI bridge [0604]: Intel Corporation 200 Series PCH PCI Express Root Port #7 [8086:a296] (rev f0) | Gigabyte Technology Co., Ltd Device [1458:5001] | pcieport |
+| 0000:00:1d.0 | PCI bridge [0604]: Intel Corporation 200 Series PCH PCI Express Root Port #9 [8086:a298] (rev f0) | Gigabyte Technology Co., Ltd Device [1458:5001] | pcieport |
+| 0000:00:1f.0 | ISA bridge [0601]: Intel Corporation Z370 Chipset LPC/eSPI Controller [8086:a2c9] | Gigabyte Technology Co., Ltd Device [1458:5001] | — |
+| 0000:00:1f.2 | Memory controller [0580]: Intel Corporation 200 Series/Z370 Chipset Family Power Management Controller [8086:a2a1] | Gigabyte Technology Co., Ltd Device [1458:5001] | — |
+| 0000:00:1f.3 | Audio device [0403]: Intel Corporation 200 Series PCH HD Audio [8086:a2f0] | Gigabyte Technology Co., Ltd Device [1458:a182] | snd_hda_intel |
+| 0000:00:1f.4 | SMBus [0c05]: Intel Corporation 200 Series/Z370 Chipset Family SMBus Controller [8086:a2a3] | Gigabyte Technology Co., Ltd Device [1458:5001] | i801_smbus |
+| 0000:00:1f.6 | Ethernet controller [0200]: Intel Corporation Ethernet Connection (2) I219-V [8086:15b8] | Gigabyte Technology Co., Ltd Device [1458:e000] | e1000e |
+| 0000:01:00.0 | VGA compatible controller [0300]: NVIDIA Corporation AD104 [GeForce RTX 4070] [10de:2786] (rev a1) | ASUSTeK Computer Inc. Device [1043:88ec] | nvidia |
+| 0000:01:00.1 | Audio device [0403]: NVIDIA Corporation AD104 High Definition Audio Controller [10de:22bc] (rev a1) | ASUSTeK Computer Inc. Device [1043:88ec] | snd_hda_intel |
+| 0000:03:00.0 | PCI bridge [0604]: Integrated Technology Express, Inc. IT8892E PCIe to PCI Bridge [1283:8892] (rev 71) | — | — |
+| 0000:0a:00.0 | USB controller [0c03]: ASMedia Technology Inc. ASM2142/ASM3142 USB 3.1 Host Controller [1b21:2142] | Gigabyte Technology Co., Ltd Device [1458:5007] | xhci_hcd |
+| 0000:0c:00.0 | Non-Volatile memory controller [0108]: Shenzhen Longsys Electronics Co., Ltd. Lexar NM790 / Patriot Viper VP4300 Lite NVMe SSD (DRAM-less) [1d97:1602] (rev 01) | Shenzhen Longsys Electronics Co., Ltd. Lexar NM790 / Patriot Viper VP4300 Lite NVMe SSD (DRAM-less) [1d97:1602] | nvme |
+
+### Physical disks and health
+
+| Device | Model | Vendor | Capacity (bytes) | Bus | SMART / wear / errors |
+| --- | --- | --- | --- | --- | --- |
+| sda | ST31000333AS | ATA      | 1000204886016 | sata | SMART unavailable |
+| sdb | SAMSUNG SSD PM871 2.5 7mm 128GB | ATA      | 128035676160 | sata | SMART unavailable |
+| sdc | SAMSUNG MZ7LN256HCHP-00000 | ATA      | 256060514304 | sata | SMART unavailable |
+| nvme0n1 | Lexar SSD NM710 1TB | — | 1000204886016 | nvme | SMART unavailable |
+
+Power supply, cooling, chassis condition, cables, accessories and cosmetic condition need physical inspection when not reported above.
