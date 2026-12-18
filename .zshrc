@@ -107,3 +107,7 @@ bindkey -M viins '^[OB' history-substring-search-down
 #THIS MUST BE AT THE END OF THE FILE FOR SDKMAN TO WORK!!!
 export SDKMAN_DIR="$HOME/.sdkman"
 [[ -s "$HOME/.sdkman/bin/sdkman-init.sh" ]] && source "$HOME/.sdkman/bin/sdkman-init.sh"
+
+# >>> Codex installer >>>
+export PATH="/mnt/MargokPool/home/sup/.local/bin:$PATH"
+# <<< Codex installer <<<

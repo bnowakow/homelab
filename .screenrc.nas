@@ -113,94 +113,26 @@ defencoding UTF-8
 shell -zsh
 
 # 0 
-chdir /mnt/MargokPool/home/sup/code/medihunter-kasia
-screen -t medi-kasia
 
-#
-#chdir /mnt/MargokPool/home/sup/code/medihunter-kuba
-#screen -t medi-kuba
-
-#
-#chdir /mnt/MargokPool/home/sup/code/crashplan-docker
-#screen -t crashplan
-
-#
-#chdir /etc/zabbix/zabbix_agent2.d/homelab/nas/zabbix
-#screen -t zabbix1
-
-# 
-#chdir /etc/zabbix/zabbix_agent2.d/homelab/nas/zabbix
-#screen -t zabbix2
-
-# 1
-chdir /mnt/MargokPool/home/sup/code/facebook-post-commenter
-screen -t facebook1
-
-#
-#chdir /mnt/MargokPool/home/sup/code/facebook-post-commenter
-#screen -t facebook2
-
-#
-#chdir /mnt/MargokPool/home/sup/code/scheduler-card-workaround
-#screen -t ha-workaround
-
-#
-#chdir /mnt/MargokPool/home/sup/code/nordvpn-torrent
-#screen -t torrent
-
-#
-#chdir /mnt/MargokPool/home/sup/code/vagrant-basebox
-#screen -t basebox
-
-#
-#chdir /mnt/MargokPool/home/sup/code/homelab/home-assistant
-#screen -t ha
-
-#
-#chdir /mnt/MargokPool/home/sup/code/homelab/nas/zabbix/sie-pomaga
-#screen -t kibana
-
-# 
-#chdir /mnt/MargokPool/home/sup/code/heavy_script
-#screen -t heavy_script
-
-#
-#chdir /mnt/MargokPool/home/sup/code/homelab/nas/zabbix/sie-pomaga
-#screen -t figlet
-
-# 2
-chdir /mnt/PlexPool/plex
-screen -t plex-mc
-
-# 3
-chdir /mnt/MargokPool/home/sup/code/homelab/nas
-screen -t plex-clean
-
-# 4
-chdir /mnt/MargokPool/home/sup/code/meshcommander-scripts
-screen -t meshcmd-web
-
-#
-#chdir /mnt/MargokPool/home/sup/code/homelab/nas/cron/
-#screen -t git-pull
-
-# 
-#chdir /mnt/MargokPool/home/sup/code/YoutubeDL-Material
-#screen -t ytdl
-
-# 
-#chdir /mnt/MargokPool/home/sup/code/docker-mailserver
-#screen -t mailserver
-
-#
-#chdir /mnt/MargokPool/home/sup/code/zfs-prune-snapshots
-#screen -t zfs-snapshots
-
-#
-#chdir /mnt/MargokPool/home/sup/code/homelab/nas
-#screen -t s3-tunnel
-
-chdir /mnt/MargokPool/archive/
-
+# BEGIN sync-dotfiles windows
+# Captured from the current GNU Screen session by make sync-dotfiles.
+chdir "/mnt/MargokPool/home/sup/code/medihunter-kasia"
+screen -t "medi-kasia" 0
+chdir "/mnt/MargokPool/home/sup/code/facebook-post-commenter"
+screen -t "facebook1" 1
+chdir "/mnt/PlexPool/plex"
+screen -t "plex-mc" 2
+chdir "/mnt/MargokPool/home/sup/code/homelab/nas"
+screen -t "plex-clean" 3
+chdir "/mnt/MargokPool/home/sup/code/meshcommander-scripts"
+screen -t "meshcmd-web" 4
+chdir "/mnt/MargokPool/home/sup/code/homelab/nas/ansible"
+screen -t "ansible" 5
+chdir "/mnt/MargokPool/home/sup/code/homelab/nas"
+screen -t "codex" 6
+chdir "/mnt/MargokPool/home/sup/code/homelab"
+screen -t "commit" 7
+select 7
+# END sync-dotfiles windows
 caption always "%?%{ Wk}%-Lw%?%{Rk}%n*%f %t%?(%u)%?%?%{Wk}%+Lw%? %{Rk}%=%c %{rk}%d/%M/%Y"
 hardstatus string "%{+b Rk}(%{-b g}$LOGNAME@%H%{+b R}) (%{-b g}%C %a%{+b R}) %{-b g} %n %t %h"

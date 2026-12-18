@@ -152,7 +152,7 @@ ansible-playbook -i "$provision_dir/ansible/inventory/nas-local.yml" \
 sudo usermod -a -G docker zabbix
 sudo mkdir -p /var/lib/zabbix/
 sudo chown zabbix:zabbix /var/lib/zabbix
-sudo ./homelab/zabbix/update-zabbix-metadata.sh
+sudo "$provision_dir/../zabbix/update-zabbix-metadata.sh" || exit 1
 # TODO check why zabbix-add-to-sudoers.sh isn't called
 sudo ~/code/homelab/nas/zabbix-add-to-sudoers.sh
 

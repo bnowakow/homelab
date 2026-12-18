@@ -101,6 +101,11 @@ while IFS=$'\t' read -r regex file; do
 done < <(read_screenrc_map)
 
 if [[ -n "$screenrc_file" ]]; then
+	if [[ -n "${STY:-}" && -n "${WINDOW:-}" ]] && command -v screen >/dev/null 2>&1 && [[ -f "$HOME/.screenrc" ]]; then
+		if ask_yes_no_dialog 'sync-dotfiles' 'Update ~/.screenrc startup windows from the windows open in this GNU Screen session?'; then
+			python3 utilities/sync-screenrc-windows.py "$HOME/.screenrc" "$STY"
+		fi
+	fi
 	sync_file .screenrc "$screenrc_file" host
 else
 	printf '  %-24s %sno mapping for %s in %s, skipped%s\n' .screenrc "$yellow" "$host" "$config" "$normal"
