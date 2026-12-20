@@ -6,7 +6,7 @@ dependsOn:
 
 helm:
   chart: oci://oci.trueforge.org/truecharts/bazarr
-  version: 27.2.1
+  version: 27.2.2
   releaseName: bazarr
   takeOwnership: true
   waitForJobs: true
