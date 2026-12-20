@@ -74,7 +74,7 @@ sudo install -m 0755 -d /etc/apt/keyrings
 # removed: vagrant clang nvidia-smi
 # because it tries to install linux-image-amd64 and libc-i686 that fails becuse of RO /boot in dragonfish and prevents rest of packages to be configured by apt
 sudo apt-get update
-apt_install -y screen vim  wget gnupg2 ncdu elinks jdupes hfsprogs libicu-dev bzip2 \
+apt_install -y screen vim dialog wget gnupg2 ncdu elinks jdupes hfsprogs libicu-dev bzip2 \
     cmake libz-dev libbz2-dev fuse3 libfuse3-3 libfuse3-dev git libattr1-dev libfsapfs-utils \
     dos2unix edac-utils inxi rasdaemon figlet ansible sshpass \
     bc hfsprogs lshw vim-runtime unrar alien bubblewrap
