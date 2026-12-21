@@ -1,0 +1,24 @@
+replicaCount: 1
+
+image:
+  repository: ghcr.io/donutware/fladder
+  tag: latest
+  pullPolicy: IfNotPresent
+
+baseUrl: ""
+seerrBaseUrl: ""
+
+service:
+  type: ClusterIP
+  port: 80
+
+ingress:
+  enabled: true
+  className: traefik
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt
+  hosts:
+    - fladder.rancher.tailscale.bnowakowski.pl
+    - fladder.rancher.localdomain.bnowakowski.pl
+
+resources: {}

@@ -1,0 +1,8 @@
+name: fladder
+defaultNamespace: apps-fladder
+
+helm:
+  chart: ./charts/fladder
+  releaseName: fladder
+  valuesFiles:
+    - values.yaml
