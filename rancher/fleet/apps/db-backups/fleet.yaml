@@ -1,0 +1,7 @@
+name: db-backups
+# Resources set their own namespaces (one CronJob next to each database).
+
+dependsOn:
+  - name: bookstack
+  - name: piwigo
+  - name: youtubedl-material
