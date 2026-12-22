@@ -136,3 +136,24 @@ success-deletion race, and perform a bounded-retry server-side Certificate dry
 run to exercise the cert-manager API/webhook without persisting a Certificate.
 The manually synchronized initial state is v1.21.3; no commit/push is performed
 by the upgrade script.
+
+## Discovery safeguards (22 December 2026)
+
+`upgrade-k3s-rancher.sh` selects the newest exact version shared by the stable
+Helm chart index and SUSE's published Rancher matrix links. It never constructs
+a matrix URL for a chart version absent from SUSE's links. If the newest chart
+and matrix differ, the script shows both versions and asks before using an
+older verified match. A match older than installed Rancher stops discovery
+before upgrade planning or release recovery.
+
+Metadata requests have a 10-second connection timeout, a 30-second request
+timeout, and up to two transient-error retries with a 65-second retry budget.
+HTTP 4xx errors stop without another prompt or cached-page substitution; HTTP
+404 explicitly identifies a missing page. Transient failures retain explicit
+approval for cached data or another bounded request.
+
+Run the isolated discovery and transport fixtures without cluster access:
+
+```sh
+bash tests/upgrade-k3s-rancher-discovery.sh
+```

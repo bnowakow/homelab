@@ -17,6 +17,7 @@ kubeconfig_path="/etc/rancher/k3s/k3s.yaml"
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 homelab_root="$(cd "$script_dir/.." && pwd)"
 source "$script_dir/helm-repositories.sh"
+source "$script_dir/lib/helm-zabbix-image-upgrade.sh"
 log_dir="$script_dir/logs"
 if [ ! -d "$log_dir" ] && ! mkdir -p "$log_dir" 2>/dev/null; then
   log_dir="${TMPDIR:-/tmp}/helm-upgrade-apps-logs"
@@ -158,6 +159,10 @@ chart_version_for_app() {
 usage() {
   cat <<USAGE
 Usage: $(basename "$0") [--yes] [--dry-run] [--rollout-timeout DURATION] [--help]
+
+For Zabbix, checks the pinned Docker image even when its chart is current.
+Newer image patches in the installed major/minor series use the normal approval,
+Fleet rollout and health checks; values are staged only after verification.
 
 Options:
   --yes       Auto-approve upgrades except blocked Piwigo; HTTP repairs still ask.
@@ -3158,6 +3163,13 @@ for app in $apps; do
     skipped_count=$((skipped_count + 1))
     current_app=""
     continue
+  fi
+
+  if [ "$app" = zabbix ]; then
+    if ! upgrade_zabbix_image_if_needed; then
+      current_app=""
+      continue
+    fi
   fi
 
   log "$app: checking if update is available" "$(color_blue "$app"): checking if update is available"

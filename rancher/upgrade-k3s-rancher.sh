@@ -12,7 +12,6 @@ timestamp="$(date +"%Y%m%d-%H%M%S")"
 log_file="$log_dir/upgrade-k3s-rancher-${timestamp}.log"
 metadata_cache_dir="/var/cache/homelab/upgrade-k3s-rancher"
 rancher_matrix_index_url="https://www.suse.com/suse-rancher/support-matrix/all-supported-versions/"
-rancher_matrix_current_url="https://www.suse.com/suse-rancher/support-matrix"
 rancher_chart_index_url="https://releases.rancher.com/server-charts/stable/index.yaml"
 k3s_releases_api_url="https://api.github.com/repos/k3s-io/k3s/releases?per_page=100"
 cert_manager_releases_api_url="https://api.github.com/repos/cert-manager/cert-manager/releases?per_page=100"
@@ -45,7 +44,10 @@ The script discovers current compatible versions from SUSE/GitHub, prints the
 selected versions and source URLs, attempts a pre-upgrade k3s snapshot, and then
 waits for confirmation before making upgrade changes. Successful public release
 metadata is cached under /var/cache/homelab/upgrade-k3s-rancher. If a live
-request fails, cached data is used only after an explicit prompt showing its age.
+request fails transiently, cached data is used only after an explicit prompt
+showing its age. HTTP 4xx responses stop without a cache fallback. Rancher is
+selected from exact matches between stable charts and published matrix links;
+an older verified match requires confirmation and must not be a downgrade.
 
 Environment:
   ROLLOUT_TIMEOUT   kubectl rollout timeout for Rancher deployment (default: 10m)
@@ -316,74 +318,69 @@ fetch_retry_approved() {
     log_warning "Network fetch failed for $url; no interactive terminal is available for an approved retry." >&2
     return 1
   fi
-  if confirm "Fetching release metadata failed for $url. Curl exhausted its configured retries. Retry this read-only request once? No upgrades have started."; then
+  if confirm "Fetching release metadata failed for $url. The bounded request and any automatic transient-error retries failed. Retry this read-only request? No upgrades have started."; then
     return 0
   fi
   log_warning "User declined another fetch attempt for $url; no upgrades have started." >&2
   return 1
 }
 
-fetch_url() {
-  local url="$1" response_file
-  response_file="$(mktemp "${TMPDIR:-/tmp}/upgrade-metadata.XXXXXX")" || return 1
-  if curl -fsSL -o "$response_file" "$url" 2>>"$log_file"; then
-    if ! cache_metadata_response "$url" "$response_file"; then
-      log_warning "Could not update metadata cache for $url." >&2
+# Curl retries only transient failures; a missing page is never retried.
+request_metadata() {
+  local url="$1" response_file="$2" mode="$3" status rc=0
+  local -a output_args=(-o "$response_file" -w '%{http_code}')
+  if [ "$mode" = effective ]; then
+    output_args=(-o /dev/null -w '%{http_code} %{url_effective}')
+  fi
+  status="$(curl -fsSL --connect-timeout 10 --max-time 30 \
+    --retry 2 --retry-max-time 65 "${output_args[@]}" "$url" 2>>"$log_file")" || rc=$?
+  metadata_http_status="${status%% *}"
+  if [ "$rc" -eq 0 ]; then
+    if [ "$mode" = effective ]; then
+      printf '%s' "${status#* }" >"$response_file"
     fi
-    cat -- "$response_file"
-    rm -f "$response_file"
     return 0
   fi
-  log_warning "Release metadata fetch failed for $url; curl details are in $log_file." >&2
-  if use_cached_metadata_if_approved "$url"; then
-    rm -f "$response_file"
-    return 0
+  if [ "$metadata_http_status" = 404 ]; then
+    log_error "HTTP 404: no published metadata page at $url. This is not a connectivity failure." >&2
+  else
+    log_warning "Metadata request failed for $url (curl=$rc, HTTP=$metadata_http_status); details: $log_file." >&2
   fi
-  if fetch_retry_approved "$url"; then
-    if curl -fsSL -o "$response_file" "$url" 2>>"$log_file"; then
-      if ! cache_metadata_response "$url" "$response_file"; then
-        log_warning "Could not update metadata cache for $url." >&2
-      fi
-      cat -- "$response_file"
-      rm -f "$response_file"
-      return 0
-    fi
-  fi
-  rm -f "$response_file"
-  log_error "Release metadata is still unavailable from $url. No upgrade changes have been made; rerun after connectivity recovers." >&2
   return 1
 }
 
-fetch_effective_url() {
-  local url="$1" response_file
+fetch_metadata() {
+  local url="$1" mode="$2" response_file metadata_http_status=""
   response_file="$(mktemp "${TMPDIR:-/tmp}/upgrade-metadata.XXXXXX")" || return 1
-  if curl -fsSL -o /dev/null -w '%{url_effective}' "$url" >"$response_file" 2>>"$log_file"; then
-    if ! cache_metadata_response "$url" "$response_file"; then
-      log_warning "Could not update metadata cache for $url." >&2
-    fi
+  if request_metadata "$url" "$response_file" "$mode"; then
+    cache_metadata_response "$url" "$response_file" || log_warning "Could not update metadata cache for $url." >&2
     cat -- "$response_file"
     rm -f "$response_file"
     return 0
   fi
-  log_warning "Release metadata URL lookup failed for $url; curl details are in $log_file." >&2
-  if use_cached_metadata_if_approved "$url"; then
-    rm -f "$response_file"
-    return 0
-  fi
-  if fetch_retry_approved "$url"; then
-    if curl -fsSL -o /dev/null -w '%{url_effective}' "$url" >"$response_file" 2>>"$log_file"; then
-      if ! cache_metadata_response "$url" "$response_file"; then
-        log_warning "Could not update metadata cache for $url." >&2
+  # A cached page must not conceal a confirmed missing or forbidden resource.
+  case "$metadata_http_status" in
+    4??) ;;
+    *)
+      if use_cached_metadata_if_approved "$url"; then
+        rm -f "$response_file"
+        return 0
       fi
-      cat -- "$response_file"
-      rm -f "$response_file"
-      return 0
-    fi
-  fi
+      if fetch_retry_approved "$url" && request_metadata "$url" "$response_file" "$mode"; then
+        cache_metadata_response "$url" "$response_file" || log_warning "Could not update metadata cache for $url." >&2
+        cat -- "$response_file"
+        rm -f "$response_file"
+        return 0
+      fi
+      ;;
+  esac
   rm -f "$response_file"
-  log_error "Release metadata is still unavailable from $url. No upgrade changes have been made; rerun after connectivity recovers." >&2
+  log_error "Release metadata unavailable from $url (HTTP=$metadata_http_status). No upgrade changes have been made." >&2
   return 1
 }
+
+fetch_url() { fetch_metadata "$1" body; }
+fetch_effective_url() { fetch_metadata "$1" effective; }
 
 strip_html_tags() {
   sed -E 's/<[^>]*>/ /g; s/&nbsp;/ /g; s/&#160;/ /g; s/&amp;/\&/g'
@@ -424,11 +421,24 @@ parse_rancher_version_from_url() {
   printf '%s\n' "$url" | sed -E 's#.*rancher-v([0-9]+)-([0-9]+)-([0-9]+)/?.*#v\1.\2.\3#'
 }
 
-rancher_matrix_url_for_version() {
-  local version="$1"
-  local version_path
-  version_path="$(printf '%s\n' "${version#v}" | tr . -)"
-  printf '%srancher-v%s/\n' "$rancher_matrix_index_url" "$version_path"
+# Select only exact versions present in both official sources. Preserve the
+# published URL rather than guessing a path for a chart version.
+select_published_rancher_match() {
+  local index_html="$1" chart_yaml="$2" url version chart
+  local links
+  links="$(printf '%s\n' "$index_html" |
+    grep -Eo '(https://www\.suse\.com)?/suse-rancher/support-matrix/all-supported-versions/rancher-v[0-9]+-[0-9]+-[0-9]+/?' |
+    sed -E 's#^/suse-rancher#https://www.suse.com/suse-rancher#' | sort -u)" || return 1
+  while read -r version url; do
+    chart="$(select_rancher_chart_version "$chart_yaml" "$version")" || continue
+    if versions_match "$version" "$chart"; then
+      printf '%s %s\n' "$version" "$url"
+      return 0
+    fi
+  done < <(while read -r url; do
+    printf '%s %s\n' "$(parse_rancher_version_from_url "$url")" "$url"
+  done <<<"$links" | sort -k1,1Vr)
+  return 1
 }
 
 select_rancher_chart_version() {
@@ -1195,7 +1205,6 @@ main() {
 
   log "Discovering latest $(component_text "Rancher"), $(component_text "k3s"), and $(component_text "cert-manager") versions."
 
-  local rancher_effective_url
   local rancher_index_html
   local rancher_matrix_url
   local rancher_matrix_html
@@ -1220,21 +1229,31 @@ main() {
   local final_rancher_version
   local hostname_fqdn
 
-  rancher_effective_url="$(fetch_effective_url "$rancher_matrix_current_url")"
-  rancher_index_html="$(fetch_url "$rancher_matrix_index_url" || true)"
-  rancher_matrix_url="$(parse_latest_rancher_url "$rancher_effective_url" "$rancher_index_html")"
-  rancher_version="$(parse_rancher_version_from_url "$rancher_matrix_url")"
+  rancher_index_html="$(fetch_url "$rancher_matrix_index_url")"
   rancher_chart_index_yaml="$(fetch_url "$rancher_chart_index_url")"
-  rancher_chart_version="$(select_rancher_chart_version "$rancher_chart_index_yaml" "$rancher_version")"
-  if [ -z "$rancher_version" ] || [ -z "$rancher_chart_version" ]; then
-    log_error "Unable to discover $(component_text "Rancher") version from SUSE support matrix or Rancher Helm chart index."
+  local published_match
+  if ! published_match="$(select_published_rancher_match "$rancher_index_html" "$rancher_chart_index_yaml")"; then
+    log_error "No exact Rancher version has both a stable Helm chart and a published SUSE support matrix. No upgrades started."
     exit 1
   fi
-
-  if ! versions_match "$rancher_chart_version" "$rancher_version"; then
-    log_warning "Latest SUSE support matrix is $(version_text "$rancher_version"), but rancher-stable Helm only has $(version_text "$rancher_chart_version"); selecting the newest installable chart."
-    rancher_version="$rancher_chart_version"
-    rancher_matrix_url="$(rancher_matrix_url_for_version "$rancher_version")"
+  read -r rancher_version rancher_matrix_url <<<"$published_match"
+  rancher_chart_version="$rancher_version"
+  local latest_matrix_url latest_matrix_version latest_chart_version
+  latest_matrix_url="$(parse_latest_rancher_url "" "$rancher_index_html")"
+  latest_matrix_version="$(parse_rancher_version_from_url "$latest_matrix_url")"
+  latest_chart_version="$(select_rancher_chart_version "$rancher_chart_index_yaml" 999.999.999)"
+  log "Verified Rancher chart/matrix: $rancher_chart_version / $rancher_version; source: $rancher_matrix_url"
+  current_rancher_version="$(helm_release_field rancher cattle-system app_version || true)"
+  if [ -n "$current_rancher_version" ] && target_version_is_newer "$rancher_version" "$current_rancher_version"; then
+    log_error "Newest verified match $rancher_version is older than installed Rancher $current_rancher_version. Refusing to plan against an older matrix."
+    exit 1
+  fi
+  if ! versions_match "$rancher_version" "$latest_matrix_version" || ! versions_match "$rancher_version" "$latest_chart_version"; then
+    log_warning "Newest matrix: $latest_matrix_version; newest stable chart: $latest_chart_version. Newest verified match: $rancher_version."
+    if ! confirm "The newest chart and published support matrices do not match. Use verified Rancher $rancher_version (chart and matrix) from $rancher_matrix_url?"; then
+      log "User declined the verified match; no upgrades started."
+      exit 1
+    fi
   fi
 
   rancher_matrix_html="$(fetch_url "$rancher_matrix_url")"
@@ -1403,4 +1422,6 @@ About to run the upgrade with:
   log_success "Upgrade completed."
 }
 
-main "$@"
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
+  main "$@"
+fi
