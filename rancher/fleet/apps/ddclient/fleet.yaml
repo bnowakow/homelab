@@ -6,7 +6,7 @@ dependsOn:
 
 helm:
   chart: oci://oci.trueforge.org/truecharts/ddclient
-  version: 16.2.2
+  version: 16.3.0
   releaseName: ddclient
   waitForJobs: true
   valuesFiles:

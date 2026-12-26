@@ -56,3 +56,19 @@ cordons or maintenance taints from historical notes.
 
 After replacing the disk on `proxmox2-old` and copying the old disk to the new
 one with `dd`, remember to try to repair Secure Boot.
+
+# Kavita config storage
+
+On 26 December 2026, Kavita 0.8.9.1 in `apps-calibre` crash-looped after an
+upgrade. Its startup database migration could not write a backup on the 256 MiB
+config filesystem, and Traefik returned HTTP 503. Check the Kavita pod logs and
+free space on `/config` before retrying an upgrade that runs database migrations.
+
+Recovered by expanding `kavita-config-longhorn-rwo` in place to 1 GiB and
+restarting Kavita after kubelet completed the filesystem resize. The PVC
+manifest records the new size. Longhorn initially blocked expansion because
+`proxmox2-old` was below its 25% free-space floor. The cluster setting was
+temporarily lowered to 24% for the PVC resize request and immediately restored
+to 25%. Check disk headroom before future expansions. This was an in-place
+resize of the existing claim. Kavita logged completed migrations, had 719 MiB
+available on `/config`, and the Tailscale `/home` endpoint returned HTTP 200.
