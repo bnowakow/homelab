@@ -55,6 +55,13 @@ case "$commit_agent" in
 esac
 script_name="${commit_agent}-commit"
 
+# Codex never runs with the default xhigh effort from ~/.codex/config.toml.
+codex_effort=${CODEX_EFFORT:-low}
+case "$codex_effort" in
+	low|medium|high) ;;
+	*) echo "Unsupported CODEX_EFFORT '$codex_effort'; use low, medium or high." >&2; exit 1 ;;
+esac
+
 agent_command=()
 resolve_codex_command() {
 	if [ -n "${CODEX_BIN:-}" ] && [ -x "${CODEX_BIN}" ]; then
@@ -138,6 +145,7 @@ run_agent() {
 
 	if [ "$commit_agent" = codex ]; then
 		"${agent_command[@]}" exec \
+			-c "model_reasoning_effort=$codex_effort" \
 			-C "$repo_root" \
 			--sandbox "$mode" \
 			--output-last-message "$output_file" \

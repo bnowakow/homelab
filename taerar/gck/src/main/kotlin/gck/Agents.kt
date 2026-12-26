@@ -131,7 +131,9 @@ class Agents {
         try {
             val args = mutableListOf(bin)
             if (codex) {
-                args += listOf("exec", "-C", directory.path, "--skip-git-repo-check",
+                // Never the default xhigh effort from ~/.codex/config.toml.
+                val effort = settings["CODEX_EFFORT"]?.takeIf { it in setOf("low", "medium", "high") } ?: "low"
+                args += listOf("exec", "-c", "model_reasoning_effort=$effort", "-C", directory.path, "--skip-git-repo-check",
                     "--sandbox", if (command == null) "read-only" else "workspace-write",
                     "--output-last-message", output.path)
                 images.forEach { args += listOf("-i", it.path) }

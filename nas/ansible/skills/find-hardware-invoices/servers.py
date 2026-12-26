@@ -95,7 +95,11 @@ def main():
         )
         logging.info("Starting Codex")
         try:
-            result = subprocess.run(["codex", "--search", prompt])
+            # Never the default xhigh effort from ~/.codex/config.toml.
+            effort = os.environ.get("CODEX_EFFORT", "low")
+            if effort not in ("low", "medium", "high"):
+                effort = "low"
+            result = subprocess.run(["codex", "-c", f"model_reasoning_effort={effort}", "--search", prompt])
             logging.info("Codex exit=%d", result.returncode)
         finally:
             audit("after", summarize=True)

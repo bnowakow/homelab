@@ -1,3 +1,7 @@
+# Codex never runs with the default xhigh effort from ~/.codex/config.toml.
+CODEX_EFFORT ?= low
+export CODEX_EFFORT
+
 .PHONY: help install-git-hooks codex-commit claude-commit install-claude-codex-skills codex-repo-find-hardware-invoices codex-repo-update-bookstack-report cron-install-rancher sync-dotfiles install-dotfiles
 
 .DEFAULT_GOAL := help
@@ -68,7 +72,7 @@ codex-repo-find-hardware-invoices:
 	@python3 nas/ansible/skills/find-hardware-invoices/servers.py --run '$(subst ','"'"',$(ARGS))'
 
 codex-repo-update-bookstack-report:
-	@codex 'Read and execute nas/ansible/skills/update-bookstack-report/SKILL.md using the existing report in nas/invoices. $(subst ','"'"',$(ARGS))'
+	@codex -c model_reasoning_effort=$(if $(filter low medium high,$(CODEX_EFFORT)),$(CODEX_EFFORT),low) 'Read and execute nas/ansible/skills/update-bookstack-report/SKILL.md using the existing report in nas/invoices. $(subst ','"'"',$(ARGS))'
 
 .PHONY: $(claude_skill_targets)
 ifneq ($(strip $(claude_skill_targets)),)

@@ -13,12 +13,8 @@ from time import monotonic, sleep
 from urllib.parse import urlsplit
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError, sync_playwright
 
-ROOT = Path(__file__).resolve().parents[1]
-PRIVATE = ROOT.parents[2] / "cozadzban_non-public"
-sys.path.insert(0, str(PRIVATE / "wspolne/skills/archiwizuj-zgloszenia-gck/scripts"))
-import refresh_gck as gck
+import gck_portal as gck
 
-gck.SECRETS = ROOT / ".env"
 FORM = "/mcity/incidents/add-problem/category.107"
 # The portal can take tens of seconds to answer (login alone was measured at 18 s), so a short
 # limit turns a slow day into a failed report. Attachments are large originals.

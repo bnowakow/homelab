@@ -1,6 +1,8 @@
 .DEFAULT_GOAL := help
 export JAVA_HOME := $(shell /usr/libexec/java_home -v 17)
-PYTHON := ../../../cozadzban_non-public/.venv/bin/python3
+PYTHON_BOOTSTRAP ?= python3.13
+PYTHON := .venv/bin/python3
+PYTHON_DEPS := .venv/.requirements-installed
 .PHONY: help build test clean run run-local start restart stop status logs panel docker-up docker-down docker-logs docker-pg-shell docker-pg-backup docker-pg-backup-rotate install-pg-backup-cron install-pg-backup-logrotate login-gck photos-access check-mac codex-commit claude-commit bump-patch bump-minor
 
 help:
@@ -60,7 +62,12 @@ build/archive: build/GckArchive.app/Contents/MacOS/archive mac/archive.sh
 # Asks macOS once for full Photos access. Click "Allow Full Access" in the dialog.
 photos-access: build/archive
 	build/archive --verify "$$(grep '^ALBUM=' .env | cut -d= -f2-)" none; test $$? -ne 3
-check-mac: build/ocr build/archive
+$(PYTHON_DEPS): mac/requirements.txt
+	$(PYTHON_BOOTSTRAP) -m venv .venv
+	$(PYTHON) -m pip install -r $<
+	touch $@
+
+check-mac: build/ocr build/archive $(PYTHON_DEPS)
 	$(PYTHON) -B -m unittest discover -s mac
 	for script in src/main/resources/static/*.js; do node --check "$$script" || exit 1; done
 	node --test src/test/js/*.test.cjs
@@ -69,7 +76,7 @@ check-mac: build/ocr build/archive
 	docker compose config -q
 test: check-mac
 	./gradlew test
-build: build/ocr build/archive
+build: build/ocr build/archive $(PYTHON_DEPS)
 	./gradlew bootJar
 clean:
 	./gradlew clean
@@ -105,7 +112,7 @@ logs:
 	tail -f run/gck.log
 panel:
 	open http://127.0.0.1:8876/
-login-gck:
+login-gck: $(PYTHON_DEPS)
 	$(PYTHON) -B mac/draft.py --login
 
 # Auto-bump patch for semantic snapshot versions, e.g. 0.1.0-SNAPSHOT -> 0.1.1-SNAPSHOT

@@ -4,7 +4,7 @@ Lokalna aplikacja dla jednego użytkownika macOS. Odczytuje album **gck-do-zgło
 
 ## Pierwsze uruchomienie
 
-Pracuj z katalogu `/Users/sup/code/homelab/taerar/gck`. Potrzebne są JDK 17, Docker Desktop z Compose, Xcode z kompilatorem Swift, Python 3, Google Chrome i do testów Node.js. Obok homelab musi być checkout `cozadzban_non-public` z działającym `.venv/bin/python3` i Playwright. Ten sam interpreter służy do archiwizacji GCK.
+Pracuj z katalogu `/Users/sup/code/homelab/taerar/gck`. Potrzebne są JDK 17, Docker Desktop z Compose, Xcode z kompilatorem Swift, Python 3.13, Google Chrome i do testów Node.js. Make tworzy lokalne `.venv` i instaluje Playwright z `mac/requirements.txt` przy pierwszym uruchomieniu.
 
 1. Na tym Macu plik `.env` został przygotowany. Na nowym komputerze wykonaj `umask 077 && cp -n .env.sample .env`. Uzupełnij LOGIN, PASSWORD, ADDRESS i losowe POSTGRES_PASSWORD. Wpisuj wartości w jednej linii bez cudzysłowów. Plik nie jest skryptem powłoki.
 2. Ustaw `APP_NOTIFICATIONS_PUSHOVER_APP_TOKEN` i `PUSHOVER_USER` w lokalnym `.env`. Klucz odbiorcy znajdziesz w swoim koncie Pushover. Bez kluczy import działa, a powiadomienia czekają.
@@ -38,6 +38,7 @@ make panel
 | `PUSHOVER_DEVICE` | Opcjonalna nazwa urządzenia odbiorcy |
 | `APP_NOTIFICATIONS_PUSHOVER_BASE_URL`, `APP_NOTIFICATIONS_PUSHOVER_CONNECT_TIMEOUT`, `APP_NOTIFICATIONS_PUSHOVER_READ_TIMEOUT` | Oficjalny adres API oraz limity połączenia i odczytu |
 | CLAUDE_BIN, CODEX_BIN, OLLAMA_MODEL | Rozpoznawanie marki i rejestracji oraz archiwizacja zdjęć (ścieżki programów i model wizyjny) |
+| CODEX_EFFORT | Wysiłek rozumowania Codexa: low (domyślnie), medium albo high; nigdy xhigh |
 | GCK_MIN_INTERVAL_MINUTES | Minimalna przerwa między zgłoszeniami (domyślnie 65) |
 
 Zmiany ustawień wymagają restartu aplikacji. Prywatny plik `run/brand-corrections.json` opisuje CONTEXT.md.

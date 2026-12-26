@@ -258,7 +258,7 @@ class Portal(private val db: NamedParameterJdbcTemplate, private val json: Objec
             val files = db.query("select jpeg from photo where incident_id=:id and selected order by taken,asset",args) { rs,i ->
                 File(directory,"photo-$i.jpg").apply { writeBytes(rs.getBytes(1)) }.absolutePath
             }
-            val process = ProcessBuilder("../../../cozadzban_non-public/.venv/bin/python3","-B","mac/draft.py","--reconcile")
+            val process = ProcessBuilder(".venv/bin/python3","-B","mac/draft.py","--reconcile")
                 .redirectError(ProcessBuilder.Redirect.INHERIT).redirectOutput(output).start()
             val candidates = mailCandidates.filter {
                 val received = runCatching { java.time.Instant.parse(it.received) }.getOrNull()
@@ -320,7 +320,7 @@ class Portal(private val db: NamedParameterJdbcTemplate, private val json: Objec
             }
             check(files.size in 1..5)
             val signal = File(dir,"ready")
-            val process = ProcessBuilder("../../../cozadzban_non-public/.venv/bin/python3","-B","mac/draft.py",dir.path)
+            val process = ProcessBuilder(".venv/bin/python3","-B","mac/draft.py",dir.path)
                 .redirectError(ProcessBuilder.Redirect.INHERIT).start()
             browser = process
             process.outputStream.bufferedWriter().use { it.write(json.writeValueAsString(row + ("files" to files))) }
