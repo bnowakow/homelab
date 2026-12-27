@@ -103,3 +103,31 @@ References:
 - https://longhorn.io/docs/1.13.0/snapshots-and-backups/scheduling-backups-and-snapshots/
 - https://longhorn.io/docs/1.13.0/snapshots-and-backups/backup-and-restore/restore-from-a-backup/
 - https://docs.cloudcasa.io/help/reference-pv-types.html
+
+## Local-path PVC archives and NAS copies of k3s snapshots
+
+Fleet bundle `nas-filesystem-backups` schedules these jobs in Europe/Warsaw.
+They use the same NAS as Longhorn, under
+`/mnt/MargokPool/archive/Backups/rancher/storage`.
+
+- At 04:15, 04:30 and 04:45, respectively, archive the entire mounted
+  BookStack MariaDB, Piwigo MariaDB and YouTubeDL Material MongoDB
+  `local-path` PVCs. The jobs mount the claims read-only and publish
+  `pvc-*.tar.gz` files in the corresponding `db-dumps/<app>` directories.
+  Archives must pass a read check before publication. MongoDB’s job accepts
+  tar status 1 and logs when files changed during the live read. Fatal tar
+  errors prevent publication. Because the databases remain online, these archives do not
+  guarantee a consistent database image. Use the existing 02:15 logical
+  dumps for database recovery.
+- At 03:10 and 03:20, copy the newest recent scheduled local k3s etcd
+  snapshot from `proxmox2-old` and `proxmox3` into
+  `etcd-snapshots/<node>`. Each job mounts the node snapshot directory
+  read-only, compares the NAS copy byte-for-byte before publication, and
+  requires private destination directories (mode 0700). Keep access to
+  the NFS export restricted because etcd snapshots contain cluster state
+  and secrets. Preserve the k3s server token separately for disaster recovery.
+  Add a node-specific job when adding an etcd server.
+
+Each job prunes only its own published artifacts older than 14 days after a
+successful write. Check the CronJobs' last successful times and recent job
+logs. Archive and copy checks do not replace restore tests.

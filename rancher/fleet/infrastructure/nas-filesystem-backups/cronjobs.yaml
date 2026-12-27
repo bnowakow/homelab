@@ -1,0 +1,379 @@
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: bookstack-pvc-archive
+  namespace: apps-bookstack
+spec:
+  schedule: 15 4 * * *
+  timeZone: Europe/Warsaw
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 3600
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 3600
+      template:
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsUser: 0
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: backup
+            image: docker.io/bitnamisecure/mariadb:latest@sha256:687181819d6e3f04124a21aec1aeef1d8a5d6a924c0d8e8f0cf66b8f0ce15a7c
+            command:
+            - /bin/bash
+            - -euc
+            - |
+              umask 077
+              out="/backup/pvc-$(date -u +%Y%m%dT%H%M%SZ).tar.gz"
+              tmp=$(mktemp /backup/.pvc-XXXXXX)
+              trap 'rm -f -- "$tmp"' EXIT
+              tar --numeric-owner --one-file-system -czf "$tmp" -C /source .
+              tar -tzf "$tmp" >/dev/null
+              mv -- "$tmp" "$out"
+              echo "Published live PVC archive $out"
+              find /backup -maxdepth 1 -type f -name 'pvc-*.tar.gz' -mtime +14 -delete
+            securityContext:
+              allowPrivilegeEscalation: false
+            resources:
+              requests:
+                cpu: 50m
+                memory: 64Mi
+              limits:
+                cpu: 500m
+                memory: 256Mi
+            volumeMounts:
+            - name: source
+              mountPath: /source
+              readOnly: true
+            - name: nas
+              mountPath: /backup
+          volumes:
+          - name: source
+            persistentVolumeClaim:
+              claimName: bookstack-mariadb-data
+              readOnly: true
+          - name: nas
+            nfs:
+              server: nas.localdomain.bnowakowski.pl
+              path: /mnt/MargokPool/archive/Backups/rancher/storage/db-dumps/bookstack
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: piwigo-pvc-archive
+  namespace: apps-piwigo
+spec:
+  schedule: 30 4 * * *
+  timeZone: Europe/Warsaw
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 3600
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 3600
+      template:
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsUser: 0
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: backup
+            image: docker.io/bitnamisecure/mariadb:latest@sha256:687181819d6e3f04124a21aec1aeef1d8a5d6a924c0d8e8f0cf66b8f0ce15a7c
+            command:
+            - /bin/bash
+            - -euc
+            - |
+              umask 077
+              out="/backup/pvc-$(date -u +%Y%m%dT%H%M%SZ).tar.gz"
+              tmp=$(mktemp /backup/.pvc-XXXXXX)
+              trap 'rm -f -- "$tmp"' EXIT
+              tar --numeric-owner --one-file-system -czf "$tmp" -C /source .
+              tar -tzf "$tmp" >/dev/null
+              mv -- "$tmp" "$out"
+              echo "Published live PVC archive $out"
+              find /backup -maxdepth 1 -type f -name 'pvc-*.tar.gz' -mtime +14 -delete
+            securityContext:
+              allowPrivilegeEscalation: false
+            resources:
+              requests:
+                cpu: 50m
+                memory: 64Mi
+              limits:
+                cpu: 500m
+                memory: 256Mi
+            volumeMounts:
+            - name: source
+              mountPath: /source
+              readOnly: true
+            - name: nas
+              mountPath: /backup
+          volumes:
+          - name: source
+            persistentVolumeClaim:
+              claimName: piwigo-mariadb-data
+              readOnly: true
+          - name: nas
+            nfs:
+              server: nas.localdomain.bnowakowski.pl
+              path: /mnt/MargokPool/archive/Backups/rancher/storage/db-dumps/piwigo
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: youtubedl-material-pvc-archive
+  namespace: apps-youtubedl-material
+spec:
+  schedule: 45 4 * * *
+  timeZone: Europe/Warsaw
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 3600
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 3600
+      template:
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsUser: 0
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: backup
+            image: docker.io/bitnamisecure/mariadb:latest@sha256:687181819d6e3f04124a21aec1aeef1d8a5d6a924c0d8e8f0cf66b8f0ce15a7c
+            command:
+            - /bin/bash
+            - -euc
+            - |
+              umask 077
+              out="/backup/pvc-$(date -u +%Y%m%dT%H%M%SZ).tar.gz"
+              tmp=$(mktemp /backup/.pvc-XXXXXX)
+              trap 'rm -f -- "$tmp"' EXIT
+              tar_status=0
+              tar --numeric-owner --one-file-system -czf "$tmp" -C /source . || tar_status=$?
+              if [ "$tar_status" -eq 1 ]; then
+                echo "Files changed during capture. Use the MongoDB logical dump for database recovery."
+              elif [ "$tar_status" -ne 0 ]; then
+                exit "$tar_status"
+              fi
+              tar -tzf "$tmp" >/dev/null
+              mv -- "$tmp" "$out"
+              echo "Published live PVC archive $out"
+              find /backup -maxdepth 1 -type f -name 'pvc-*.tar.gz' -mtime +14 -delete
+            securityContext:
+              allowPrivilegeEscalation: false
+            resources:
+              requests:
+                cpu: 50m
+                memory: 64Mi
+              limits:
+                cpu: 500m
+                memory: 1Gi
+            volumeMounts:
+            - name: source
+              mountPath: /source
+              readOnly: true
+            - name: nas
+              mountPath: /backup
+          volumes:
+          - name: source
+            persistentVolumeClaim:
+              claimName: youtubedl-material-mongodb-data
+              readOnly: true
+          - name: nas
+            nfs:
+              server: nas.localdomain.bnowakowski.pl
+              path: /mnt/MargokPool/archive/Backups/rancher/storage/db-dumps/youtubedl-material
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: etcd-snapshot-copy-proxmox2-old
+  namespace: kube-system
+spec:
+  schedule: 10 3 * * *
+  timeZone: Europe/Warsaw
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 3600
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 3600
+      template:
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsUser: 0
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: backup
+            image: docker.io/bitnamisecure/mariadb:latest@sha256:687181819d6e3f04124a21aec1aeef1d8a5d6a924c0d8e8f0cf66b8f0ce15a7c
+            command:
+            - /bin/bash
+            - -euc
+            - |
+              umask 077
+              destination=/backup/etcd-snapshots/proxmox2-old
+              mkdir -p "$destination"
+              for directory in /backup/etcd-snapshots "$destination"; do
+                [ "$(stat -c %a "$directory")" = 700 ] || { echo "Unsafe directory permissions: $directory" >&2; exit 1; }
+              done
+              shopt -s nullglob
+              latest=
+              for snapshot in /source/etcd-snapshot-proxmox2-old-*; do
+                [[ -f "$snapshot" && ! -L "$snapshot" ]] || continue
+                [[ -z "$latest" || "$snapshot" -nt "$latest" ]] && latest=$snapshot
+              done
+              [[ -n "$latest" ]] && [[ -n "$(find "$latest" -mmin +5 -mmin -1440 -print)" ]] || { echo "No recent completed snapshot" >&2; exit 1; }
+              out="$destination/${latest##*/}"
+              tmp=$(mktemp "$destination/.snapshot-XXXXXX")
+              trap 'rm -f -- "$tmp"' EXIT
+              cp -- "$latest" "$tmp"
+              source_hash=$(sha256sum < "$latest")
+              copy_hash=$(sha256sum < "$tmp")
+              [ "$source_hash" = "$copy_hash" ] || { echo "Snapshot checksum mismatch" >&2; exit 1; }
+              mv -- "$tmp" "$out"
+              echo "Verified NAS copy $out"
+              find "$destination" -maxdepth 1 -type f -name 'etcd-snapshot-proxmox2-old-*' -mtime +14 -delete
+            securityContext:
+              allowPrivilegeEscalation: false
+            resources:
+              requests:
+                cpu: 50m
+                memory: 64Mi
+              limits:
+                cpu: 500m
+                memory: 1Gi
+            volumeMounts:
+            - name: source
+              mountPath: /source
+              readOnly: true
+            - name: nas
+              mountPath: /backup
+          volumes:
+          - name: source
+            hostPath:
+              path: /var/lib/rancher/k3s/server/db/snapshots
+              type: Directory
+          - name: nas
+            nfs:
+              server: nas.localdomain.bnowakowski.pl
+              path: /mnt/MargokPool/archive/Backups/rancher/storage
+          nodeSelector:
+            kubernetes.io/hostname: proxmox2-old
+          tolerations:
+          - key: node-role.kubernetes.io/etcd
+            operator: Exists
+          - key: node-role.kubernetes.io/control-plane
+            operator: Exists
+          - key: dedicated
+            value: etcd
+            operator: Equal
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: etcd-snapshot-copy-proxmox3
+  namespace: kube-system
+spec:
+  schedule: 20 3 * * *
+  timeZone: Europe/Warsaw
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 3600
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 3600
+      template:
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsUser: 0
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: backup
+            image: docker.io/bitnamisecure/mariadb:latest@sha256:687181819d6e3f04124a21aec1aeef1d8a5d6a924c0d8e8f0cf66b8f0ce15a7c
+            command:
+            - /bin/bash
+            - -euc
+            - |
+              umask 077
+              destination=/backup/etcd-snapshots/proxmox3
+              mkdir -p "$destination"
+              for directory in /backup/etcd-snapshots "$destination"; do
+                [ "$(stat -c %a "$directory")" = 700 ] || { echo "Unsafe directory permissions: $directory" >&2; exit 1; }
+              done
+              shopt -s nullglob
+              latest=
+              for snapshot in /source/etcd-snapshot-proxmox3-*; do
+                [[ -f "$snapshot" && ! -L "$snapshot" ]] || continue
+                [[ -z "$latest" || "$snapshot" -nt "$latest" ]] && latest=$snapshot
+              done
+              [[ -n "$latest" ]] && [[ -n "$(find "$latest" -mmin +5 -mmin -1440 -print)" ]] || { echo "No recent completed snapshot" >&2; exit 1; }
+              out="$destination/${latest##*/}"
+              tmp=$(mktemp "$destination/.snapshot-XXXXXX")
+              trap 'rm -f -- "$tmp"' EXIT
+              cp -- "$latest" "$tmp"
+              source_hash=$(sha256sum < "$latest")
+              copy_hash=$(sha256sum < "$tmp")
+              [ "$source_hash" = "$copy_hash" ] || { echo "Snapshot checksum mismatch" >&2; exit 1; }
+              mv -- "$tmp" "$out"
+              echo "Verified NAS copy $out"
+              find "$destination" -maxdepth 1 -type f -name 'etcd-snapshot-proxmox3-*' -mtime +14 -delete
+            securityContext:
+              allowPrivilegeEscalation: false
+            resources:
+              requests:
+                cpu: 50m
+                memory: 64Mi
+              limits:
+                cpu: 500m
+                memory: 1Gi
+            volumeMounts:
+            - name: source
+              mountPath: /source
+              readOnly: true
+            - name: nas
+              mountPath: /backup
+          volumes:
+          - name: source
+            hostPath:
+              path: /var/lib/rancher/k3s/server/db/snapshots
+              type: Directory
+          - name: nas
+            nfs:
+              server: nas.localdomain.bnowakowski.pl
+              path: /mnt/MargokPool/archive/Backups/rancher/storage
+          nodeSelector:
+            kubernetes.io/hostname: proxmox3
+          tolerations:
+          - key: node-role.kubernetes.io/etcd
+            operator: Exists
+          - key: node-role.kubernetes.io/control-plane
+            operator: Exists
+          - key: dedicated
+            value: etcd
+            operator: Equal
