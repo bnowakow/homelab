@@ -47,7 +47,7 @@ class DatabaseTest {
             assertFails { panel.decide(1,Decision(5,"HIDE",reason="  ")) }
             panel.decide(1,Decision(5,"HIDE",reason="znów"))
             assertEquals("znów",panel.status().single { it["id"] == 1L }["hiddenReason"])
-            val review = Decision(6,"READY","Ford","GD12345",1,"33","od 10:00 do 10:02",listOf("abc","def"),true)
+            val review = Decision(6,"READY","Ford","GD12345",1,"33","od 10:00 do 10:02",listOf("abc","def"),true,description="  Opis obserwacji  ")
             panel.decide(1,review)
             assertNull(db.jdbcTemplate.queryForObject("select hidden_reason from incident where id=1",String::class.java))
             assertEquals(listOf("incident.brand","incident.hide","incident.unhide","incident.hide","incident.confirm"),
@@ -97,6 +97,7 @@ class DatabaseTest {
             assertEquals(nextId,claimed["id"])
             assertEquals("Przykładowa",claimed["street"])
             assertEquals("12A",claimed["building"])
+            assertEquals("Opis obserwacji",claimed["description"])
             assertEquals("",claimed["side"])
 
             val session = t.plusSeconds(3600)

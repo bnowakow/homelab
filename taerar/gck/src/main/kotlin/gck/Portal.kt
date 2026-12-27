@@ -151,7 +151,7 @@ class Portal(private val db: NamedParameterJdbcTemplate, private val json: Objec
             val street = rs.getString("street")
             mapOf("minutes" to minutes,"id" to rs.getLong("id"),"date" to local(rs.getTimestamp("taken").toInstant(),"yyyy-MM-dd"),
                 "hours" to rs.getString("hours"),"plate" to rs.getString("plate"),"brand" to rs.getString("brand"),
-                "street" to street.orEmpty(),
+                "street" to street.orEmpty(),"description" to rs.getString("description").orEmpty(),
                 "building" to rs.getString(if (street == null) "building" else "custom_building"),
                 "side" to if (street == null) side(rs.getInt("bay")) else "")
         }.singleOrNull()

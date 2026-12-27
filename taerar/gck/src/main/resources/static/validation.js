@@ -1,4 +1,4 @@
-function reviewErrors({photos,brand,plate,hours,bay,needsBuilding}) {
+function reviewErrors({photos,brand,plate,hours,bay,needsBuilding,description}) {
     const errors = {}
     if (!photos.length) errors.photos = 'Zaznacz co najmniej jedno zdjęcie.'
     else if (photos.length > 5) errors.photos = 'Zaznacz maksymalnie 5 zdjęć. Teraz wybrano '+photos.length+'.'
@@ -13,6 +13,7 @@ function reviewErrors({photos,brand,plate,hours,bay,needsBuilding}) {
     if (!bay) errors.bay = needsBuilding
         ? 'Dla zatoki 1 wybierz numer budynku 31 lub 33.'
         : 'Wybierz zatokę na mapie lub z listy.'
+    if (description !== undefined && !description.trim()) errors.description = 'Wpisz opis zgłoszenia.'
     return errors
 }
 
@@ -41,9 +42,9 @@ function validateReview({id,fields,gallery,selected,buildingChoice,customLocatio
     function validate(focus = false) {
         if (!focus && !attempted) return
         attempted = true
-        const {brand,plate,hours,bay} = fields
+        const {brand,plate,hours,bay,description} = fields
         const errors = reviewErrors({photos:selected(),brand:brand.value,plate:plate.value,
-            hours:hours.value,bay:customLocation() || bay.value,needsBuilding:!buildingChoice.hidden})
+            hours:hours.value,description:description?.value,bay:customLocation() || bay.value,needsBuilding:!buildingChoice.hidden})
         for (const [name,input] of Object.entries(fields)) {
             showFieldError(input,errors[name],'error-'+id+'-'+name,name==='photos' ? gallery : input.parentElement)
         }
@@ -55,7 +56,7 @@ function validateReview({id,fields,gallery,selected,buildingChoice,customLocatio
         }
         return !first
     }
-    for (const input of [fields.brand,fields.plate,fields.hours]) {
+    for (const input of [fields.brand,fields.plate,fields.hours,fields.description].filter(Boolean)) {
         input.addEventListener('input',()=>validate())
     }
     fields.bay.addEventListener('change',()=>validate())

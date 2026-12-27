@@ -35,11 +35,12 @@ class LocalOnly : OncePerRequestFilter() {
 data class Decision(val revision: Long, val action: String, val brand: String="", val plate: String="",
                     val bay: Int=0, val building: String="", val hours: String="", val photos: List<String> = emptyList(),
                     val confirmed: Boolean=false, val target: Long=0, val reason: String="",
-                    val street: String="")
+                    val street: String="", val description: String?=null)
 
 fun valid(d: Decision, customLocation: Boolean = false) = d.confirmed &&
     (customLocation || d.building in bays[d.bay].orEmpty()) &&
     d.brand.trim().length in 1..60 && normalize(d.plate).length in 1..16 &&
+    (d.description == null || d.description.trim().length in 1..4000) &&
     d.hours.isNotBlank() && d.hours.length <= 60 && d.photos.distinct().size in 1..5 && d.photos.distinct()==d.photos
 
 @RestController
@@ -81,7 +82,7 @@ class Panel @org.springframework.beans.factory.annotation.Autowired constructor(
             mapOf("id" to id,"state" to rs.getString("state").let { if (it == "SENT") (if (rs.getTimestamp("photos_archived_at") != null) "DONE" else "PHOTOS") else it },"revision" to rs.getLong("revision"),
                 "failureStage" to (rs.getString("failure_stage") ?: ""), "hiddenReason" to rs.getString("hidden_reason"), "brand" to rs.getString("brand"),"brandSource" to rs.getString("brand_source"),"plate" to rs.getString("plate"),"bay" to rs.getInt("bay"),
                 "building" to rs.getString("building"),"street" to rs.getString("street"),
-                "customBuilding" to rs.getString("custom_building"),"hours" to rs.getString("hours"),"photos" to photos)
+                "customBuilding" to rs.getString("custom_building"),"hours" to rs.getString("hours"),"description" to rs.getString("description"),"photos" to photos)
         }
         return mapOf("rows" to rows, "bays" to bays.flatMap { (bay, numbers) -> numbers.map {
             mapOf("bay" to bay,"building" to it,"side" to side(bay))
@@ -208,11 +209,12 @@ class Panel @org.springframework.beans.factory.annotation.Autowired constructor(
                     and octet_length(jpeg)<=200000000 order by taken""",args) { rs,_ -> rs.getTimestamp(1).toInstant() }
                 if (dates.size != d.photos.size || dates.map { local(it,"yyyy-MM-dd") }.distinct().size!=1) conflict()
                 db.update("update photo set selected=(asset in (:assets)) where incident_id=:id",args)
+                args["description"] = d.description?.trim().orEmpty()
                 args["taken"] = dates.first().atOffset(java.time.ZoneOffset.UTC)
                 db.update("""update incident set brand_source=case when lower(brand)=lower(:brand) then brand_source else 'MANUAL' end,
                     brand=:brand,plate=:plate,bay=case when :custom then bay else :bay end,
                     building=case when :custom then building else :building end,
-                    hours=:hours,taken=:taken,hidden_reason=null,hidden_at=null where id=:id""",args)
+                    hours=:hours,description=coalesce(nullif(:description,''),description),taken=:taken,hidden_reason=null,hidden_at=null where id=:id""",args)
                 details.putAll(mapOf("brand" to d.brand.trim(),"photos" to d.photos.size,"unhid" to hidden))
                 if (!customLocation) details.putAll(mapOf("bay" to d.bay,"building" to d.building))
             }

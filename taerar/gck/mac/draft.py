@@ -466,7 +466,7 @@ def fill(page, row, cfg):
     try:
         choose_street(page, row.get("street") or cfg["STREET"])
         for label, value in [
-            ("Numer budynku", row["building"]), ("Opis", cfg["DESCRIPTION"]),
+            ("Numer budynku", row["building"]), ("Opis", row.get("description") or cfg["DESCRIPTION"]),
             ("Adres korespondencyjny", cfg["ADDRESS"]), ("Marka pojazdu", row["brand"]),
             ("Numer rejestracyjny", row["plate"]), ("Godzina wykroczenia", row["hours"])
         ]:

@@ -69,8 +69,8 @@ class LocationHints(private val db: NamedParameterJdbcTemplate) {
             join photo p on p.incident_id=i.id
             where i.id<>:id and i.state in ('READY','OPENING','DRAFT','ERROR','SENT')
             and i.street is null and i.bay is not null and p.selected and p.latitude is not null""",mapOf("id" to id)) { rs,_ ->
-            ConfirmedLocation(rs.getLong("id"),rs.getInt("bay"),rs.gps()!!)
-        }
+            rs.gps()?.let { ConfirmedLocation(rs.getLong("id"),rs.getInt("bay"),it) }
+        }.filterNotNull()
         return suggestBay(points,history)
     }
 }

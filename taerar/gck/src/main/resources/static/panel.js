@@ -28,7 +28,7 @@ function copyButton(parent, text) {
         },1500)
     }
 }
-function locationInfo(picker,row,checks) {
+function locationInfo(picker,row,checks,applyHint) {
     const section = add(picker,'section')
     section.className = 'location-info'
     const result = add(section,'div')
@@ -43,6 +43,7 @@ function locationInfo(picker,row,checks) {
     async function update() {
         const version = ++request
         if (row.street) return
+        applyHint(null)
         const photos = row.photos.filter((p,i) => checks[i].checked)
         const fixes = photos.filter(p => p.gps)
         lines.forEach((line,i) => line.hidden = !checks[i].checked)
@@ -68,8 +69,13 @@ function locationInfo(picker,row,checks) {
             if (version !== request) return
             if (hint.bay) {
                 add(result,'span','Zatoka '+hint.bay+' · '+hint.votes+' z '+hint.nearby+' najbliższych potwierdzeń')
-                const use = add(result,'button','Wybierz zatokę '+hint.bay)
-                use.onclick = () => picker.querySelector('[data-bay="'+hint.bay+'"]').click()
+                if (applyHint(hint.bay)) {
+                    add(result,'span',' · Wybrano z GPS. Możesz zmienić zatokę na mapie lub liście.')
+                } else {
+                    const use = add(result,'button','Wybierz zatokę '+hint.bay)
+                    use.type = 'button'
+                    use.onclick = () => picker.querySelector('[data-bay="'+hint.bay+'"]').click()
+                }
             } else if (hint.reason === 'learning') {
                 result.textContent = 'Potwierdzone parkowania w promieniu 25 m: '+hint.nearby+' z 3 potrzebnych do podpowiedzi.'
             } else if (hint.reason === 'spread') {
@@ -225,7 +231,6 @@ function bayPicker(grid, select, bays, row, checks) {
     const picker = document.querySelector('#bay-map').content.firstElementChild.cloneNode(true)
     grid.append(picker)
     picker.append(select.parentElement)
-    locationInfo(picker,row,checks)
     const markers = picker.querySelectorAll('[data-bay]')
     const buildings = picker.querySelector('.building-choice')
     const options = bays.map((b,i) => ({...b,index:String(i)}))
@@ -244,14 +249,14 @@ function bayPicker(grid, select, bays, row, checks) {
                 button.setAttribute('aria-pressed',String(select.value === choice.index))
                 button.onclick = () => {
                     select.value = choice.index
-                    select.dispatchEvent(new Event('change'))
+                    select.dispatchEvent(new CustomEvent('change',{detail:number}))
                     select.focus()
                 }
             }
         }
     }
     const selectedNumber = () => options.find(b => b.index === select.value)?.bay
-    select.onchange = event => highlight(selectedNumber() ?? event.detail)
+    select.onchange = event => highlight(selectedNumber() ?? (event.detail?.gpsBay ?? event.detail))
     for (const marker of markers) {
         const number = Number(marker.dataset.bay)
         const choices = options.filter(b => b.bay === number)
@@ -270,7 +275,20 @@ function bayPicker(grid, select, bays, row, checks) {
             if (choices.length > 1) buildings.querySelector('button').focus()
         }
     }
+    let manual = Boolean(row.bay || select.value)
+    select.addEventListener('change', event => {
+        if (event.isTrusted || typeof event.detail === 'number') manual = true
+    })
     highlight(selectedNumber())
+    locationInfo(picker,row,checks,number => {
+        if (manual) return false
+        const choices = options.filter(b => b.bay === number)
+        select.value = choices.length === 1 ? choices[0].index : ''
+        highlight(number)
+        // Keep validation in sync without treating a GPS selection as a manual edit.
+        select.dispatchEvent(new CustomEvent('change',{detail:{gpsBay:number}}))
+        return choices.length > 0
+    })
     return picker
 }
 
@@ -577,14 +595,17 @@ async function show() {
         }
         if (!row.hours) times()
         checks.forEach(c => c.onchange = times)
+        const description = input('Opis zgłoszenia',row.description ?? defaults.DESCRIPTION,'textarea')
+        description.parentElement.className = 'incident-description'
+        description.rows = 5
+        description.maxLength = 4000
         if (review) {
             add(details,'p','Wybierz 1–5 zdjęć z jednego dnia. Kliknij zdjęcie, żeby je powiększyć.')
-            add(details,'p',defaults.DESCRIPTION)
             add(details,'p',defaults.OFFENCE+' · Policja: '+defaults.POLICE+' · Zdjęcia własne: '+defaults.PERSONAL)
             add(details,'p','Adres korespondencyjny: '+defaults.ADDRESS)
         }
         const validate = review && validateReview({
-            id:row.id,fields:{photos:checks[0],brand,plate,hours,bay},gallery,selected,
+            id:row.id,fields:{photos:checks[0],brand,plate,hours,bay,description},gallery,selected,
             buildingChoice:grid.querySelector('.building-choice'),customLocation:() => Boolean(row.street)
         })
         const footer = add(box,'footer')
@@ -617,7 +638,7 @@ async function show() {
                         return alert('Aby rozdzielić sprawę, wybierz część zdjęć.')
                 }
                 if (action === 'READY') {
-                    Object.assign(body,row.street ? {} : bays[bay.value],{brand:brand.value,plate:plate.value,hours:hours.value,
+                    Object.assign(body,row.street ? {} : bays[bay.value],{brand:brand.value,plate:plate.value,hours:hours.value,description:description.value,
                         photos:selected().map(p=>p.asset),confirmed:true})
                 }
                 const res = await fetch('/queue/'+row.id,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
