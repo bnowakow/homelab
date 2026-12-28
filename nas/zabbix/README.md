@@ -19,6 +19,27 @@ On 2026-11-30, the old download-page scraper returned `false,25.10.8,` even
 though 25.10.8 was the latest release on the Goldeye train. The page scrape
 yielded no version, producing a false alert.
 
+## Home Assistant certificate check
+
+The Zabbix item `bnowakow.nas.ha.is-home-assistant-cert-valid` checks the
+certificates served by both Home Assistant HTTPS hostnames. The local hostname
+uses a direct connection. The Tailscale hostname uses a SOCKS5 proxy because
+the TrueNAS Tailscale app runs in userspace mode.
+
+In the TrueNAS Tailscale app's container environment, set
+`TS_SOCKS5_SERVER=127.0.0.1:1055` and redeploy the app. The container
+`ix-tailscale-tailscale-1` uses host networking, so this loopback listener
+is reachable by the NAS Zabbix agent. Keep it bound to loopback.
+
+Verify the listener and HTTPS connection from the NAS:
+
+```bash
+ss -ltn 'sport = :1055'
+host=home-assistant.tailscale.bnowakowski.pl
+curl -v --max-time 8 --noproxy '' --proxy socks5://127.0.0.1:1055 \
+  "https://$host/" -o /dev/null
+```
+
 ## Repair configuration drift
 
 On 2026-11-05, the Zabbix server pod's request to NAS `10.0.0.20:10050` failed
