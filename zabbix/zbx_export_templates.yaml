@@ -1,5 +1,5 @@
 zabbix_export:
-  version: '7.4'
+  version: '8.0'
   template_groups:
     - uuid: 7df96b18c230490a9a0a9e2307226338
       name: Templates
@@ -95,6 +95,13 @@ zabbix_export:
           key: bnowakow.nas.ha.is-home-assistant-addons-up-to-date
           delay: 1h
           history: 90d
+          value_type: TEXT
+          tags:
+            - tag: bnowakow
+        - uuid: b34ffd724e624742ad228e3805380633
+          name: 'Is ha Home Assistant cert valid'
+          key: bnowakow.nas.ha.is-home-assistant-cert-valid
+          delay: 1h
           value_type: TEXT
           tags:
             - tag: bnowakow
