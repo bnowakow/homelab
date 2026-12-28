@@ -134,11 +134,59 @@ logs. Archive and copy checks do not replace restore tests.
 
 ### Verification TODO
 
-- [ ] After 05:45 CET on 28 December 2026, verify the first scheduled runs of
-  all five `nas-filesystem-backups` CronJobs. Check that the CronJob-created
-  Jobs completed and that the NAS has fresh archives for BookStack, Piwigo,
-  and YouTubeDL Material, plus checksum-verified etcd copies from
-  `proxmox2-old` and `proxmox3`. Record the job names, completion times, and
-  any warnings or missing files here.
+- [x] Verified the first scheduled runs on 28 December 2026. All five Jobs
+  completed, and their logs recorded publication on the mounted NAS. Both
+  etcd copies passed SHA-256 comparison. YouTubeDL Material logged that
+  MongoDB diagnostic files changed during the live read. The archive passed
+  its read check. Use the logical dump for database recovery.
 - [ ] Plan an isolated restore test for a PVC archive and an etcd snapshot.
   Use the logical dumps to validate database recovery.
+
+| Scheduled Job | Completed (CET) | Published NAS filename |
+| --- | --- | --- |
+| `etcd-snapshot-copy-proxmox2-old-29973730` | 03:10:16 | `etcd-snapshot-proxmox2-old-1798412403` |
+| `etcd-snapshot-copy-proxmox3-29973740` | 03:20:08 | `etcd-snapshot-proxmox3-1798412403` |
+| `bookstack-pvc-archive-29973795` | 04:15:09 | `pvc-20261228T031502Z.tar.gz` |
+| `piwigo-pvc-archive-29973810` | 04:30:07 | `pvc-20261228T033001Z.tar.gz` |
+| `youtubedl-material-pvc-archive-29973825` | 04:45:46 | `pvc-20261228T034501Z.tar.gz` |
+
+## Backup coverage audit — 28 December 2026
+
+Of 56 live PVCs, 51 had fresh protection: 48 completed Longhorn backups and
+three successful local-path archives with separate logical database dumps.
+Both current k3s servers published checksum-verified etcd copies to the NAS.
+
+| Gap or limitation | Verified finding |
+| --- | --- |
+| Piwigo recovery PVC | `apps-piwigo/piwigo-mariadb-recovered-longhorn-crypto` (`pvc-bf36b606-0aab-4fad-bd8e-6031c0606a08`) has no matching completed backup in the Longhorn catalog. |
+| Four other detached PVCs | Filebot config, output and watch last had completed backups on 24 October. Piwigo's `piwigo-mariadb-data-longhorn-crypto` last had one on 24 November. The daily job skips detached volumes. |
+| Direct NAS mounts | Cluster jobs do not cover the mounted NAS datasets. NAS-native protection was unverified for `/mnt/PlexPool/plex` (including books and audiobooks), the Whisparr directories under `/mnt/MargokPool/archive/Movies`, and the YouTubeDL Material audio, video and subscriptions directories under `/mnt/MargokPool/archive/Data/rancher/youtubedl-material`. |
+| Control-plane recovery inputs | NAS etcd copies were verified, but a separate recoverable copy of the k3s server token and node configuration was not verified. |
+| NAS failure | A second copy outside the backup NAS and its failure domain was not verified. |
+| Restore integrity | Scheduled publication and checksums were verified. The new PVC archives, logical dumps and etcd copies still need isolated restore validation. Live database file archives are supplemental; prefer logical dumps for database recovery. |
+
+### Recommended follow-up
+
+- [ ] **First, resolve the unprotected Piwigo recovery claim.** Revalidate
+  that Piwigo stays stopped, review whether the retained recovery data is
+  still needed, and locate any independent copy. If it is needed and no
+  copy exists, arrange a one-time backup and verify it. Preserve the claim
+  until that review is complete. Follow the [PVC migration maintenance
+  procedure](README-5-pvc-migration-maintenance.md) for any migration or restore.
+- [ ] Review the four older detached backups against the retained claims.
+  Record whether their current recovery points are sufficient or whether
+  a one-time refresh is needed. Keep intentionally stopped workloads
+  stopped.
+- [ ] Audit NAS snapshot and replication tasks for each directly mounted
+  dataset above. Record the last successful run, destination, retention,
+  and a sample restore result. Add separate NAS-native protection where
+  the required paths are missing.
+- [ ] Verify or add an encrypted, access-restricted backup of the k3s server
+  token and the host configuration needed to rebuild the servers. Keep the
+  token out of Git and job logs. Include access to it in the isolated
+  control-plane restore checklist.
+- [ ] Verify an independent copy of the NAS backup datasets. If absent,
+  add replication to a separate destination and test retrieving a sample
+  from that copy.
+- [ ] Complete the isolated restore test above and record which artifacts
+  were restored, how data was checked, and how long recovery took.
