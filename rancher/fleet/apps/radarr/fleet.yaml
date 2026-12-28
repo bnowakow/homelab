@@ -6,7 +6,7 @@ dependsOn:
 
 helm:
   chart: oci://oci.trueforge.org/truecharts/radarr
-  version: 30.4.0
+  version: 30.5.0
   releaseName: radarr
   waitForJobs: true
   valuesFiles:

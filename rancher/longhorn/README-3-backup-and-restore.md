@@ -131,3 +131,14 @@ They use the same NAS as Longhorn, under
 Each job prunes only its own published artifacts older than 14 days after a
 successful write. Check the CronJobs' last successful times and recent job
 logs. Archive and copy checks do not replace restore tests.
+
+### Verification TODO
+
+- [ ] After 05:45 CET on 28 December 2026, verify the first scheduled runs of
+  all five `nas-filesystem-backups` CronJobs. Check that the CronJob-created
+  Jobs completed and that the NAS has fresh archives for BookStack, Piwigo,
+  and YouTubeDL Material, plus checksum-verified etcd copies from
+  `proxmox2-old` and `proxmox3`. Record the job names, completion times, and
+  any warnings or missing files here.
+- [ ] Plan an isolated restore test for a PVC archive and an etcd snapshot.
+  Use the logical dumps to validate database recovery.
