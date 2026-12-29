@@ -46,7 +46,21 @@ if CommandLine.arguments.dropFirst(2).first == "--regions" {
     FileHandle.standardOutput.write(try JSONSerialization.data(withJSONObject: regions))
     exit(0)
 }
-recognize(VNImageRequestHandler(url: url), request)
+if CommandLine.arguments.dropFirst(2).first == "--crop" {
+    let rect = CommandLine.arguments.dropFirst(3).compactMap(Double.init)
+    guard rect.count == 4,
+          let image = CIImage(contentsOf: url, options: [.applyOrientationProperty: true]) else { exit(1) }
+    let extent = image.extent
+    let crop = CGRect(x: extent.minX + rect[0] * extent.width,
+                      y: extent.minY + (1 - rect[1] - rect[3]) * extent.height,
+                      width: rect[2] * extent.width, height: rect[3] * extent.height)
+        .integral.intersection(extent)
+    guard crop.width >= 2, crop.height >= 2 else { exit(1) }
+    let cropped = image.cropped(to: crop).transformed(by: CGAffineTransform(translationX: -crop.minX, y: -crop.minY))
+    recognize(VNImageRequestHandler(ciImage: cropped, orientation: .up), request)
+} else {
+    recognize(VNImageRequestHandler(url: url), request)
+}
 var labels = Set<String>()
 var plates = Set<String>()
 for line in request.results ?? [] {

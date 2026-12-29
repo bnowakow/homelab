@@ -71,7 +71,7 @@ Każda akcja użytkownika (zapis marki, przeniesienie zdjęć, potwierdzenie, uk
 
 ## Zbliżenie tablicy i wygląd panelu
 
-Nad polem rejestracji panel pokazuje wycinek oryginalnego zdjęcia. Porównaj znaki z wpisanym numerem. „Inne ujęcie” przełącza między znalezionymi fragmentami. Jeśli automat ominął tablicę lub pokazał sąsiedni pojazd, kliknij „Zaznacz tablicę”, wybierz zdjęcie i przeciągnij po tablicy od rogu do rogu. Podgląd nie zmienia zdjęcia ani załączników. Ręczne kadrowanie działa do odświeżenia widoku.
+Nad polem rejestracji panel pokazuje wycinek oryginalnego zdjęcia. Porównaj znaki z wpisanym numerem. „Inne ujęcie” przełącza między znalezionymi fragmentami. Jeśli automat ominął tablicę lub pokazał sąsiedni pojazd, kliknij „Zaznacz tablicę”, wybierz zdjęcie i przeciągnij po tablicy od rogu do rogu. Po zaznaczeniu kliknij „Rozpoznaj zaznaczoną tablicę”. OCR odczyta ten fragment i wpisze proponowaną rejestrację do pola. Sprawdź ją przed potwierdzeniem sprawy. Podgląd nie zmienia zdjęcia ani załączników. Ręczne kadrowanie działa do odświeżenia widoku.
 
 W nagłówku wybierz motyw systemowy, jasny albo ciemny. Przeglądarka zapamiętuje motyw. Kolory zdjęć i zbliżeń pozostają takie same.
 

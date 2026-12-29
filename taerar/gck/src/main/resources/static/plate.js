@@ -107,21 +107,56 @@ function platePreview(fields,plate,row,gallery) {
     const next = add(bar,'button','Inne ujęcie')
     next.hidden = true
     const manual = add(bar,'button','Zaznacz tablicę')
+    const recognize = add(bar,'button','Rozpoznaj zaznaczoną tablicę')
+    recognize.type = 'button'
+    recognize.hidden = true
     section.append(plate.parentElement)
     plate.maxLength = 16
     plate.autocomplete = 'off'
     plate.spellcheck = false
     const hits = []
-    let current = 0, custom = false
+    let current = 0, crop
+    let inputVersion = 0
+    plate.addEventListener('input',() => inputVersion++)
     function display(index,rect) {
         drawCrop(canvas,images[index],rect)
         caption.textContent = 'Zdjęcie '+(index+1)+' · '+row.photos[index].date.slice(11)
     }
     manual.onclick = () => chooseCrop(images,(index,rect) => {
-        custom = true
+        crop = {asset:row.photos[index].asset,...rect}
+        recognize.hidden = false
+        recognize.disabled = false
         next.hidden = true
         display(index,rect)
     })
+    recognize.onclick = async () => {
+        const selection = crop
+        const version = inputVersion
+        const initial = plate.value
+        recognize.disabled = true
+        caption.textContent = 'Rozpoznaję zaznaczoną tablicę…'
+        try {
+            const response = await fetch('/queue/'+row.id+'/recognize-plate-crop',{
+                method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(selection)
+            })
+            if (!response.ok) throw Error()
+            const result = await response.json()
+            if (crop !== selection) return
+            if (!result.plate) {
+                caption.textContent = 'Nie rozpoznano numeru. Popraw zaznaczenie lub wpisz go ręcznie.'
+            } else if (inputVersion !== version || plate.value !== initial) {
+                caption.textContent = 'Odczyt: '+formatPlate(result.plate)+' · Twoja edycja pola została zachowana.'
+            } else {
+                plate.value = formatPlate(result.plate)
+                plate.dispatchEvent(new Event('input',{bubbles:true}))
+                caption.textContent = 'Odczytano numer. Sprawdź go przed zatwierdzeniem.'
+            }
+        } catch {
+            if (crop === selection) caption.textContent = 'Rozpoznawanie nie powiodło się. Spróbuj ponownie.'
+        } finally {
+            if (crop === selection) recognize.disabled = false
+        }
+    }
     next.onclick = () => {
         current = (current+1) % hits.length
         display(hits[current].index,plateBox(hits[current]))
@@ -129,7 +164,7 @@ function platePreview(fields,plate,row,gallery) {
     async function findPlate() {
         const expected = row.plate.toUpperCase().replace(/[^A-Z0-9]/g,'')
         for (const [index,p] of row.photos.entries()) {
-            if (custom || !section.isConnected) return
+            if (crop || !section.isConnected) return
             try {
                 const res = await fetch('/plate-regions?asset='+encodeURIComponent(p.asset))
                 if (!res.ok) continue
@@ -141,7 +176,7 @@ function platePreview(fields,plate,row,gallery) {
                 }
             } catch { /* Continue with the remaining photos and allow manual selection. */ }
         }
-        if (custom) return
+        if (crop) return
         if (!hits.length) {
             caption.textContent = 'Brak automatycznego zbliżenia.'
             return
