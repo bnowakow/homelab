@@ -1,0 +1,172 @@
+2026-12-31T09:46:26+01:00 Saved restoration baseline for 68 workloads and 14 schedules
+2026-12-31T09:56:17+01:00 CAP CHANGE: Longhorn instance-manager cgroup writes to zd0 on proxmox2-old. Previous: unlimited. New: 20 MiB/s (io.max wbps=20971520, runtime only). Reason: uncapped rebuild (~108 MB/s) stalled etcd and made the node NotReady at 09:54:33. Rebuild concurrency unchanged at 1.
+    cgroup=/sys/fs/cgroup/kubepods.slice/kubepods-burstable.slice/kubepods-burstable-pod51260f25_1ec9_4197_84df_467f183f0748.slice/cri-containerd-06406c50df7cafea40d49095800b5524cae4572d40019b049345546d0f250c10.scope
+    before io.max=[]
+    PSI before: some avg10=13.91 avg60=55.81 avg300=58.82 total=3909104918 full avg10=11.08 avg60=46.51 avg300=46.87 total=2798924951 
+    after io.max=[230:0 rbps=max wbps=20971520 riops=max wiops=max]
+    zd0 write rate over 15s: 47 KiB/s
+    PSI after15s: some avg10=6.84 avg60=45.52 avg300=56.37 total=3909688704 full avg10=5.33 avg60=37.87 avg300=44.92 total=2799429992 
+    NRestarts=6
+    cap-check 09:56:35 unhealthy=15 rebuild=[pvc-cc5816ae:0%] io.max=230:0,rbps=max,wbps=20971520,riops=max,wiops=max write=1MiB/s fullPSI=avg10=3.15 avg60=28.72 restarts=6
+    cap-check 09:57:03 unhealthy=14 rebuild=[pvc-8954c7e8:0%] io.max=230:0,rbps=max,wbps=20971520,riops=max,wiops=max write=0MiB/s fullPSI=avg10=3.03 avg60=18.89 restarts=6
+    cap-check 09:57:32 unhealthy=13 rebuild=[pvc-b35b40d7:0%] io.max=230:0,rbps=max,wbps=20971520,riops=max,wiops=max write=0MiB/s fullPSI=avg10=2.14 avg60=12.32 restarts=6
+    cap-check 09:58:02 unhealthy=12 rebuild=[pvc-66073c5a:0%] io.max=230:0,rbps=max,wbps=20971520,riops=max,wiops=max write=4MiB/s fullPSI=avg10=4.59 avg60=8.58 restarts=6
+    cap-check 09:58:32 unhealthy=11 rebuild=[pvc-b86eaeed:0%] io.max=230:0,rbps=max,wbps=20971520,riops=max,wiops=max write=19MiB/s fullPSI=avg10=13.26 avg60=8.91 restarts=6
+    cap-check 09:59:01 unhealthy=11 rebuild=[pvc-b86eaeed:9%] io.max=230:0,rbps=max,wbps=20971520,riops=max,wiops=max write=16MiB/s fullPSI=avg10=31.90 avg60=19.57 restarts=6
+    cap-check 09:59:31 unhealthy=11 rebuild=[pvc-b86eaeed:21%] io.max=230:0,rbps=max,wbps=20971520,riops=max,wiops=max write=19MiB/s fullPSI=avg10=41.67 avg60=27.83 restarts=6
+    cap-check 10:00:01 unhealthy=11 rebuild=[pvc-b86eaeed:33%] io.max=230:0,rbps=max,wbps=20971520,riops=max,wiops=max write=20MiB/s fullPSI=avg10=44.85 avg60=36.73 restarts=6
+    cap-check 10:00:31 unhealthy=11 rebuild=[pvc-b86eaeed:45%] io.max=230:0,rbps=max,wbps=20971520,riops=max,wiops=max write=20MiB/s fullPSI=avg10=44.96 avg60=40.15 restarts=6
+    cap-check 10:01:01 unhealthy=11 rebuild=[pvc-b86eaeed:58%] io.max=230:0,rbps=max,wbps=20971520,riops=max,wiops=max write=20MiB/s fullPSI=avg10=30.90 avg60=38.88 restarts=6
+    cap-check 10:01:31 unhealthy=11 rebuild=[pvc-b86eaeed:71%] io.max=230:0,rbps=max,wbps=20971520,riops=max,wiops=max write=19MiB/s fullPSI=avg10=49.91 avg60=44.04 restarts=6
+    cap-check 10:02:01 unhealthy=11 rebuild=[pvc-b86eaeed:83%] io.max=230:0,rbps=max,wbps=20971520,riops=max,wiops=max write=19MiB/s fullPSI=avg10=55.54 avg60=47.43 restarts=6
+    cap-check 10:02:30 unhealthy=11 rebuild=[pvc-b86eaeed:94%] io.max=230:0,rbps=max,wbps=20971520,riops=max,wiops=max write=20MiB/s fullPSI=avg10=34.38 avg60=45.35 restarts=6
+    cap-check 10:03:00 unhealthy=10 rebuild=[] io.max=230:0,rbps=max,wbps=20971520,riops=max,wiops=max write=1MiB/s fullPSI=avg10=8.65 avg60=31.08 restarts=6
+    cap-check 10:03:30 unhealthy=9 rebuild=[] io.max=230:0,rbps=max,wbps=20971520,riops=max,wiops=max write=3MiB/s fullPSI=avg10=7.53 avg60=21.53 restarts=6
+    cap-check 10:04:00 unhealthy=8 rebuild=[] io.max=230:0,rbps=max,wbps=20971520,riops=max,wiops=max write=0MiB/s fullPSI=avg10=2.50 avg60=13.81 restarts=6
+2026-12-31T10:06:38+01:00 CAP CHANGE requested: 20 -> 6 MiB/s (wbps=6291456), same cgroup/device. Reason: 20 MiB/s was insufficient; proxmox2-old went NotReady again about 10:05, Prowlarr replica r/w timeout 10:05:14, pool write latency about 3s at 34 MB/s. NVMe is WD Green SN3000 500GB, sensor1 91C, SMART errors 0, autotrim off, fragmentation 70%.
+    before: 230:0 rbps=max wbps=20971520 riops=max wiops=max
+    confirmed: 230:0 rbps=max wbps=6291456 riops=max wiops=max
+    full avg10=55.09 avg60=51.74 avg300=38.42 total=2997834329
+    cap-check 10:07:35 node=NotReady degraded=3,unknown=30 rebuild=[] fullPSI=avg10=61.30 avg60=55.02 lat=w14.3M lat6s temp=93 slow5m=33 restarts=6
+    cap-check 10:08:02 node=Ready degraded=8 rebuild=[pvc-775212e9:23%] fullPSI=avg10=35.52 avg60=54.50 lat=w22.0M lat564ms temp=89 slow5m=57 restarts=6
+    cap-check 10:08:29 node=Ready degraded=8 rebuild=[pvc-775212e9:25%] fullPSI=avg10=34.10 avg60=47.39 lat=w12.5M lat369ms temp=86 slow5m=55 restarts=6
+    cap-check 10:08:56 node=Ready degraded=8 rebuild=[pvc-775212e9:26%] fullPSI=avg10=30.00 avg60=41.74 lat=w12.5M lat397ms temp=89 slow5m=194 restarts=6
+    cap-check 10:09:23 node=Ready degraded=8 rebuild=[pvc-775212e9:27%] fullPSI=avg10=26.49 avg60=36.52 lat=w6.56M lat1s temp=86 slow5m=25 restarts=6
+    cap-check 10:09:48 node=Ready degraded=8 rebuild=[pvc-775212e9:28%] fullPSI=avg10=26.61 avg60=35.09 lat=w11.3M lat445ms temp=83 slow5m=108 restarts=6
+    cap-check 10:10:14 node=Ready degraded=8 rebuild=[pvc-775212e9:30%] fullPSI=avg10=38.09 avg60=35.04 lat=w13.4M lat962ms temp=88 slow5m=100 restarts=6
+    cap-check 10:10:41 node=Ready degraded=8 rebuild=[pvc-775212e9:31%] fullPSI=avg10=37.46 avg60=35.68 lat=w12.9M lat963ms temp=90 slow5m=74 restarts=6
+    cap-check 10:11:08 node=Ready degraded=8 rebuild=[pvc-775212e9:32%] fullPSI=avg10=32.56 avg60=34.80 lat=w10.3M lat1s temp=83 slow5m=66 restarts=6
+    cap-check 10:11:35 node=Ready degraded=8 rebuild=[pvc-775212e9:34%] fullPSI=avg10=36.43 avg60=36.02 lat=w13.8M lat845ms temp=89 slow5m=75 restarts=6
+    cap-check 10:12:01 node=Ready degraded=8 rebuild=[pvc-775212e9:35%] fullPSI=avg10=32.65 avg60=34.72 lat=w10.7M lat484ms temp=82 slow5m=42 restarts=6
+    cap-check 10:12:28 node=Ready degraded=8 rebuild=[pvc-775212e9:36%] fullPSI=avg10=40.81 avg60=37.17 lat=w7.25M lat25ms temp=82 slow5m=50 restarts=6
+    cap-check 10:12:54 node=Ready degraded=8 rebuild=[pvc-775212e9:37%] fullPSI=avg10=31.62 avg60=35.30 lat=w9.08M lat265ms temp=82 slow5m=53 restarts=6
+    cap-check 10:13:19 node=Ready degraded=8 rebuild=[pvc-775212e9:39%] fullPSI=avg10=34.06 avg60=35.94 lat=w7.76M lat217ms temp=84 slow5m=54 restarts=6
+    cap-check 10:13:46 node=Ready degraded=8 rebuild=[pvc-775212e9:40%] fullPSI=avg10=28.80 avg60=33.17 lat=w14.5M lat103ms temp=80 slow5m=19 restarts=6
+    cap-check 10:14:13 node=Ready degraded=8 rebuild=[pvc-775212e9:41%] fullPSI=avg10=30.25 avg60=32.45 lat=w7.35M lat132ms temp=78 slow5m=54 restarts=6
+    cap-check 10:14:40 node=Ready degraded=8 rebuild=[pvc-775212e9:43%] fullPSI=avg10=20.18 avg60=29.03 lat=w9.16M lat93ms temp=82 slow5m=11 restarts=6
+2026-12-31T10:44:09+01:00 maintenance.py: exempted looping kube-system/helm-install-traefik-crd from the active-job check; no cluster change
+2026-12-31T11:17:49+01:00 Saved restoration baseline for 68 workloads and 14 schedules
+2026-12-31T11:17:49+01:00 SHUTDOWN START: host gate passed 5/5; 48 attached volumes healthy
+2026-12-31T11:17:49+01:00 apps-bookstack/cronjob/bookstack-db-dump suspend False -> True
+2026-12-31T11:17:49+01:00 apps-bookstack/cronjob/bookstack-pvc-archive suspend False -> True
+2026-12-31T11:17:49+01:00 apps-calibre/cronjob/calibre-cover-maintenance suspend False -> True
+2026-12-31T11:17:49+01:00 apps-homer/cronjob/homer-without-auth-config-copy suspend False -> True
+2026-12-31T11:17:49+01:00 apps-piwigo/cronjob/piwigo-db-dump suspend False -> True
+2026-12-31T11:17:49+01:00 apps-piwigo/cronjob/piwigo-pvc-archive suspend False -> True
+2026-12-31T11:17:49+01:00 apps-youtubedl-material/cronjob/youtubedl-material-db-dump suspend False -> True
+2026-12-31T11:17:50+01:00 apps-youtubedl-material/cronjob/youtubedl-material-pvc-archive suspend False -> True
+2026-12-31T11:17:50+01:00 apps-zabbix/cronjob/zabbix-nodesclean suspend False -> True
+2026-12-31T11:17:50+01:00 cattle-fleet-system/cronjob/fleet-cleanup-gitrepo-jobs suspend False -> True
+2026-12-31T11:17:50+01:00 fleet-local/cronjob/rke2-machineconfig-cleanup-cronjob suspend False -> True
+2026-12-31T11:17:50+01:00 kube-system/cronjob/etcd-snapshot-copy-proxmox2-old suspend False -> True
+2026-12-31T11:17:50+01:00 kube-system/cronjob/etcd-snapshot-copy-proxmox3 suspend False -> True
+2026-12-31T11:17:50+01:00 longhorn-system/cronjob/nas-daily-backup suspend False -> True
+2026-12-31T11:17:50+01:00 cattle-fleet-local-system/deployment/fleet-agent replicas 1 -> 0
+2026-12-31T11:17:51+01:00 cattle-fleet-system/deployment/fleet-controller replicas 1 -> 0
+2026-12-31T11:17:51+01:00 cattle-fleet-system/deployment/gitjob replicas 1 -> 0
+2026-12-31T11:17:51+01:00 cattle-fleet-system/deployment/helmops replicas 1 -> 0
+2026-12-31T11:17:51+01:00 apps-audiobookshelf/deployment/audiobookshelf replicas 1 -> 0
+2026-12-31T11:17:52+01:00 apps-authelia/deployment/authelia replicas 1 -> 0
+2026-12-31T11:17:52+01:00 apps-bazarr/deployment/bazarr replicas 1 -> 0
+2026-12-31T11:17:52+01:00 apps-bindery/deployment/bindery replicas 1 -> 0
+2026-12-31T11:17:52+01:00 apps-bookstack/deployment/bookstack replicas 1 -> 0
+2026-12-31T11:17:52+01:00 apps-calibre/deployment/calibre replicas 1 -> 0
+2026-12-31T11:17:52+01:00 apps-calibre/deployment/calibre-web replicas 1 -> 0
+2026-12-31T11:17:52+01:00 apps-calibre/deployment/kavita replicas 1 -> 0
+2026-12-31T11:17:53+01:00 apps-cleanuparr/deployment/cleanuparr replicas 1 -> 0
+2026-12-31T11:17:53+01:00 apps-ddclient/deployment/ddclient replicas 1 -> 0
+2026-12-31T11:17:53+01:00 apps-docker-mailserver/deployment/docker-mailserver replicas 1 -> 0
+2026-12-31T11:17:53+01:00 apps-duckdns/deployment/duckdns replicas 1 -> 0
+2026-12-31T11:17:53+01:00 apps-fladder/deployment/fladder-fladder replicas 1 -> 0
+2026-12-31T11:17:54+01:00 apps-flaresolverr/deployment/flaresolverr replicas 1 -> 0
+2026-12-31T11:17:54+01:00 apps-homer-test/deployment/homer-test replicas 2 -> 0
+2026-12-31T11:17:54+01:00 apps-homer/deployment/homer replicas 1 -> 0
+2026-12-31T11:17:54+01:00 apps-homer/deployment/homer-without-auth replicas 1 -> 0
+2026-12-31T11:17:54+01:00 apps-jellyseerr/deployment/jellyseerr replicas 1 -> 0
+2026-12-31T11:17:55+01:00 apps-jenkins/deployment/jenkins replicas 1 -> 0
+2026-12-31T11:17:55+01:00 apps-mailpile/deployment/mailpile replicas 1 -> 0
+2026-12-31T11:17:55+01:00 apps-openbooks/deployment/openbooks replicas 1 -> 0
+2026-12-31T11:17:55+01:00 apps-piwigo/deployment/piwigo replicas 1 -> 0
+2026-12-31T11:17:55+01:00 apps-profilarr/deployment/profilarr replicas 1 -> 0
+2026-12-31T11:17:55+01:00 apps-prowlarr/deployment/prowlarr replicas 1 -> 0
+2026-12-31T11:17:56+01:00 apps-radarr/deployment/radarr replicas 1 -> 0
+2026-12-31T11:17:56+01:00 apps-scrutiny/deployment/scrutiny replicas 1 -> 0
+2026-12-31T11:17:56+01:00 apps-smokeping/deployment/smokeping replicas 1 -> 0
+2026-12-31T11:17:56+01:00 apps-sonarr/deployment/sonarr replicas 1 -> 0
+2026-12-31T11:17:57+01:00 apps-uptime-kuma/deployment/uptime-kuma replicas 1 -> 0
+2026-12-31T11:17:57+01:00 apps-whisparr/deployment/whisparr replicas 1 -> 0
+2026-12-31T11:17:57+01:00 apps-youtubedl-material/deployment/youtubedl-material replicas 1 -> 0
+2026-12-31T11:17:57+01:00 apps-zabbix/deployment/zabbix-zabbix-server replicas 1 -> 0
+2026-12-31T11:17:57+01:00 apps-zabbix/deployment/zabbix-zabbix-web replicas 1 -> 0
+2026-12-31T11:17:57+01:00 apps-zabbix/deployment/zabbix-zabbix-webservice replicas 1 -> 0
+2026-12-31T11:17:58+01:00 cattle-capi-system/deployment/capi-controller-manager replicas 1 -> 0
+2026-12-31T11:17:58+01:00 cattle-system/deployment/rancher replicas 3 -> 0
+2026-12-31T11:17:58+01:00 cattle-system/deployment/system-upgrade-controller replicas 1 -> 0
+2026-12-31T11:17:58+01:00 cattle-turtles-system/deployment/rancher-turtles-controller-manager replicas 1 -> 0
+2026-12-31T11:17:59+01:00 cloudcasa-io/deployment/cloudcasa-kubeagent-manager replicas 1 -> 0
+2026-12-31T11:17:59+01:00 cloudcasa-io/deployment/kubeagent replicas 1 -> 0
+2026-12-31T11:17:59+01:00 kube-system/deployment/metrics-server replicas 1 -> 0
+2026-12-31T11:18:00+01:00 longhorn-system/deployment/longhorn-ui replicas 2 -> 0
+2026-12-31T11:18:03+01:00 apps-bookstack/deployment/bookstack-mariadb replicas 1 -> 0
+2026-12-31T11:18:03+01:00 apps-piwigo/deployment/piwigo-mariadb replicas 1 -> 0
+2026-12-31T11:18:04+01:00 apps-uptime-kuma/statefulset/uptime-kuma-mariadb-main replicas 1 -> 0
+2026-12-31T11:18:04+01:00 apps-youtubedl-material/statefulset/youtubedl-material-mongodb-main replicas 1 -> 0
+2026-12-31T11:18:04+01:00 apps-zabbix/statefulset/zabbix-postgresql replicas 1 -> 0
+2026-12-31T11:19:01+01:00 Verified application shutdown. AdGuard, admission and Kubernetes/Longhorn infrastructure retained.
+2026-12-31T11:19:32+01:00 apps-uptime-kuma/statefulset/uptime-kuma-mariadb-main replicas 0 -> 1
+2026-12-31T11:20:30+01:00 COPY START: read-only SQLite source to in-memory copy, cap 8 MiB/s; upgrade runs on the copy only
+2026-12-31T11:23:59+01:00 prepare exit=0
+2026-12-31T11:24:30+01:00 import verify exit=0: Validated dry run and rolled back the import
+2026-12-31T11:24:47+01:00 import commit exit=0: Committed validated MariaDB import
+2026-12-31T11:25:14+01:00 VALUE CHECK: 10 populated data tables compared; identical except stat_daily/stat_hourly ping rounded by float(20,2), max diff <0.005 ms
+2026-12-31T11:25:21+01:00 apps-uptime-kuma/deployment/uptime-kuma replicas 0 -> 1
+2026-12-31T11:26:19+01:00 KUMA VALIDATED on MariaDB: 1 user, 9 active monitors with fresh results, both ingress hosts HTTP 200; RESTORE START
+2026-12-31T11:26:21+01:00 apps-bookstack/deployment/bookstack-mariadb replicas 0 -> 1
+2026-12-31T11:27:01+01:00 apps-piwigo/deployment/piwigo-mariadb replicas 0 -> 1
+2026-12-31T11:27:29+01:00 apps-youtubedl-material/statefulset/youtubedl-material-mongodb-main replicas 0 -> 1
+2026-12-31T11:28:06+01:00 apps-zabbix/statefulset/zabbix-postgresql replicas 0 -> 1
+2026-12-31T11:28:14+01:00 apps-authelia/deployment/authelia replicas 0 -> 1
+2026-12-31T11:28:55+01:00 cattle-system/deployment/rancher replicas 0 -> 3
+2026-12-31T11:30:15+01:00 Restore needs verification for cattle-system/rancher: Command '['kubectl', '--kubeconfig=/etc/rancher/k3s/k3s.yaml', '--request-timeout=12s', '-n', 'cattle-system', 'rollout', 'status', 'deployment/rancher', '--timeout=80s']' returned non-zero exit status 1.
+2026-12-31T11:36:52+01:00 Restore needs verification for cattle-system/system-upgrade-controller: proxmox2-old: high I/O pressure {'some': 39.66, 'full': 24.22}
+2026-12-31T11:40:57+01:00 RESTORE PAUSED by operator: proxmox2-old NotReady again with only about 3 MB/s of process writes; remaining workloads stay at 0
+2026-12-31T11:40:58+01:00 cattle-system/deployment/rancher replicas 3 -> 1 (temporary; saved value 3): its pod accounts for most I/O waiting on proxmox2-old
+2026-12-31T11:42:08+01:00 RESTORE RESUMED: Rancher held at 1 replica; script now stops if a host stays unhealthy for its 30 attempts
+2026-12-31T11:43:00+01:00 cattle-system/deployment/system-upgrade-controller replicas 0 -> 1
+2026-12-31T11:43:03+01:00 apps-audiobookshelf/deployment/audiobookshelf replicas 0 -> 1
+2026-12-31T11:43:27+01:00 apps-bazarr/deployment/bazarr replicas 0 -> 1
+2026-12-31T11:44:10+01:00 apps-bindery/deployment/bindery replicas 0 -> 1
+2026-12-31T11:46:07+01:00 apps-bookstack/deployment/bookstack replicas 0 -> 1
+2026-12-31T11:46:53+01:00 apps-calibre/deployment/calibre replicas 0 -> 1
+2026-12-31T11:47:31+01:00 apps-calibre/deployment/calibre-web replicas 0 -> 1
+2026-12-31T11:47:56+01:00 apps-calibre/deployment/kavita replicas 0 -> 1
+2026-12-31T11:48:21+01:00 apps-cleanuparr/deployment/cleanuparr replicas 0 -> 1
+2026-12-31T11:48:58+01:00 apps-ddclient/deployment/ddclient replicas 0 -> 1
+2026-12-31T11:49:04+01:00 apps-docker-mailserver/deployment/docker-mailserver replicas 0 -> 1
+2026-12-31T11:50:26+01:00 apps-duckdns/deployment/duckdns replicas 0 -> 1
+2026-12-31T11:50:54+01:00 apps-fladder/deployment/fladder-fladder replicas 0 -> 1
+2026-12-31T11:50:58+01:00 apps-flaresolverr/deployment/flaresolverr replicas 0 -> 1
+2026-12-31T11:51:53+01:00 apps-homer-test/deployment/homer-test replicas 0 -> 2
+2026-12-31T11:52:27+01:00 apps-homer/deployment/homer replicas 0 -> 1
+2026-12-31T11:53:44+01:00 apps-homer/deployment/homer-without-auth replicas 0 -> 1
+2026-12-31T11:54:25+01:00 apps-jellyseerr/deployment/jellyseerr replicas 0 -> 1
+2026-12-31T11:55:11+01:00 apps-jenkins/deployment/jenkins replicas 0 -> 1
+2026-12-31T11:56:02+01:00 apps-mailpile/deployment/mailpile replicas 0 -> 1
+2026-12-31T11:56:29+01:00 apps-openbooks/deployment/openbooks replicas 0 -> 1
+2026-12-31T11:56:56+01:00 apps-piwigo/deployment/piwigo replicas 0 -> 1
+2026-12-31T11:57:43+01:00 apps-profilarr/deployment/profilarr replicas 0 -> 1
+2026-12-31T11:58:43+01:00 apps-prowlarr/deployment/prowlarr replicas 0 -> 1
+2026-12-31T11:59:00+01:00 apps-radarr/deployment/radarr replicas 0 -> 1
+2026-12-31T11:59:27+01:00 apps-scrutiny/deployment/scrutiny replicas 0 -> 1
+2026-12-31T12:00:35+01:00 apps-smokeping/deployment/smokeping replicas 0 -> 1
+2026-12-31T12:01:42+01:00 apps-sonarr/deployment/sonarr replicas 0 -> 1
+2026-12-31T12:03:56+01:00 apps-whisparr/deployment/whisparr replicas 0 -> 1
+2026-12-31T12:04:32+01:00 apps-youtubedl-material/deployment/youtubedl-material replicas 0 -> 1
+2026-12-31T12:05:52+01:00 Restore needs verification for apps-youtubedl-material/youtubedl-material: Command '['kubectl', '--kubeconfig=/etc/rancher/k3s/k3s.yaml', '--request-timeout=12s', '-n', 'apps-youtubedl-material', 'rollout', 'status', 'deployment/youtubedl-material', '--timeout=80s']' returned non-zero exit status 1.
+2026-12-31T12:11:46+01:00 RESTORE STOPPED: host stayed unhealthy before zabbix-zabbix-server
+2026-12-31T12:12:07+01:00 apps-youtubedl-material/deployment/youtubedl-material replicas 1 -> 0 (temporary; saved value 1): startup permission pass dominated I/O waiting on proxmox2-old
+2026-12-31T12:13:33+01:00 RESTORE RESUMED: YouTubeDL-Material and extra Rancher copies held for last
+2026-12-31T12:14:04+01:00 apps-zabbix/deployment/zabbix-zabbix-server replicas 0 -> 1
+2026-12-31T12:14:54+01:00 apps-zabbix/deployment/zabbix-zabbix-web replicas 0 -> 1
+2026-12-31T12:15:22+01:00 apps-zabbix/deployment/zabbix-zabbix-webservice replicas 0 -> 1
+2026-12-31T12:15:25+01:00 cattle-capi-system/deployment/capi-controller-manager replicas 0 -> 1

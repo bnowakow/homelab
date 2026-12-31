@@ -1,0 +1,33 @@
+++ hostname -s
++ test proxmox2-old = proxmox2-old
+++ readlink -f /dev/zvol/rpool/longhorn
+++ findmnt -n -T /var/lib/longhorn -o SOURCE
++ test /dev/zd0 = /dev/zd0
+++ findmnt -n -T /var/lib/longhorn -o FSTYPE
++ test ext4 = ext4
+++ blkid -s UUID -o value /dev/zvol/rpool/longhorn
++ test 18ac8246-d16c-4dfd-873b-a53bc0348957 = 18ac8246-d16c-4dfd-873b-a53bc0348957
+++ zfs get -Hp -o value volsize rpool/longhorn
++ test 161061273600 = 161061273600
+++ zfs get -Hp -o value available rpool/longhorn
++ test 179462250496 -gt 107374182400
++ date -Is
+2026-12-31T09:42:47+01:00
++ zfs set volsize=214748364800 rpool/longhorn
+++ blockdev --getsize64 /dev/zvol/rpool/longhorn
++ test 214748364800 = 214748364800
++ resize2fs /dev/zvol/rpool/longhorn
+resize2fs 1.47.2 (1-Jan-2025)
+Filesystem at /dev/zvol/rpool/longhorn is mounted on /var/lib/longhorn; on-line resizing required
+old_desc_blocks = 19, new_desc_blocks = 25
+The filesystem on /dev/zvol/rpool/longhorn is now 52428800 (4k) blocks long.
+
++ df -hT /var/lib/longhorn
+Filesystem     Type  Size  Used Avail Use% Mounted on
+/dev/zd0       ext4  197G  110G   79G  59% /var/lib/longhorn
++ zfs get -Hp -o property,value volsize,available,refreservation rpool/longhorn
+volsize	214748364800
+available	179462230016
+refreservation	0
++ date -Is
+2026-12-31T09:42:47+01:00

@@ -1,0 +1,580 @@
+{
+  "workloads": [
+    {
+      "namespace": "apps-adguard-home",
+      "name": "adguard-home",
+      "uid": "3cb7261f-371c-4fad-a4ac-ed93f7cd595c",
+      "kind": "deployment",
+      "value": 1
+    },
+    {
+      "namespace": "apps-audiobookshelf",
+      "name": "audiobookshelf",
+      "uid": "2519f93a-da5c-486a-9c6b-cc674181750b",
+      "kind": "deployment",
+      "value": 1
+    },
+    {
+      "namespace": "apps-authelia",
+      "name": "authelia",
+      "uid": "94e027ba-c62d-4aec-a0b8-5d9704e195cb",
+      "kind": "deployment",
+      "value": 1
+    },
+    {
+      "namespace": "apps-bazarr",
+      "name": "bazarr",
+      "uid": "c716d4fe-e5e1-41b6-8592-278b4595355c",
+      "kind": "deployment",
+      "value": 1
+    },
+    {
+      "namespace": "apps-bindery",
+      "name": "bindery",
+      "uid": "73539d7f-d227-4e9d-9bbf-ca13ec6847c7",
+      "kind": "deployment",
+      "value": 1
+    },
+    {
+      "namespace": "apps-bookstack",
+      "name": "bookstack",
+      "uid": "de52b260-b934-4187-9a9e-cbae08b39961",
+      "kind": "deployment",
+      "value": 1
+    },
+    {
+      "namespace": "apps-bookstack",
+      "name": "bookstack-mariadb",
+      "uid": "f8dcaa17-6419-4306-9b27-9702e8dbc71f",
+      "kind": "deployment",
+      "value": 1
+    },
+    {
+      "namespace": "apps-calibre",
+      "name": "calibre",
+      "uid": "342caa3a-6341-4e10-b014-218e2bdae894",
+      "kind": "deployment",
+      "value": 1
+    },
+    {
+      "namespace": "apps-calibre",
+      "name": "calibre-web",
+      "uid": "7aca6df4-0c5a-4a38-a4ef-c8c7a7d377a4",
+      "kind": "deployment",
+      "value": 1
+    },
+    {
+      "namespace": "apps-calibre",
+      "name": "kavita",
+      "uid": "2ebcf824-55fa-4e72-8781-240456334ad5",
+      "kind": "deployment",
+      "value": 1
+    },
+    {
+      "namespace": "apps-cleanuparr",
+      "name": "cleanuparr",
+      "uid": "0a7563f7-507f-4cb5-970f-913f8725e50d",
+      "kind": "deployment",
+      "value": 1
+    },
+    {
+      "namespace": "apps-ddclient",
+      "name": "ddclient",
+      "uid": "2640cea1-6b5d-4733-9a9f-bcee7c9c5bfc",
+      "kind": "deployment",
+      "value": 1
+    },
+    {
+      "namespace": "apps-docker-mailserver",
+      "name": "docker-mailserver",
+      "uid": "5e030863-6e8f-485a-be5f-5ac95dda9bd4",
+      "kind": "deployment",
+      "value": 1
+    },
+    {
+      "namespace": "apps-duckdns",
+      "name": "duckdns",
+      "uid": "1ad2bdc3-bdcd-43dc-9d24-e4bfbf62e053",
+      "kind": "deployment",
+      "value": 1
+    },
+    {
+      "namespace": "apps-filebot",
+      "name": "filebot",
+      "uid": "b4c801b6-b15f-4b3c-b735-855c4f2c1438",
+      "kind": "deployment",
+      "value": 0
+    },
+    {
+      "namespace": "apps-fladder",
+      "name": "fladder-fladder",
+      "uid": "1f4f56d5-3c94-4ddf-a480-9469e788a74a",
+      "kind": "deployment",
+      "value": 1
+    },
+    {
+      "namespace": "apps-flaresolverr",
+      "name": "flaresolverr",
+      "uid": "ca4a9995-7b50-46fa-81c8-7f5c25ec877c",
+      "kind": "deployment",
+      "value": 1
+    },
+    {
+      "namespace": "apps-homer-test",
+      "name": "homer-test",
+      "uid": "f6c08c22-7ce8-479c-b301-6d7013a06d8c",
+      "kind": "deployment",
+      "value": 2
+    },
+    {
+      "namespace": "apps-homer",
+      "name": "homer",
+      "uid": "e2c3489a-921f-411e-89d6-f71c7397ac47",
+      "kind": "deployment",
+      "value": 1
+    },
+    {
+      "namespace": "apps-homer",
+      "name": "homer-without-auth",
+      "uid": "7e290dcb-6253-4539-b120-74b4c270245a",
+      "kind": "deployment",
+      "value": 1
+    },
+    {
+      "namespace": "apps-jellyseerr",
+      "name": "jellyseerr",
+      "uid": "8076ef48-6a61-45ba-9d60-2007e57336f4",
+      "kind": "deployment",
+      "value": 1
+    },
+    {
+      "namespace": "apps-jenkins",
+      "name": "jenkins",
+      "uid": "6a71d244-159a-428c-9407-dc5bfbb30bd9",
+      "kind": "deployment",
+      "value": 1
+    },
+    {
+      "namespace": "apps-mailpile",
+      "name": "mailpile",
+      "uid": "be7c1158-f131-4ea2-b8a9-7306249d5cfd",
+      "kind": "deployment",
+      "value": 1
+    },
+    {
+      "namespace": "apps-openbooks",
+      "name": "openbooks",
+      "uid": "c1e04abe-f7e2-4a12-8fd5-be5c8573cd03",
+      "kind": "deployment",
+      "value": 1
+    },
+    {
+      "namespace": "apps-piwigo",
+      "name": "piwigo",
+      "uid": "09104225-283d-439d-bc17-18c605020b35",
+      "kind": "deployment",
+      "value": 1
+    },
+    {
+      "namespace": "apps-piwigo",
+      "name": "piwigo-mariadb",
+      "uid": "3dd4f2a7-b055-4d7f-bb4d-529f9f82920c",
+      "kind": "deployment",
+      "value": 1
+    },
+    {
+      "namespace": "apps-profilarr",
+      "name": "profilarr",
+      "uid": "592c8f49-5047-4de6-82b2-23fe59360000",
+      "kind": "deployment",
+      "value": 1
+    },
+    {
+      "namespace": "apps-prowlarr",
+      "name": "prowlarr",
+      "uid": "b405470e-941b-4c7a-842e-c6916a1daf41",
+      "kind": "deployment",
+      "value": 1
+    },
+    {
+      "namespace": "apps-radarr",
+      "name": "radarr",
+      "uid": "c32dc5af-e049-4c41-a567-ce66db174216",
+      "kind": "deployment",
+      "value": 1
+    },
+    {
+      "namespace": "apps-scrutiny",
+      "name": "scrutiny",
+      "uid": "49f59b65-4b5f-4904-94cc-82eac7732821",
+      "kind": "deployment",
+      "value": 1
+    },
+    {
+      "namespace": "apps-smokeping",
+      "name": "smokeping",
+      "uid": "d6e9783d-cfce-40bf-901a-eb2d610d460a",
+      "kind": "deployment",
+      "value": 1
+    },
+    {
+      "namespace": "apps-sonarr",
+      "name": "sonarr",
+      "uid": "18ea996d-9be7-4a87-8d6c-83a17aa44e78",
+      "kind": "deployment",
+      "value": 1
+    },
+    {
+      "namespace": "apps-ubooquity",
+      "name": "ubooquity",
+      "uid": "c85b3132-d671-4539-af15-3db33b65eb02",
+      "kind": "deployment",
+      "value": 0
+    },
+    {
+      "namespace": "apps-uptime-kuma",
+      "name": "uptime-kuma",
+      "uid": "bd8fd726-32ac-480a-997a-adca4336cd8b",
+      "kind": "deployment",
+      "value": 1
+    },
+    {
+      "namespace": "apps-whisparr",
+      "name": "whisparr",
+      "uid": "06167836-b917-413f-946d-9a5106daadf0",
+      "kind": "deployment",
+      "value": 1
+    },
+    {
+      "namespace": "apps-youtubedl-material",
+      "name": "youtubedl-material",
+      "uid": "25acf9ee-faf1-442a-b751-870ffb72dc73",
+      "kind": "deployment",
+      "value": 1
+    },
+    {
+      "namespace": "apps-zabbix",
+      "name": "zabbix-zabbix-server",
+      "uid": "11b51aed-1101-4c7d-b704-2aa4c123f997",
+      "kind": "deployment",
+      "value": 1
+    },
+    {
+      "namespace": "apps-zabbix",
+      "name": "zabbix-zabbix-web",
+      "uid": "531cda11-9009-4633-90ff-1e5fb6bbb231",
+      "kind": "deployment",
+      "value": 1
+    },
+    {
+      "namespace": "apps-zabbix",
+      "name": "zabbix-zabbix-webservice",
+      "uid": "fa46b9ea-cc65-4c5e-bc49-9489cdd09c7a",
+      "kind": "deployment",
+      "value": 1
+    },
+    {
+      "namespace": "cattle-capi-system",
+      "name": "capi-controller-manager",
+      "uid": "e7dd7b2c-0a03-4d94-a458-32126e4d36e4",
+      "kind": "deployment",
+      "value": 1
+    },
+    {
+      "namespace": "cattle-fleet-local-system",
+      "name": "fleet-agent",
+      "uid": "2d2f0883-bfc0-44d4-9cf4-37a8a64afe1b",
+      "kind": "deployment",
+      "value": 1
+    },
+    {
+      "namespace": "cattle-fleet-system",
+      "name": "fleet-controller",
+      "uid": "286164cd-21ac-4c80-bbe4-3e3d4f0cd056",
+      "kind": "deployment",
+      "value": 1
+    },
+    {
+      "namespace": "cattle-fleet-system",
+      "name": "gitjob",
+      "uid": "c5455955-9fd0-4f72-9e49-f8ba2587dec3",
+      "kind": "deployment",
+      "value": 1
+    },
+    {
+      "namespace": "cattle-fleet-system",
+      "name": "helmops",
+      "uid": "86492e56-249a-4987-9c18-a2a1e5747b76",
+      "kind": "deployment",
+      "value": 1
+    },
+    {
+      "namespace": "cattle-system",
+      "name": "rancher",
+      "uid": "60494a1a-a4c0-4cdf-8b62-6da2aea4edf2",
+      "kind": "deployment",
+      "value": 3
+    },
+    {
+      "namespace": "cattle-system",
+      "name": "rancher-webhook",
+      "uid": "7ab14775-f71d-4d66-9203-56f399a1671b",
+      "kind": "deployment",
+      "value": 1
+    },
+    {
+      "namespace": "cattle-system",
+      "name": "system-upgrade-controller",
+      "uid": "4b73b186-1b1f-4fb4-9953-564690fbe6b6",
+      "kind": "deployment",
+      "value": 1
+    },
+    {
+      "namespace": "cattle-turtles-system",
+      "name": "rancher-turtles-controller-manager",
+      "uid": "faf53080-e7bc-42aa-a33e-cce052cc6ce0",
+      "kind": "deployment",
+      "value": 1
+    },
+    {
+      "namespace": "cert-manager",
+      "name": "cert-manager",
+      "uid": "e680e57f-b543-45db-8ec2-84ed3ddf80e5",
+      "kind": "deployment",
+      "value": 1
+    },
+    {
+      "namespace": "cert-manager",
+      "name": "cert-manager-cainjector",
+      "uid": "317f3661-04ac-46cb-a338-9703dca55728",
+      "kind": "deployment",
+      "value": 1
+    },
+    {
+      "namespace": "cert-manager",
+      "name": "cert-manager-webhook",
+      "uid": "ab78a037-591a-4184-a941-500cbb827e8e",
+      "kind": "deployment",
+      "value": 1
+    },
+    {
+      "namespace": "cloudcasa-io",
+      "name": "cloudcasa-kubeagent-manager",
+      "uid": "6fbdb240-f8e9-49dc-9127-b75cbb514fdc",
+      "kind": "deployment",
+      "value": 1
+    },
+    {
+      "namespace": "cloudcasa-io",
+      "name": "kubeagent",
+      "uid": "691a84c5-0de6-4f8b-b75e-7276c36aa760",
+      "kind": "deployment",
+      "value": 1
+    },
+    {
+      "namespace": "kube-system",
+      "name": "coredns",
+      "uid": "7c1f1c53-58bd-4d2e-b486-ae3dff6cac03",
+      "kind": "deployment",
+      "value": 1
+    },
+    {
+      "namespace": "kube-system",
+      "name": "local-path-provisioner",
+      "uid": "682e11d4-a1b3-4df2-aa35-78a80b62adf4",
+      "kind": "deployment",
+      "value": 1
+    },
+    {
+      "namespace": "kube-system",
+      "name": "metrics-server",
+      "uid": "ec4f9ad9-74f1-493d-952b-c47e58d80c42",
+      "kind": "deployment",
+      "value": 1
+    },
+    {
+      "namespace": "kube-system",
+      "name": "traefik",
+      "uid": "91a22211-0e1a-40f8-a076-dfa4a44d3e63",
+      "kind": "deployment",
+      "value": 2
+    },
+    {
+      "namespace": "longhorn-system",
+      "name": "csi-attacher",
+      "uid": "1370cde7-2ad2-4739-9198-0550e41a0bd8",
+      "kind": "deployment",
+      "value": 3
+    },
+    {
+      "namespace": "longhorn-system",
+      "name": "csi-provisioner",
+      "uid": "09a0a980-e052-4a4e-8fc5-515196d2b9fa",
+      "kind": "deployment",
+      "value": 3
+    },
+    {
+      "namespace": "longhorn-system",
+      "name": "csi-resizer",
+      "uid": "eba0e020-ca35-4dd9-b102-b33b77ba4d73",
+      "kind": "deployment",
+      "value": 3
+    },
+    {
+      "namespace": "longhorn-system",
+      "name": "csi-snapshotter",
+      "uid": "f90e3cda-7f17-498c-8a62-40e6b0415366",
+      "kind": "deployment",
+      "value": 3
+    },
+    {
+      "namespace": "longhorn-system",
+      "name": "longhorn-driver-deployer",
+      "uid": "199f5fec-2535-4342-88dd-8a2b9d0427c4",
+      "kind": "deployment",
+      "value": 1
+    },
+    {
+      "namespace": "longhorn-system",
+      "name": "longhorn-global-manager",
+      "uid": "788f4b6a-4b66-464d-a13a-a90aa3dd4a69",
+      "kind": "deployment",
+      "value": 3
+    },
+    {
+      "namespace": "longhorn-system",
+      "name": "longhorn-ui",
+      "uid": "13b5a754-3fbe-4510-aeaf-75fd5764206e",
+      "kind": "deployment",
+      "value": 2
+    },
+    {
+      "namespace": "apps-bookstack",
+      "name": "bookstack-mariadb-main",
+      "uid": "3e4a4f0a-076e-4187-b191-4387e12c971a",
+      "kind": "statefulset",
+      "value": 0
+    },
+    {
+      "namespace": "apps-uptime-kuma",
+      "name": "uptime-kuma-mariadb-main",
+      "uid": "9c9d14cb-8200-46b8-8dd9-c66086f5ecff",
+      "kind": "statefulset",
+      "value": 1
+    },
+    {
+      "namespace": "apps-youtubedl-material",
+      "name": "youtubedl-material-mongodb-main",
+      "uid": "542b3199-874f-4849-ac43-0105965dab7a",
+      "kind": "statefulset",
+      "value": 1
+    },
+    {
+      "namespace": "apps-zabbix",
+      "name": "zabbix-postgresql",
+      "uid": "10bdb111-c527-4cb1-8dbf-0693e630fa95",
+      "kind": "statefulset",
+      "value": 1
+    }
+  ],
+  "cronjobs": [
+    {
+      "namespace": "apps-bookstack",
+      "name": "bookstack-db-dump",
+      "uid": "67ca99cd-4a6e-4ae9-aafb-e664d8ac2804",
+      "kind": "cronjob",
+      "value": false
+    },
+    {
+      "namespace": "apps-bookstack",
+      "name": "bookstack-pvc-archive",
+      "uid": "725c60bc-771b-4512-90ec-ba4ec6c58596",
+      "kind": "cronjob",
+      "value": false
+    },
+    {
+      "namespace": "apps-calibre",
+      "name": "calibre-cover-maintenance",
+      "uid": "cc5ca2f1-1776-447f-9c6f-fd53a1c72245",
+      "kind": "cronjob",
+      "value": false
+    },
+    {
+      "namespace": "apps-homer",
+      "name": "homer-without-auth-config-copy",
+      "uid": "88df3eac-f224-42ec-a4fe-24ab213955ad",
+      "kind": "cronjob",
+      "value": false
+    },
+    {
+      "namespace": "apps-piwigo",
+      "name": "piwigo-db-dump",
+      "uid": "6af74660-050a-4915-a7e0-96e4d13267b8",
+      "kind": "cronjob",
+      "value": false
+    },
+    {
+      "namespace": "apps-piwigo",
+      "name": "piwigo-pvc-archive",
+      "uid": "139e6fdd-af34-4188-99f1-b773e59d6266",
+      "kind": "cronjob",
+      "value": false
+    },
+    {
+      "namespace": "apps-youtubedl-material",
+      "name": "youtubedl-material-db-dump",
+      "uid": "2d313d26-134c-4004-887b-523fe546840b",
+      "kind": "cronjob",
+      "value": false
+    },
+    {
+      "namespace": "apps-youtubedl-material",
+      "name": "youtubedl-material-pvc-archive",
+      "uid": "6b3d1f69-3899-4de4-a834-82effbd8a41d",
+      "kind": "cronjob",
+      "value": false
+    },
+    {
+      "namespace": "apps-zabbix",
+      "name": "zabbix-nodesclean",
+      "uid": "5371bf2b-e26c-423a-8fe8-b00982762af2",
+      "kind": "cronjob",
+      "value": false
+    },
+    {
+      "namespace": "cattle-fleet-system",
+      "name": "fleet-cleanup-gitrepo-jobs",
+      "uid": "011cca65-d5e9-4997-958f-734f04589320",
+      "kind": "cronjob",
+      "value": false
+    },
+    {
+      "namespace": "fleet-local",
+      "name": "rke2-machineconfig-cleanup-cronjob",
+      "uid": "f13f19f2-300c-4c6f-b40f-2102a1981b69",
+      "kind": "cronjob",
+      "value": false
+    },
+    {
+      "namespace": "kube-system",
+      "name": "etcd-snapshot-copy-proxmox2-old",
+      "uid": "2213ba5d-c7f8-4ecb-b615-32086b55c91e",
+      "kind": "cronjob",
+      "value": false
+    },
+    {
+      "namespace": "kube-system",
+      "name": "etcd-snapshot-copy-proxmox3",
+      "uid": "ef79ef5c-4172-461a-865d-18931272b6ce",
+      "kind": "cronjob",
+      "value": false
+    },
+    {
+      "namespace": "longhorn-system",
+      "name": "nas-daily-backup",
+      "uid": "13e2ab9d-33cb-47b4-8214-df99e5ee6e28",
+      "kind": "cronjob",
+      "value": false
+    }
+  ]
+}

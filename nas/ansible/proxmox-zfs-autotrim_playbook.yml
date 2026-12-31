@@ -1,0 +1,96 @@
+# Enable continuous TRIM on NVMe-only ZFS pools of the Proxmox VE hosts.
+# Debian's zfsutils-linux cron job already trims NVMe pools once a month; this
+# adds trimming as space is freed. It does not start a full `zpool trim`.
+#
+#   ansible-playbook -i inventory/proxmox-vms.yml proxmox-zfs-autotrim_playbook.yml --check
+#   ansible-playbook -i inventory/proxmox-vms.yml proxmox-zfs-autotrim_playbook.yml
+#
+# Undo on a host with: zpool set autotrim=off <pool>
+- name: Enable autotrim on NVMe-only ZFS pools of Proxmox VE hosts
+  hosts: all
+  become: true
+  gather_facts: false
+  serial: 1
+
+  pre_tasks:
+    - name: Refuse the NAS-local inventory for VM setup
+      ansible.builtin.assert:
+        that: not (nas_local_inventory | default(false) | bool)
+        fail_msg: This playbook must not run with inventory/nas-local.yml.
+      become: false
+      tags: always
+
+    - name: Gather facts after the inventory safeguard
+      ansible.builtin.setup:
+        gather_subset: min
+      tags: always
+
+    - name: Refuse to configure the NAS host
+      ansible.builtin.assert:
+        that: ansible_hostname != 'nas'
+        fail_msg: This playbook must not configure NAS.
+      become: false
+      tags: always
+
+  tasks:
+    - name: Check for Proxmox VE
+      ansible.builtin.command: pveversion
+      register: proxmox_version
+      changed_when: false
+      failed_when: false
+      check_mode: false
+
+    - name: Explain skipped hosts
+      ansible.builtin.debug:
+        msg: Skipping autotrim on this host because it does not run Proxmox VE.
+      when: proxmox_version.rc != 0
+
+    - name: Configure NVMe-only pools
+      when: proxmox_version.rc == 0
+      block:
+        - name: List imported ZFS pools
+          ansible.builtin.command: zpool list -H -o name
+          register: zfs_pools
+          changed_when: false
+          check_mode: false
+
+        - name: Read the devices of each pool
+          ansible.builtin.command:
+            argv: [zpool, status, -L, -P, "{{ item }}"]
+          loop: "{{ zfs_pools.stdout_lines }}"
+          register: zfs_pool_status
+          changed_when: false
+          check_mode: false
+
+        - name: Select pools whose devices are all NVMe
+          ansible.builtin.set_fact:
+            zfs_nvme_pools: >-
+              {{ zfs_nvme_pools | default([])
+                 + ([item.item] if (devices | length > 0
+                    and devices | reject('match', '/dev/nvme') | list | length == 0) else []) }}
+          vars:
+            devices: "{{ item.stdout | regex_findall('(?m)^\\s+(/\\S+)') }}"
+          loop: "{{ zfs_pool_status.results }}"
+          loop_control:
+            label: "{{ item.item }}"
+
+        - name: Show the selected pools
+          ansible.builtin.debug:
+            msg: "NVMe-only pools: {{ zfs_nvme_pools | default([]) | join(', ') or 'none' }}"
+
+        - name: Read the current autotrim setting
+          ansible.builtin.command:
+            argv: [zpool, get, -H, -o, value, autotrim, "{{ item }}"]
+          loop: "{{ zfs_nvme_pools | default([]) }}"
+          register: zfs_autotrim
+          changed_when: false
+          check_mode: false
+
+        - name: Enable autotrim
+          ansible.builtin.command:
+            argv: [zpool, set, autotrim=on, "{{ item.item }}"]
+          loop: "{{ zfs_autotrim.results }}"
+          loop_control:
+            label: "{{ item.item }}"
+          when: item.stdout != 'on'
+          changed_when: true
