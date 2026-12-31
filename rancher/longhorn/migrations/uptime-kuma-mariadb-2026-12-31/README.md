@@ -146,8 +146,8 @@ has no Longhorn replica.
 - `upgrade-k3s-rancher.sh` now uses `ingress.tls.source=secret` with the
   `letsencrypt` ClusterIssuer annotation. Checked with `helm template`; not yet
   exercised by a real Rancher upgrade.
-- proxmox2-old k3s v1.36.4 -> v1.36.7, expected to stop the Traefik CRD loop.
-- Autotrim on proxmox4 and proxmox5, pending SSH host key verification.
+- The k3s join token was printed in an agent session transcript. The user
+  decided on 31 December not to rotate it.
 - Fleet bundle `cloudcasa` reports Modified (ownership and deployment drift).
 
 ## MariaDB backup
@@ -157,3 +157,24 @@ NAS folder `db-dumps/uptime-kuma`, kept 14 days, applied with `fleet apply`.
 A manual run at 14:14 wrote 866,635 bytes and was then loaded into a scratch
 MariaDB 11.8.6 container as a restore test. The live database now gains rows
 every minute, so its counts run slightly ahead of any dump.
+
+## k3s upgrade on proxmox2-old
+
+Upgraded v1.36.4 to v1.36.7 at 17:18 CET by replacing the binary, checked
+against the official SHA-256, and restarting k3s; service settings unchanged.
+The node was Ready again in about 20 seconds. `helm-install-traefik-crd` then
+completed at revision 130920 and stopped recurring. Rollback material on the
+node: snapshot `pre-k3s-1367-proxmox2-old-1798733868` and
+`/usr/local/bin/k3s.v1.36.4`.
+
+## Traefik rollout and remaining autotrim hosts
+
+- Traefik now replaces one pod at a time (`maxSurge: 0`, `maxUnavailable: 1`),
+  because a surge pod can never get host ports 80/443 on two occupied nodes.
+  Each node's own IP stops serving for several seconds during a rollout.
+- Fleet could not apply this at first: a manual `kubectl apply` on 15 November
+  still owned `spec.valuesContent` of HelmChartConfig `kube-system/traefik`. The
+  live value matched Git, so only that stale managedFields entry was removed.
+  Do not `kubectl apply` this object by hand; use `fleet apply`.
+- Autotrim enabled on proxmox4 and proxmox5. Their SSH host keys were verified
+  against the RSA keys in the Proxmox cluster's records on proxmox2-old.
