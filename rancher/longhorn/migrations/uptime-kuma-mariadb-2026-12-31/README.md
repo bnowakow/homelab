@@ -104,3 +104,47 @@ At 11:14 CET, Longhorn listed 48 orphans on proxmox2-old, roughly 80 GB by
 origin was not established. The filesystem had 38 GB available, below the 25%
 floor, so no new replicas can be scheduled there. Existing replicas can still
 rebuild. Nothing was deleted; cleanup needs user approval.
+
+## Result: migration complete
+
+All times CET, 31 December 2026.
+
+| Time | Step |
+|---|---|
+| 11:17-11:19 | Fresh restoration baseline, then cluster-wide shutdown verified. AdGuard, Traefik, cert-manager, Rancher webhook and Longhorn stayed up |
+| 11:20-11:24 | Read-only copy at 8 MiB/s and schema upgrade of the copy; integrity check ok |
+| 11:24 | Trial import rolled back, then committed import; row counts identical |
+| 11:25 | Kuma started on MariaDB |
+| 11:26-12:16 | Applications restored; paused twice for disk pressure on proxmox2-old |
+| 13:34 | All 68 workloads and 14 schedules match the baseline; 48 attached volumes healthy |
+
+Imported: 1 user, 9 monitors, 1 notification, 13,156 heartbeats, 684 daily,
+6,462 hourly and 11,304 minutely statistics. Kuma's own upgrade condensed the
+925,987 source heartbeats. Values matched in the 10 populated tables compared,
+except hourly/daily average ping, which MariaDB stores as `float(20,2)`
+(difference at most 0.005 ms). All nine monitors were up at 13:34.
+
+**Rollback data:** `kuma.db` and `kuma.db-wal` remain on
+`uptime-kuma-config-longhorn-rwo`. Do not delete them until rollback is no
+longer wanted. Results recorded after 11:25 exist only in MariaDB, whose
+`uptime-kuma-mariadb-data` claim is `local-path` on proxmox2-old and therefore
+has no Longhorn replica.
+
+## Disk recovery on proxmox2-old
+
+- 45 verified orphans deleted (`orphans-deleted.json`); 105 GB free afterwards.
+  The old Zabbix orphan `...-ee28aaa6` was kept.
+- Autotrim enabled on proxmox2-old and proxmox3 with
+  `nas/ansible/proxmox-zfs-autotrim_playbook.yml`.
+- `zpool trim -r 100M rpool` ran 13:04-13:29. Average write latency was
+  measured in seconds during the incidents and 0.6 ms near the end of the TRIM.
+  Load also fell in that period, so the TRIM is a likely, not proven, cause.
+- The 6 MiB/s Longhorn write cap is still applied; removal awaits the user.
+
+## Open items
+
+- `upgrade-k3s-rancher.sh` still sets `ingress.tls.source=letsEncrypt`; the next
+  Rancher upgrade would undo the live certificate fix.
+- proxmox2-old k3s v1.36.4 -> v1.36.7, expected to stop the Traefik CRD loop.
+- Autotrim on proxmox4 and proxmox5, pending SSH host key verification.
+- Fleet bundle `cloudcasa` reports Modified (ownership and deployment drift).
