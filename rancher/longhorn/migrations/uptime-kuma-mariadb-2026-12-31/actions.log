@@ -170,3 +170,61 @@
 2026-12-31T12:14:54+01:00 apps-zabbix/deployment/zabbix-zabbix-web replicas 0 -> 1
 2026-12-31T12:15:22+01:00 apps-zabbix/deployment/zabbix-zabbix-webservice replicas 0 -> 1
 2026-12-31T12:15:25+01:00 cattle-capi-system/deployment/capi-controller-manager replicas 0 -> 1
+2026-12-31T12:15:29+01:00 cattle-turtles-system/deployment/rancher-turtles-controller-manager replicas 0 -> 1
+2026-12-31T12:15:45+01:00 cloudcasa-io/deployment/cloudcasa-kubeagent-manager replicas 0 -> 1
+2026-12-31T12:15:48+01:00 cloudcasa-io/deployment/kubeagent replicas 0 -> 1
+2026-12-31T12:15:51+01:00 kube-system/deployment/metrics-server replicas 0 -> 1
+2026-12-31T12:16:13+01:00 longhorn-system/deployment/longhorn-ui replicas 0 -> 2
+2026-12-31T12:16:16+01:00 cattle-fleet-system/deployment/fleet-controller replicas 0 -> 1
+2026-12-31T12:16:19+01:00 cattle-fleet-system/deployment/gitjob replicas 0 -> 1
+2026-12-31T12:16:23+01:00 cattle-fleet-system/deployment/helmops replicas 0 -> 1
+2026-12-31T12:16:26+01:00 cattle-fleet-local-system/deployment/fleet-agent replicas 0 -> 1
+2026-12-31T12:16:29+01:00 apps-bookstack/cronjob/bookstack-db-dump suspend True -> False
+2026-12-31T12:16:29+01:00 apps-bookstack/cronjob/bookstack-pvc-archive suspend True -> False
+2026-12-31T12:16:29+01:00 apps-calibre/cronjob/calibre-cover-maintenance suspend True -> False
+2026-12-31T12:16:29+01:00 apps-homer/cronjob/homer-without-auth-config-copy suspend True -> False
+2026-12-31T12:16:29+01:00 apps-piwigo/cronjob/piwigo-db-dump suspend True -> False
+2026-12-31T12:16:29+01:00 apps-piwigo/cronjob/piwigo-pvc-archive suspend True -> False
+2026-12-31T12:16:29+01:00 apps-youtubedl-material/cronjob/youtubedl-material-db-dump suspend True -> False
+2026-12-31T12:16:29+01:00 apps-youtubedl-material/cronjob/youtubedl-material-pvc-archive suspend True -> False
+2026-12-31T12:16:30+01:00 apps-zabbix/cronjob/zabbix-nodesclean suspend True -> False
+2026-12-31T12:16:30+01:00 cattle-fleet-system/cronjob/fleet-cleanup-gitrepo-jobs suspend True -> False
+2026-12-31T12:16:30+01:00 fleet-local/cronjob/rke2-machineconfig-cleanup-cronjob suspend True -> False
+2026-12-31T12:16:30+01:00 kube-system/cronjob/etcd-snapshot-copy-proxmox2-old suspend True -> False
+2026-12-31T12:16:30+01:00 kube-system/cronjob/etcd-snapshot-copy-proxmox3 suspend True -> False
+2026-12-31T12:16:30+01:00 longhorn-system/cronjob/nas-daily-backup suspend True -> False
+2026-12-31T12:16:30+01:00 Restored saved replicas, Fleet controllers and schedule states
+2026-12-31T12:17:22+01:00 orphans deleted: 12 folder(s), running total 352 MB
+2026-12-31T12:17:28+01:00 orphans deleted: 12 folder(s), running total 1690 MB
+2026-12-31T12:17:59+01:00 orphans deleted: 10 folder(s), running total 6107 MB
+2026-12-31T12:18:04+01:00 orphans deleted: 1 folder(s), running total 7129 MB
+2026-12-31T12:18:09+01:00 orphans deleted: 1 folder(s), running total 8322 MB
+2026-12-31T12:18:14+01:00 orphans deleted: 1 folder(s), running total 9692 MB
+2026-12-31T12:18:19+01:00 orphans deleted: 1 folder(s), running total 11155 MB
+2026-12-31T12:18:24+01:00 orphans deleted: 1 folder(s), running total 12621 MB
+2026-12-31T12:18:29+01:00 orphans deleted: 1 folder(s), running total 14309 MB
+2026-12-31T12:18:34+01:00 orphans deleted: 1 folder(s), running total 18391 MB
+2026-12-31T12:24:23+01:00 ORPHAN CLEANUP STOPPED: proxmox2-old: high I/O pressure {'some': 63.17, 'full': 44.84}
+2026-12-31T12:25:04+01:00 Rancher ingress: cert-manager issuer switched from namespaced HTTP-01 'rancher' to ClusterIssuer 'letsencrypt' (Cloudflare DNS-01); unrelated to the migration, user approved
+2026-12-31T12:27:36+01:00 Rancher certificate reissued by letsencrypt ClusterIssuer and served
+2026-12-31T12:57:25+01:00 all attached volumes healthy, Zabbix has two copies; resuming orphan cleanup
+2026-12-31T13:02:57+01:00 ORPHAN CLEANUP STOPPED: proxmox3: high I/O pressure {'some': 4.59, 'full': 3.41}
+2026-12-31T13:03:39+01:00 orphan cleanup gate changed for normal running: full avg10 <30% and both nodes Ready (was some<=10/full<=2, meant for apps stopped)
+2026-12-31T13:03:49+01:00 orphan deleted: whisparr-config-longhorn-rwo 4248 MB; full 9.75% -> 9.34%, free 55G -> 59G
+2026-12-31T13:03:56+01:00 orphan deleted: mailpile-path1-longhorn-rwo 11101 MB; full 10.0% -> 11.19%, free 59G -> 70G
+2026-12-31T13:04:03+01:00 orphan deleted: mailpile-path1-longhorn-rwo 12067 MB; full 11.19% -> 10.34%, free 70G -> 82G
+2026-12-31T13:04:10+01:00 orphan deleted: docker-mailserver-mail-data-longhorn-rwo 23863 MB; full 10.34% -> 12.16%, free 82G -> 105G
+2026-12-31T13:04:40+01:00 autotrim playbook applied to proxmox3 and proxmox2-old
+2026-12-31T13:04:48+01:00 TRIM START rpool on proxmox2-old, rate 100M: full avg10=24.66 avg60=15.59 avg300=24.23 total=5853795976
+2026-12-31T13:29:59+01:00 TRIM DONE: (100% trimmed, completed at Thu Dec 31 13:29:50 2026) full=0.63
+2026-12-31T13:30:11+01:00 apps-youtubedl-material/deployment/youtubedl-material replicas 0 -> 1 (saved value)
+2026-12-31T13:33:29+01:00 youtubedl-material ready 1/1 after about 195s; full avg60=5.16
+2026-12-31T13:33:29+01:00 cattle-system/deployment/rancher replicas 1 -> 3 (saved value)
+2026-12-31T13:34:33+01:00 rancher ready 3/3 after about 60s; full avg60=2.01
+2026-12-31T13:34:33+01:00 FINAL STARTS COMPLETE
+2026-12-31T17:18:00+01:00 K3S UPGRADE START proxmox2-old v1.36.4 -> v1.36.7; snapshot pre-k3s-1367-proxmox2-old-1798733868; rollback binary /usr/local/bin/k3s.v1.36.4
+2026-12-31T17:19:22+01:00 K3S UPGRADE DONE proxmox2-old v1.36.7, Ready about 20 s after restart; traefik-crd revision 130920 deployed, loop stopped; 48 attached volumes healthy
+2026-12-31T17:22:24+01:00 autotrim=on proxmox4, proxmox5 rpool (host keys verified via Proxmox cluster records)
+2026-12-31T17:22:24+01:00 TRAEFIK ROLLOUT START maxSurge 0 / maxUnavailable 1
+2026-12-31T17:24:01+01:00 Removed stale kubectl-client-side-apply ownership from HelmChartConfig kube-system/traefik; it blocked Fleet
+2026-12-31T17:25:52+01:00 TRAEFIK ROLLOUT DONE 2/2 updated and ready, one per node; both node IPs serve HTTPS

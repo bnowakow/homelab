@@ -104,3 +104,77 @@ At 11:14 CET, Longhorn listed 48 orphans on proxmox2-old, roughly 80 GB by
 origin was not established. The filesystem had 38 GB available, below the 25%
 floor, so no new replicas can be scheduled there. Existing replicas can still
 rebuild. Nothing was deleted; cleanup needs user approval.
+
+## Result: migration complete
+
+All times CET, 31 December 2026.
+
+| Time | Step |
+|---|---|
+| 11:17-11:19 | Fresh restoration baseline, then cluster-wide shutdown verified. AdGuard, Traefik, cert-manager, Rancher webhook and Longhorn stayed up |
+| 11:20-11:24 | Read-only copy at 8 MiB/s and schema upgrade of the copy; integrity check ok |
+| 11:24 | Trial import rolled back, then committed import; row counts identical |
+| 11:25 | Kuma started on MariaDB |
+| 11:26-12:16 | Applications restored; paused twice for disk pressure on proxmox2-old |
+| 13:34 | All 68 workloads and 14 schedules match the baseline; 48 attached volumes healthy |
+
+Imported: 1 user, 9 monitors, 1 notification, 13,156 heartbeats, 684 daily,
+6,462 hourly and 11,304 minutely statistics. Kuma's own upgrade condensed the
+925,987 source heartbeats. Values matched in the 10 populated tables compared,
+except hourly/daily average ping, which MariaDB stores as `float(20,2)`
+(difference at most 0.005 ms). All nine monitors were up at 13:34.
+
+**Rollback data:** `kuma.db` and `kuma.db-wal` remain on
+`uptime-kuma-config-longhorn-rwo`. Do not delete them until rollback is no
+longer wanted. Results recorded after 11:25 exist only in MariaDB, whose
+`uptime-kuma-mariadb-data` claim is `local-path` on proxmox2-old and therefore
+has no Longhorn replica.
+
+## Disk recovery on proxmox2-old
+
+- 45 verified orphans deleted (`orphans-deleted.json`); 105 GB free afterwards.
+  The old Zabbix orphan `...-ee28aaa6` was kept.
+- Autotrim enabled on proxmox2-old and proxmox3 with
+  `nas/ansible/proxmox-zfs-autotrim_playbook.yml`.
+- `zpool trim -r 100M rpool` ran 13:04-13:29. Average write latency was
+  measured in seconds during the incidents and 0.6 ms near the end of the TRIM.
+  Load also fell in that period, so the TRIM is a likely, not proven, cause.
+- The 6 MiB/s Longhorn write cap is still applied; removal awaits the user.
+
+## Open items
+
+- `upgrade-k3s-rancher.sh` now uses `ingress.tls.source=secret` with the
+  `letsencrypt` ClusterIssuer annotation. Checked with `helm template`; not yet
+  exercised by a real Rancher upgrade.
+- The k3s join token was printed in an agent session transcript. The user
+  decided on 31 December not to rotate it.
+- Fleet bundle `cloudcasa` reports Modified (ownership and deployment drift).
+
+## MariaDB backup
+
+Added `uptime-kuma-db-dump` to `fleet/apps/db-backups`: nightly at 02:15 to the
+NAS folder `db-dumps/uptime-kuma`, kept 14 days, applied with `fleet apply`.
+A manual run at 14:14 wrote 866,635 bytes and was then loaded into a scratch
+MariaDB 11.8.6 container as a restore test. The live database now gains rows
+every minute, so its counts run slightly ahead of any dump.
+
+## k3s upgrade on proxmox2-old
+
+Upgraded v1.36.4 to v1.36.7 at 17:18 CET by replacing the binary, checked
+against the official SHA-256, and restarting k3s; service settings unchanged.
+The node was Ready again in about 20 seconds. `helm-install-traefik-crd` then
+completed at revision 130920 and stopped recurring. Rollback material on the
+node: snapshot `pre-k3s-1367-proxmox2-old-1798733868` and
+`/usr/local/bin/k3s.v1.36.4`.
+
+## Traefik rollout and remaining autotrim hosts
+
+- Traefik now replaces one pod at a time (`maxSurge: 0`, `maxUnavailable: 1`),
+  because a surge pod can never get host ports 80/443 on two occupied nodes.
+  Each node's own IP stops serving for several seconds during a rollout.
+- Fleet could not apply this at first: a manual `kubectl apply` on 15 November
+  still owned `spec.valuesContent` of HelmChartConfig `kube-system/traefik`. The
+  live value matched Git, so only that stale managedFields entry was removed.
+  Do not `kubectl apply` this object by hand; use `fleet apply`.
+- Autotrim enabled on proxmox4 and proxmox5. Their SSH host keys were verified
+  against the RSA keys in the Proxmox cluster's records on proxmox2-old.

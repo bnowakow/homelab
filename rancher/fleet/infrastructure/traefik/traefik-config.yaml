@@ -26,6 +26,13 @@ spec:
     logs:
       access:
         enabled: true
+    updateStrategy:
+      # Both nodes' host ports are always taken, so a surge pod can never be
+      # scheduled. Replace one pod at a time instead.
+      type: RollingUpdate
+      rollingUpdate:
+        maxSurge: 0
+        maxUnavailable: 1
     deployment:
       # One Traefik per node: hostPort 80/443 means each pod serves only its own
       # node's IP, and DNS points at both proxmox3 and proxmox2-old.
