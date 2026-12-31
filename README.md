@@ -14,6 +14,7 @@ cluster, a K3s/Rancher Kubernetes cluster, an OVH server and a few Macs.
 | [`ovh/`](ovh/) | OVH Docker host: [resource monitor](ovh/docker-resource-monitor/README.md), [dool](https://github.com/scottchiefbaker/dool), Docker maintenance |
 | [`transmission/`](transmission/) | Transmission daemon behind NordVPN, with [Traefik](transmission/traefik/README.md) |
 | [`home-assistant/`](home-assistant/), [`crashplan/`](crashplan/), [`kibana/`](kibana/) | Service helpers and Zabbix checks |
+| [`unifi/`](unifi/README.md) | UniFi network: layout, known-good guest WiFi settings, [WiFi troubleshooting runbook](unifi/README.md#runbook-connected-to-wifi-but-no-internet), incidents |
 | [`zabbix/`](zabbix/) | Shared [Zabbix agent 2](https://www.zabbix.com/documentation/current/en/manual/concepts/agent2) config and host exports; per-service checks live in `*/zabbix/` |
 | [`utilities/`](utilities/README.md) | Commit helpers (Codex/Claude) and dotfile sync |
 | [`ansible/`](ansible/) | Shared Ansible roles (e.g. [prezto](ansible/roles/prezto/README.md)) |
