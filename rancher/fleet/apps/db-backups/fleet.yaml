@@ -5,3 +5,4 @@ dependsOn:
   - name: bookstack
   - name: piwigo
   - name: youtubedl-material
+  - name: uptime-kuma

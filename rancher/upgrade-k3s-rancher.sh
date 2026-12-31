@@ -1031,7 +1031,7 @@ upgrade_rancher_release() {
     --version "${rancher_version#v}" \
     --set "hostname=$hostname_fqdn" \
     --set bootstrapPassword=admin \
-    --set ingress.tls.source=letsEncrypt \
+    --set ingress.tls.source=secret --set-string "ingress.extraAnnotations.cert-manager\.io/cluster-issuer=letsencrypt" \
     --set letsEncrypt.email=dobrowolski.nowakowski@gmail.com
 
   run_cmd kubectl --kubeconfig "$kubeconfig_path" -n cattle-system rollout status deploy/rancher --timeout="$rollout_timeout"

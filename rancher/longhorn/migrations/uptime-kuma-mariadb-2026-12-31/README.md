@@ -143,8 +143,17 @@ has no Longhorn replica.
 
 ## Open items
 
-- `upgrade-k3s-rancher.sh` still sets `ingress.tls.source=letsEncrypt`; the next
-  Rancher upgrade would undo the live certificate fix.
+- `upgrade-k3s-rancher.sh` now uses `ingress.tls.source=secret` with the
+  `letsencrypt` ClusterIssuer annotation. Checked with `helm template`; not yet
+  exercised by a real Rancher upgrade.
 - proxmox2-old k3s v1.36.4 -> v1.36.7, expected to stop the Traefik CRD loop.
 - Autotrim on proxmox4 and proxmox5, pending SSH host key verification.
 - Fleet bundle `cloudcasa` reports Modified (ownership and deployment drift).
+
+## MariaDB backup
+
+Added `uptime-kuma-db-dump` to `fleet/apps/db-backups`: nightly at 02:15 to the
+NAS folder `db-dumps/uptime-kuma`, kept 14 days, applied with `fleet apply`.
+A manual run at 14:14 wrote 866,635 bytes and was then loaded into a scratch
+MariaDB 11.8.6 container as a restore test. The live database now gains rows
+every minute, so its counts run slightly ahead of any dump.
