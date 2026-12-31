@@ -25,9 +25,10 @@ chmod 600 "$file"
 if [ -n "$current" ]; then
     printf '%s\n' "$current" | grep -vF "# $marker" >"$file" || true
 fi
-# Cron has a minimal PATH; Docker Desktop and Homebrew tools live in these directories.
-printf '%s PATH=/usr/local/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/usr/bin:/bin:/usr/sbin:/sbin cd %q && %q docker-pg-backup-rotate >> %q 2>&1 || echo %q # %s\n' \
-    "$schedule" "$project" "$make_bin" "$log" "GCK database backup failed; see $log" "$marker" >>"$file"
+# Cron has a minimal PATH, and "PATH=... cd" would set it for cd only, so export it.
+# Docker Desktop (per-user CLI in ~/.docker/bin) and Homebrew tools live in these directories.
+printf '%s PATH=%q:/usr/local/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/usr/bin:/bin:/usr/sbin:/sbin; export PATH; cd %q && %q docker-pg-backup-rotate >> %q 2>&1 || echo %q # %s\n' \
+    "$schedule" "$HOME/.docker/bin" "$project" "$make_bin" "$log" "GCK database backup failed; see $log" "$marker" >>"$file"
 
 if [ "${DRY_RUN:-0}" = 1 ]; then
     cat "$file"
