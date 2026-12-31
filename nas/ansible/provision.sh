@@ -184,6 +184,9 @@ export ANSIBLE_BECOME_PASSWORD_FILE=$proxmox_become_password_file
 # Prezto is currently configured only for proxmox5 in its playbook.
 ansible-playbook -i "$inventory" proxmox-prezto_playbook.yml
 
+# Continuous TRIM for NVMe-only ZFS pools of the Proxmox VE hosts.
+ansible-playbook -i "$inventory" proxmox-zfs-autotrim_playbook.yml --limit 'proxmox*'
+
 # Dotfiles are for Proxmox hosts, NAS and OVH; non-Proxmox VMs are not targeted.
 # Files and the per-host .screenrc mapping: vars/sup-dotfiles.yml.
 ansible-playbook -i "$inventory" sup-dotfiles_playbook.yml --limit 'proxmox*'
