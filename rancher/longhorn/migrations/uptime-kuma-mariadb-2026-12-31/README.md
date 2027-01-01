@@ -178,3 +178,13 @@ node: snapshot `pre-k3s-1367-proxmox2-old-1798733868` and
   Do not `kubectl apply` this object by hand; use `fleet apply`.
 - Autotrim enabled on proxmox4 and proxmox5. Their SSH host keys were verified
   against the RSA keys in the Proxmox cluster's records on proxmox2-old.
+
+## Cap change after the migration
+
+| Time | Previous | New | Reason | Observed |
+|---|---|---|---|---|
+| 2026-12-31 23:54 CET | 6 MiB/s | 12 MiB/s | Normal app writes (Sonarr 17:58, Zabbix vacuum 20:21-20:37) hit the cap while the SSD answered in under 1 ms | Before: `full avg10=0.01 avg60=0.09 avg300=0.20 total=6583679597`. After about 32 s: `23:54:51 longhorn writes 976 KiB/s full avg10=0.18` |
+
+User approved. Confirmed in the live instance-manager `io.max`. No rebuild has
+been tested at 12 MiB/s; go back to 6 MiB/s if proxmox2-old struggles. The cap
+is lost when the instance-manager pod or host restarts.

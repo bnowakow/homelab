@@ -228,3 +228,4 @@
 2026-12-31T17:22:24+01:00 TRAEFIK ROLLOUT START maxSurge 0 / maxUnavailable 1
 2026-12-31T17:24:01+01:00 Removed stale kubectl-client-side-apply ownership from HelmChartConfig kube-system/traefik; it blocked Fleet
 2026-12-31T17:25:52+01:00 TRAEFIK ROLLOUT DONE 2/2 updated and ready, one per node; both node IPs serve HTTPS
+2026-12-31T23:54:51+01:00 CAP CHANGE proxmox2-old /dev/zd0 6 -> 12 MiB/s (user approved), confirmed in live io.max; before: full avg10=0.01 avg60=0.09 avg300=0.20 total=6583679597; after about 32 s: 23:54:51 longhorn writes 976 KiB/s full avg10=0.18
